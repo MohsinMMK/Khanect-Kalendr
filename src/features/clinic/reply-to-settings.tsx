@@ -5,19 +5,23 @@ import { CircleCheck, Mail, TriangleAlert } from "lucide-react";
 import { type FormEvent, useState } from "react";
 
 import { TextField } from "@/components/form-fields";
+import { OTPSlots, useFirstSlotRefocus } from "@/components/otp-slots";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@/components/ui/frame";
+import { OTPField } from "@/components/ui/otp-field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toastManager } from "@/components/ui/toast";
 import { useTerms } from "@/features/terms/business-profile-context";
 import type { ReplyToView } from "@/lib/reply-to";
 
 import { useCatalogLookups } from "./clinic-catalog";
-import { staffMutation, staffQuery } from "./queries/http";
+import { StaffApiError, staffMutation, staffQuery } from "./queries/http";
 
 const key = ["staff", "reply-to"] as const;
+const codeLength = 6;
 
 /**
  * Where a customer's reply to a confirmation email goes (feature 50). A new address is only used after a one-time code
@@ -32,16 +36,23 @@ export function ReplyToSettings() {
   const [code, setCode] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [rejected, setRejected] = useState(false);
   const send = useMutation({
     mutationFn: () => staffMutation<{ sent: true }>("/api/staff/reply-to", "POST", { action: "send", email: email.trim() }),
-    onSuccess: () => { setError(""); setSentTo(email.trim()); setCode(""); toastManager.add({ title: "Code sent. It works for 10 minutes.", type: "success" }); },
+    onSuccess: () => { setError(""); setSentTo(email.trim()); setCode(""); setRejected(false); toastManager.add({ title: "Code sent. It works for 10 minutes.", type: "success" }); },
     onError: (cause: unknown) => setError(cause instanceof Error ? cause.message : "The code could not be sent. Try again."),
   });
   const verify = useMutation({
-    mutationFn: () => staffMutation<ReplyToView>("/api/staff/reply-to", "POST", { action: "verify", email: (sentTo ?? email).trim(), code: code.trim() }),
+    mutationFn: (value: string) => staffMutation<ReplyToView>("/api/staff/reply-to", "POST", { action: "verify", email: (sentTo ?? email).trim(), code: value }),
     onSuccess: async () => { setError(""); setSentTo(null); setEmail(""); setCode(""); toastManager.add({ title: "Done. Replies now reach this address.", type: "success" }); await client.invalidateQueries({ queryKey: key }); },
-    onError: (cause: unknown) => setError(cause instanceof Error ? cause.message : "That code could not be checked."),
+    onError: (cause: unknown) => {
+      setError(cause instanceof Error ? cause.message : "That code could not be checked.");
+      // A refused code is cleared for the next try; after a dropped connection it stays, so Confirm can send it again.
+      if (cause instanceof StaffApiError && cause.status >= 400 && cause.status < 500) { setCode(""); setRejected(true); }
+      refocus();
+    },
   });
+  const { firstSlotRef, refocus } = useFirstSlotRefocus(verify.isPending);
   const remove = useMutation({
     mutationFn: () => staffMutation<ReplyToView>("/api/staff/reply-to", "DELETE", {}),
     onSuccess: async () => { toastManager.add({ title: "Removed. Replies go to your business email.", type: "success" }); await client.invalidateQueries({ queryKey: key }); },
@@ -50,7 +61,8 @@ export function ReplyToSettings() {
   if (!database) return null;
 
   function submitEmail(event: FormEvent) { event.preventDefault(); setError(""); if (!/^\S+@\S+\.\S+$/.test(email.trim())) { setError("Enter a full email address."); return; } send.mutate(); }
-  function submitCode(event: FormEvent) { event.preventDefault(); setError(""); if (!/^\d{6}$/.test(code.trim())) { setError("Enter the 6-digit code."); return; } verify.mutate(); }
+  function checkCode(value: string) { if (verify.isPending) return; setError(""); setRejected(false); if (value.length !== codeLength) { setError("Enter the 6-digit code."); setRejected(true); return; } verify.mutate(value); }
+  function submitCode(event: FormEvent) { event.preventDefault(); checkCode(code); }
 
   return (
     <Frame>
@@ -71,10 +83,15 @@ export function ReplyToSettings() {
         {sentTo ? (
           <form onSubmit={submitCode} noValidate className="flex flex-col gap-3" aria-label="Confirm the address">
             <p className="text-sm">We sent a 6-digit code to <span className="font-medium">{sentTo}</span>. Enter it to start using this address.</p>
-            <TextField label="Code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))} fieldClassName="sm:w-40" />
+            <Field name="code" invalid={rejected}>
+              <FieldLabel>Code</FieldLabel>
+              <OTPField className="max-w-full" size="lg" length={codeLength} value={code} onValueChange={(value) => { setCode(value); setRejected(false); }} onValueComplete={checkCode} disabled={verify.isPending}>
+                <OTPSlots length={codeLength} autoFocus firstSlotRef={firstSlotRef} />
+              </OTPField>
+            </Field>
             <div className="flex gap-2">
               <Button type="submit" loading={verify.isPending}>Confirm</Button>
-              <Button type="button" variant="ghost" onClick={() => { setSentTo(null); setCode(""); setError(""); }}>Use a different address</Button>
+              <Button type="button" variant="ghost" onClick={() => { setSentTo(null); setCode(""); setError(""); setRejected(false); }}>Use a different address</Button>
             </div>
           </form>
         ) : (

@@ -150,7 +150,8 @@ Outbox events added by feature 16 (calendar sync, `src/worker/calendar/`):
 | --- | --- |
 | `calendar.verify` | Checks a login the web app saved (status `pending`), lists its calendars, makes the primary one block availability, queues the first read. A refused login becomes `needs_reconnect` (`bad_login`). |
 | `calendar.sync` | Reads one calendar with its sync token (a full read when the token is missing or rejected). Replaces or updates `external_busy` (start, end, event id only; "free" and cancelled events and Kalendr's own events never block), raises "needs a person" items for linked events moved or deleted outside, opens or renews the watch channel. The selection row is locked first, so two reads of one calendar take turns. A revoked login marks the connection `needs_reconnect`, drops its busy time and alerts the person once. |
-| `calendar.write` | Reconciles a staff member's calendar with an appointment (create, update, delete or nothing) using the link's field hash, so retries and out-of-order events are harmless. It never overwrites an event changed outside: an If-Match failure queues a read, which raises the item. Queued next to every `appointment.*` message event (`withCalendarWrite`), as its own row. |
+| `calendar.write` | Reconciles a staff member's calendar with an appointment (create, update, delete or nothing) using the link's field hash, so retries and out-of-order events are harmless. It never overwrites an event changed outside: an If-Match failure queues a read, which raises the item. Queued next to every `appointment.*` message event (`withCalendarWrite`), as its own row. For a Google Meet or Teams booking with no link yet it asks for the meeting with the same request id every time, and retries (`meeting_pending`) while the provider is still making it. After 6 attempts, a refusal, a revoked login or an account that cannot make meetings, the booking moves to Kalendr video (or no link) and the staff member is alerted. |
+| `meeting.link_ready` | Queued once per booking in the transaction that first stores a Meet or Teams link. Emails a confirmed booking's customer the link with an updated calendar file. Skipped for requests still waiting for approval (the approval email carries it), for past visits, and for later visits of a repeating series (their reminders carry it). The payload holds only the booking id. |
 | `calendar.renew` | Renews or opens one calendar's watch channel. |
 | `calendar.disconnect` | Stops the channels, then deletes the connection and everything saved from it. The person's own calendar is untouched. |
 
@@ -162,6 +163,7 @@ Outbox events added by feature 10:
 | --- | --- | --- |
 | `file.scan` | `scan-file.ts` | Reads the encrypted file from the store, decrypts it in memory, streams it to ClamAV (`CLAMAV_HOST`, `CLAMAV_PORT`) and marks it `clean` or `infected`. A clean file can be opened and shared. An infected one is marked, its bytes are queued for removal, and an audit row `record.file.infected` names the uploader; an infected picture's row is deleted. An unreachable scanner is a retry; after 8 attempts the file stays pending. |
 | `file.remove` | `scan-file.ts` | Deletes an object from the file store. For a virus it purges every bucket version (`purge: true`), so the file cannot come back from versioning. |
+| `profile.photo.import` | `profile-photo.ts` | Payload `{userId}`. Reads the picture address from `auth_users.image`, downloads it from Google's picture hosts or Microsoft Graph (with the person's access token from `auth_accounts`) with no redirects and the upload limits, and saves it as the person's `staff_photo` in this business, queuing `file.scan` when a scanner is set up. Skipped when they already have a photo there. A provider failure is a retry; after 8 attempts the event ends as delivered, and it never appears under Not sent. See [staff-sign-in.md](staff-sign-in.md#profile-photo). |
 
 Outbox events added by the privacy centre (feature 7), handlers in `src/worker/handlers/privacy.ts`:
 
@@ -184,7 +186,7 @@ The alerts in [OPERATIONS.md](OPERATIONS.md) read these. `/api/ready` belongs to
 
 ## Messages that were not sent
 
-A person with `messages.retry` sees the **Not sent** panel on the Messages screen. Owners and admins have that permission. The panel lists `failed` rows (still retrying) and `dead_letter` rows (given up), and has a **Try again** button.
+A person with `messages.retry` sees the **Not sent** panel on the Messages screen. Owners and admins have that permission. The panel lists `failed` rows (still retrying) and `dead_letter` rows (given up), and has a **Try again** button. Phone alerts and sign-in photo imports are not messages and are left out.
 
 Try again calls `POST /api/staff/messages/:id/retry`, which needs an `Idempotency-Key` and the `attemptCount` the screen saw. It sets the row to `pending` with zero attempts, available now, and writes a `message.retry` audit row. A row that changed since the list loaded returns 409. Another business's row returns 404.
 
@@ -228,7 +230,7 @@ Reminders, follow-ups and event messages are data, not code. Owners edit them un
 
 ## Video visits (feature 19)
 
-How a visit is done is the "Where" choice of feature 36 (`service_location_options`, stored on the booking as `location_kind`). A booking whose way of meeting is `video` gets `appointments.delivery_mode = 'video'` (a call room); `we_call` and `they_call` are `phone`. Video options are hidden when the server has no video provider.
+Daily is one of the places a video booking can happen; Google Meet and Teams links come from the calendar write above. How a visit is done is the "Where" choice of feature 36 (`service_location_options`, stored on the booking as `location_kind`). A booking whose way of meeting is `video` gets `appointments.delivery_mode = 'video'` (a call room); `we_call` and `they_call` are `phone`. With Kalendr video off, video is still offered for services that can use Meet, Teams or "no video link" (`meetingServiceIds`).
 
 - **Room.** `planVideoRoom` (called from the workflow planner, inside the booking transaction) queues `video.room` with `available_at` 15 minutes before the start. The worker's `video-room` handler re-reads the booking, so a visit cancelled or moved first never gets a room; a booking that moves after its room exists gets the old room closed and a new one made. A cancelled booking queues `video.room.end`. Rooms expire 30 minutes after the end.
 - **Provider.** `src/server/video/provider.ts` is the whole interface (make room, make token, close room). `daily.ts` calls Daily's REST API; `fake.ts` is local test mode, where the call screen shows only your own camera. `VIDEO_PROVIDER`, `DAILY_API_KEY`, `DAILY_DOMAIN`: see `.env.example`.

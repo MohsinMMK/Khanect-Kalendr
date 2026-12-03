@@ -57,17 +57,70 @@ describe("confirm it's you page", () => {
     mocks.verifyTotp.mockResolvedValue({ error: null });
     const user = userEvent.setup();
     render(<VerifySecondFactor hasAuthenticator hasPasskey={false} destination="/dashboard" />);
-    await user.type(screen.getByLabelText("Authenticator code"), "123 456");
-    await user.click(screen.getByRole("button", { name: "Confirm" }));
+    await user.type(screen.getByRole("textbox", { name: "Authenticator code" }), "123 456");
+    // The last digit sends the code; nobody has to press Confirm.
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/dashboard"));
+    expect(mocks.verifyTotp).toHaveBeenCalledTimes(1);
     expect(mocks.verifyTotp).toHaveBeenCalledWith({ code: "123456" });
-    expect(mocks.replace).toHaveBeenCalledWith("/dashboard");
+  });
+
+  it("takes a pasted code in one go and names every slot", async () => {
+    mocks.verifyTotp.mockResolvedValue({ error: null });
+    const user = userEvent.setup();
+    render(<VerifySecondFactor hasAuthenticator hasPasskey={false} destination="/dashboard" />);
+    const first = screen.getByRole("textbox", { name: "Authenticator code" });
+    expect(first).toHaveFocus();
+    expect(first).toHaveAttribute("autocomplete", "one-time-code");
+    expect(screen.getByRole("textbox", { name: "Character 6 of 6" })).toBeInTheDocument();
+    await user.paste("123 456");
+    await waitFor(() => expect(mocks.verifyTotp).toHaveBeenCalledWith({ code: "123456" }));
+    expect(mocks.verifyTotp).toHaveBeenCalledTimes(1);
+  });
+
+  it("clears a wrong code, marks the slots and goes back to the first one", async () => {
+    mocks.verifyTotp.mockResolvedValueOnce({ error: { status: 400 } }).mockResolvedValueOnce({ error: null });
+    const user = userEvent.setup();
+    render(<VerifySecondFactor hasAuthenticator hasPasskey={false} destination="/dashboard" />);
+    const first = screen.getByRole("textbox", { name: "Authenticator code" });
+    await user.type(first, "000000");
+    expect(await screen.findByRole("alert")).toHaveTextContent("That code did not work");
+    await waitFor(() => expect(first).toHaveFocus());
+    expect(first).toHaveValue("");
+    expect(first).toHaveAttribute("aria-invalid", "true");
+    // One message, not a second one about an empty field.
+    expect(screen.queryByText("Enter the 6-digit code.")).not.toBeInTheDocument();
+    await user.keyboard("123456");
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/dashboard"));
+    expect(mocks.verifyTotp).toHaveBeenLastCalledWith({ code: "123456" });
+  });
+
+  it("keeps the code after a dropped connection so Confirm can send it again", async () => {
+    mocks.verifyTotp.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce({ error: null });
+    const user = userEvent.setup();
+    render(<VerifySecondFactor hasAuthenticator hasPasskey={false} destination="/dashboard" />);
+    await user.type(screen.getByRole("textbox", { name: "Authenticator code" }), "123456");
+    expect(await screen.findByRole("alert")).toHaveTextContent("unavailable right now");
+    expect(screen.getByRole("textbox", { name: "Character 6 of 6" })).toHaveValue("6");
+    await user.click(screen.getByRole("button", { name: "Confirm" }));
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/dashboard"));
+  });
+
+  it("says what is missing when Confirm is pressed too early", async () => {
+    const user = userEvent.setup();
+    render(<VerifySecondFactor hasAuthenticator hasPasskey={false} destination="/dashboard" />);
+    await user.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(await screen.findByText("Enter the 6-digit code.")).toBeInTheDocument();
+    await user.type(screen.getByRole("textbox", { name: "Authenticator code" }), "123");
+    await user.click(screen.getByRole("button", { name: "Confirm" }));
+    expect(await screen.findByText("Enter all 6 digits.")).toBeInTheDocument();
+    expect(mocks.verifyTotp).not.toHaveBeenCalled();
   });
 
   it("offers a passkey and a sign out, and shows an error that stays on the page", async () => {
     mocks.passkeySignIn.mockResolvedValue({ error: { status: 400 } });
     const user = userEvent.setup();
     render(<VerifySecondFactor hasAuthenticator={false} hasPasskey destination="/dashboard" />);
-    expect(screen.queryByLabelText("Authenticator code")).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "Authenticator code" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Use a passkey" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("passkey was not confirmed");
     expect(mocks.replace).not.toHaveBeenCalled();
@@ -87,8 +140,7 @@ describe("second factor enrolment", () => {
     expect(mocks.enable).toHaveBeenCalledWith({});
     expect(await screen.findByTestId("totp-secret")).toHaveTextContent("ABCD2345");
     expect(screen.getByRole("img", { name: "QR code for your authenticator app" })).toBeInTheDocument();
-    await user.type(screen.getByLabelText("Authenticator code"), "654321");
-    await user.click(screen.getByRole("button", { name: "Verify" }));
+    await user.type(screen.getByRole("textbox", { name: "Authenticator code" }), "654321");
     expect(mocks.verifyTotp).toHaveBeenCalledWith({ code: "654321" });
     expect(await screen.findByText("aaaa-1111")).toBeInTheDocument();
     const next = screen.getByRole("button", { name: "Continue" });
@@ -128,8 +180,7 @@ describe("step-up dialog", () => {
     await user.click(screen.getByRole("button", { name: "Do it" }));
     expect(await screen.findByRole("dialog", { name: "Confirm it's you" })).toBeInTheDocument();
     expect(action).toHaveBeenCalledTimes(1);
-    await user.type(screen.getByLabelText("Authenticator code"), "123456");
-    await user.click(screen.getByRole("button", { name: "Confirm" }));
+    await user.type(screen.getByRole("textbox", { name: "Authenticator code" }), "123456");
     await waitFor(() => expect(action).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });

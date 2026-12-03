@@ -5,7 +5,7 @@
  */
 import type postgres from "postgres";
 
-import { CALENDAR_RENEW_EVENT, CALENDAR_SYNC_EVENT } from "../../lib/calendar-sync";
+import { CALENDAR_POLL_MINUTES, CALENDAR_RENEW_EVENT, CALENDAR_SYNC_EVENT } from "../../lib/calendar-sync";
 
 type CalendarJob = "renew" | "poll" | "resnapshot" | "cleanup";
 
@@ -50,13 +50,13 @@ export function renewCalendarChannels(database: postgres.Sql, now: Date = new Da
   });
 }
 
-/** Every 5 minutes: reads the calendars that cannot ping us (Apple, and Google or Outlook without a channel). */
+/** Every `CALENDAR_POLL_MINUTES`: reads the calendars that cannot ping us (Apple, and Google or Outlook without a channel). */
 export function pollCalendars(database: postgres.Sql, now: Date = new Date()): Promise<CalendarJobSummary> {
   return forEachCalendarTenant(database, "poll", async (tenantDb, tenantId) => {
     const queued = await tenantDb`
       insert into outbox_events (tenant_id, aggregate_type, aggregate_id, event_type, payload, dedupe_key)
       select selection.tenant_id, 'calendar_selection', selection.id, ${CALENDAR_SYNC_EVENT}, jsonb_build_object('selectionId', selection.id),
-        'calendar.sync:' || selection.id || ':poll:' || ${bucket(now, 5)}::text
+        'calendar.sync:' || selection.id || ':poll:' || ${bucket(now, CALENDAR_POLL_MINUTES)}::text
       from calendar_selections as selection
       join calendar_connections as connection on connection.tenant_id = selection.tenant_id and connection.id = selection.connection_id
       where selection.tenant_id = ${tenantId} and connection.status = 'active'

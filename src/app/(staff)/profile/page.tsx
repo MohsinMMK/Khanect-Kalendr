@@ -18,6 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ProfilePage() {
   const staff = await requireStaffPageContext();
   const [practitionerId, jobTitle] = await Promise.all([findOwnPractitionerId(staff), findOwnJobTitle(staff)]);
-  const ownPhotoUrl = practitionerId ? null : await findOwnStaffPhotoUrl(staff);
+  // Someone with a booking profile can still have a staff photo (copied from Google or Microsoft), and must be able to remove it.
+  const ownPhotoUrl = await findOwnStaffPhotoUrl(staff);
   return <ProfileWorkspace name={staff.userName} jobTitle={jobTitle} email={staff.userEmail} practitionerId={practitionerId} ownPhotoUrl={ownPhotoUrl} preview={staff.preview} />;
 }

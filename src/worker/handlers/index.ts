@@ -3,6 +3,8 @@ import { appointmentMessageHandler, type HandlerDependencies } from "./appointme
 import { appointmentChangeHandler } from "./appointment-change";
 import { appointmentReminderHandler } from "./appointment-reminder";
 import { calendarHandlers, withCalendarWrite } from "../calendar";
+import { MEETING_LINK_EVENT } from "../calendar/meeting";
+import { meetingLinkHandler } from "../calendar/meeting-link";
 import { paymentHandlers } from "../payments";
 import { invoiceHandlers } from "../invoicing";
 import { offersHandlers } from "../offers";
@@ -37,6 +39,8 @@ import { workflowMessageHandler, workflowTestHandler } from "./workflow-message"
 import { CAMPAIGN_FANOUT_EVENT, CAMPAIGN_SEND_EVENT, CAMPAIGN_TEST_EVENT } from "../../lib/campaign-contracts";
 import { campaignFanoutHandler, campaignSendHandler, campaignTestHandler } from "./campaign";
 import { fileRemoveHandler, scanFileHandler } from "./scan-file";
+import { PROVIDER_PHOTO_EVENT } from "../../server/provider-photo";
+import { profilePhotoHandler } from "./profile-photo";
 import { onboardingEmailHandler } from "../onboarding-jobs";
 import { ONBOARDING_EMAIL_EVENT } from "../../server/onboarding/events";
 import { DOMAIN_NOTICE_EVENT, domainCheckHandler, domainNoticeHandler } from "../domain-jobs";
@@ -99,6 +103,8 @@ export function createHandlers(dependencies: HandlerDependencies): HandlerRegist
     [STAFF_DIGEST_EVENT, staffDigestHandler(dependencies)],
     [OWNER_SUMMARY_EVENT, ownerSummaryHandler(dependencies)],
     ...calendarHandlers(dependencies.calendar),
+    // The "your video link is ready" follow-up for Google Meet and Teams bookings.
+    [MEETING_LINK_EVENT, meetingLinkHandler(dependencies)],
     ...paymentHandlers({ now: dependencies.now, ...dependencies.payments }),
     ...invoiceHandlers(),
     // Large report exports (feature 26): built here, downloaded from the staff screen.
@@ -134,6 +140,8 @@ export function createHandlers(dependencies: HandlerDependencies): HandlerRegist
     [ONBOARDING_EMAIL_EVENT, onboardingEmailHandler(dependencies)],
     ["file.scan", scanFileHandler()],
     ["file.remove", fileRemoveHandler()],
+    // A person's Google or Microsoft picture, copied into the business's file store (features 6 and 11).
+    [PROVIDER_PHOTO_EVENT, profilePhotoHandler()],
     ...importHandlers({ databaseUrl: dependencies.databaseUrl }),
     ["customer.created", webhookOnlyHandler(dependencies.now)],
     ["payment.captured", webhookOnlyHandler(dependencies.now)],

@@ -4,7 +4,7 @@ import { calm } from "./booking-motion";
 import { fullNameProblem } from "./full-name";
 import Image from "next/image";
 import { MotionConfig, motion } from "motion/react";
-import { ArrowRight, CalendarDays, ClipboardList, Clock3, MapPin, TriangleAlert, UserRound, Users, Video } from "lucide-react";
+import { ArrowRight, Banknote, CalendarDays, ClipboardList, Clock3, MapPin, TriangleAlert, UserRound, Users, Video } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -48,14 +48,13 @@ import { bookingSteps, nextStep, previousStep, stepForField, type BookingStepId 
 import { BookingPanel, BookingPanelBar, type PanelLine, type PanelUpcoming } from "./booking-panel";
 import { BusinessLine, BusinessLogo } from "./booking-summary";
 import type { BookingFlowProps, BookingSuccess, PublicApiError } from "./booking-types";
-import { lengthPrice, locationOptionsFor, meetLabel, needsMeetStep, serviceChoices, serviceLengths } from "./booking-options";
+import { lengthPrice, locationOptionsFor, meetLabel, needsMeetStep, offeredAt, serviceChoices, serviceLengths } from "./booking-options";
 import { HoldStatus } from "./hold-status";
 import { ConfirmingPayment, paymentStatusCheck } from "./confirming-payment";
 import { startPayment, type PendingPaymentBooking } from "./online-payment";
 import { PayStep } from "./pay-step";
 import { PaymentPolicyCard } from "./payment-policy-card";
 import { PublicCodeField, type AppliedCode } from "./public-code-field";
-import { serviceMeta } from "./service-card";
 import { DetailsStep, todayIsoDate, type DetailsValues } from "./steps/details-step";
 import { LengthStep } from "./steps/length-step";
 import { LocationStep } from "./steps/location-step";
@@ -74,7 +73,7 @@ import { emitEmbedEvent } from "@/lib/embed/events";
 import { useEmailCheck } from "./use-email-check";
 import { useSlotHold } from "./use-slot-hold";
 import { useNextFree } from "./use-next-free";
-import { formatClock, mergeIntervals, missingRange, splitRange, type Interval } from "./zone-time";
+import { formatClock, formatClockRange, mergeIntervals, missingRange, splitRange, type Interval } from "./zone-time";
 
 interface BookingFormState extends DetailsValues {
   locationId: string;
@@ -295,7 +294,7 @@ export function BookingFlow({
       (service) =>
         service.isActive !== false &&
         service.practitionerIds.includes(person.id) &&
-        activeLocations.some((location) => person.locationIds.includes(location.id) && service.locationIds.includes(location.id)),
+        activeLocations.some((location) => person.locationIds.includes(location.id) && offeredAt(service, location.id)),
     );
     if (theirServices.length === 0) return undefined;
     if (validInitialServiceId && !theirServices.some((service) => service.id === validInitialServiceId)) return undefined;
@@ -304,9 +303,24 @@ export function BookingFlow({
   /** Cleared when the customer asks to choose someone else, so the people screen appears. */
   const [keepLinkedPerson, setKeepLinkedPerson] = useState(true);
   const pinnedPerson = keepLinkedPerson ? linkedPerson : undefined;
+  // Only branches where the linked person works and the linked service is really offered, if the link names them.
+  const linkedService = services.find((service) => service.id === validInitialServiceId);
+  // A branch shows only when something can really be booked there: an active service offered at it, with
+  // someone who works there giving it (the linked person, when there is one).
   const locationChoices = useMemo(
-    () => (pinnedPerson ? activeLocations.filter((location) => pinnedPerson.locationIds.includes(location.id)) : activeLocations),
-    [activeLocations, pinnedPerson],
+    () => activeLocations.filter((location) => {
+      if (pinnedPerson && !pinnedPerson.locationIds.includes(location.id)) return false;
+      const people = pinnedPerson
+        ? [pinnedPerson]
+        : practitioners.filter((person) => person.locationIds.includes(location.id));
+      return (linkedService ? [linkedService] : services).some(
+        (service) =>
+          service.isActive !== false &&
+          offeredAt(service, location.id) &&
+          people.some((person) => service.practitionerIds.includes(person.id)),
+      );
+    }),
+    [activeLocations, linkedService, pinnedPerson, practitioners, services],
   );
   // A day from the link (?date=YYYY-MM-DD) opens the calendar there when it has free times.
   const validInitialDate = initialDate && /^\d{4}-\d{2}-\d{2}$/.test(initialDate) ? initialDate : undefined;
@@ -315,7 +329,7 @@ export function BookingFlow({
   const linkedLocationId =
     linkDetails.locationId &&
     locationChoices.some((location) => location.id === linkDetails.locationId) &&
-    (!validInitialServiceId || services.find((service) => service.id === validInitialServiceId)?.locationIds.includes(linkDetails.locationId))
+    (!linkedService || offeredAt(linkedService, linkDetails.locationId))
       ? linkDetails.locationId
       : "";
   const [guests, setGuests] = useState<string[]>(() => linkDetails.guests);
@@ -377,7 +391,7 @@ export function BookingFlow({
   function keepService(serviceId: string, change: { locationId?: string }): string {
     const service = services.find((item) => item.id === serviceId);
     if (!service) return "";
-    if (change.locationId && !service.locationIds.includes(change.locationId)) return "";
+    if (change.locationId && !offeredAt(service, change.locationId)) return "";
     return serviceId;
   }
 
@@ -406,7 +420,7 @@ export function BookingFlow({
     () =>
       services.filter(
         (service) =>
-          (!formState.locationId || service.locationIds.includes(formState.locationId)) &&
+          (!formState.locationId || offeredAt(service, formState.locationId)) &&
           (!pinnedPerson || service.practitionerIds.includes(pinnedPerson.id)),
       ),
     [formState.locationId, pinnedPerson, services],
@@ -467,7 +481,7 @@ export function BookingFlow({
       services.filter(
         (service) =>
           service.isActive !== false &&
-          (!formState.locationId || service.locationIds.includes(formState.locationId)) &&
+          (!formState.locationId || offeredAt(service, formState.locationId)) &&
           (!pinnedPerson || service.practitionerIds.includes(pinnedPerson.id)),
       ),
     [formState.locationId, pinnedPerson, services],
@@ -1375,7 +1389,6 @@ export function BookingFlow({
       icon: ClipboardList,
       label: t.Service,
       value: selectedService.name,
-      meta: hasLengths && chosen ? [getDurationLabel(chosen.minutes), lengthPrice(chosen, selectedService, false)].filter(Boolean).join(" · ") : serviceMeta(selectedService),
       changeable: steps.includes("service") || Boolean(validInitialServiceId),
       ...(steps.includes("service")
         ? {
@@ -1397,6 +1410,9 @@ export function BookingFlow({
         onChoose: (value: string) => fromPanel(() => chooseLength(Number(value))),
       });
     }
+    // The price on a row of its own; the length shows in the time row once a time is picked.
+    const price = chosen ? lengthPrice(chosen, selectedService, !hasLengths) : undefined;
+    if (price) summaryLines.push({ id: "price", icon: Banknote, label: "Price", value: price, numeric: true });
   }
   if (personLabel) {
     summaryLines.push({
@@ -1420,14 +1436,24 @@ export function BookingFlow({
     });
   }
   if (formState.slot) {
-    summaryLines.push({
-      id: "time",
-      icon: CalendarDays,
-      label: "Time",
-      value: `${formatLongDate(formState.slot.startsAt, clinic.locale, display.zone)} at ${formatClock(formState.slot.startsAt, clinic.locale, display.zone, display.hour12)}`,
-      numeric: true,
-      changeable: true,
-    });
+    summaryLines.push(
+      {
+        id: "date",
+        icon: CalendarDays,
+        label: "Date",
+        value: formatShortDate(formState.slot.startsAt, clinic.locale, display.zone),
+        numeric: true,
+        changeable: true,
+      },
+      {
+        id: "time",
+        icon: Clock3,
+        label: "Time",
+        value: formatClockRange(formState.slot.startsAt, formState.slot.endsAt, clinic.locale, display.zone, display.hour12),
+        numeric: true,
+        changeable: true,
+      },
+    );
   }
   if (selectedLocation) {
     summaryLines.push({
@@ -1435,7 +1461,6 @@ export function BookingFlow({
       icon: MapPin,
       label: t.Location,
       value: selectedLocation.name,
-      meta: selectedLocation.city,
       changeable: steps.includes("location"),
       ...(steps.includes("location")
         ? {
@@ -1471,7 +1496,7 @@ export function BookingFlow({
   if (providerShown && !personLabel) summaryUpcoming.push({ id: "person", icon: UserRound, label: t.Practitioner });
   if (!formState.slot) summaryUpcoming.push({ id: "time", icon: CalendarDays, label: "Time" });
   const summaryTitle = `Your ${t.appointment}`;
-  const summaryStepFor: Record<string, BookingStepId> = { service: "service", length: "length", person: "provider", time: "time", location: "location", meet: "meet" };
+  const summaryStepFor: Record<string, BookingStepId> = { service: "service", length: "length", person: "provider", date: "time", time: "time", location: "location", meet: "meet" };
   const changeSummaryLine = (id: string) => changeTo(summaryStepFor[id]);
   const isRequestMode = selectedService?.bookingMode === "request";
   // A service that takes payment needs the policy agreed before the Confirm button works.
@@ -1547,6 +1572,7 @@ export function BookingFlow({
       screen = (
         <ProviderStep
           people={availablePractitioners}
+          services={services}
           value={formState.practitionerId}
           error={errors.practitionerId}
           onPick={onPick}
@@ -1695,7 +1721,7 @@ export function BookingFlow({
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="mx-auto grid w-full max-w-3xl gap-6 max-lg:my-auto lg:max-w-none lg:flex-1 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8">
+    <div className="mx-auto grid w-full max-w-3xl gap-6 max-lg:my-auto lg:max-w-none lg:flex-1 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8">
       {/* Below 1024px the floating panel bar (and, on a phone, the screen's own bottom bar) must not cover the last content. */}
       <div className={cn("flex min-w-0 flex-col gap-5 max-lg:pb-20", hasBottomAction && "max-md:pb-40")}>
         {coverUrl ? (

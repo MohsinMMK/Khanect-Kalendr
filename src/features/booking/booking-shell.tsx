@@ -29,6 +29,7 @@ export function BookingShell({
   logoUrl,
   embedded = false,
   topBar = true,
+  fullWidth = false,
   profile,
   brand,
   footerExtra,
@@ -46,6 +47,8 @@ export function BookingShell({
   embedded?: boolean;
   /** The thin bar with the business name and Call button. Pages that already show the business themselves turn it off. */
   topBar?: boolean;
+  /** The page lays out its own width, so a header can run edge to edge; the shell only keeps the bottom spacing. */
+  fullWidth?: boolean;
   /** One more line in the footer, such as the visitor's analytics cookie choice. */
   footerExtra?: ReactNode;
   children: ReactNode;
@@ -101,7 +104,14 @@ export function BookingShell({
         </header>
         ) : null}
         {/* Without the bar, the widget's Close button (top-right) still needs clear space above the content. */}
-        <main id="main-content" className={`mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-4 sm:px-6 sm:py-8 lg:px-8 ${embedded && !topBar ? "pt-14 sm:pt-14" : ""}`}>
+        <main
+          id="main-content"
+          className={
+            fullWidth
+              ? "flex w-full flex-1 flex-col pb-4 sm:pb-8"
+              : `mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-4 sm:px-6 sm:py-8 lg:px-8 ${embedded && !topBar ? "pt-14 sm:pt-14" : ""}`
+          }
+        >
           {children}
         </main>
         {/* Below 1024px the booking bar floats over the bottom of the screen, so the footer ends with room for it. */}

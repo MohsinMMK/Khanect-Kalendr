@@ -36,6 +36,13 @@ compliance.
   (`auth_sessions.second_factor_at`); owners and admins cannot see data until they have
   one, and sensitive actions need a check from the last 10 minutes
   (`requireRecentStepUp`). Removing a device ends its session at once.
+- Google and Microsoft profile photos are copied by the worker, never hotlinked. Only
+  `https://*.googleusercontent.com` and Microsoft Graph's photo of the signed-in person
+  are fetched (plus the development stand-in's one local path while it is on), without
+  redirects, with a time and size limit, checked by their bytes, sealed per business and
+  virus-scanned like an upload. The queued event holds only a user id; addresses, names
+  and tokens are not logged. A sign-in or sign-up can set only the photo on an existing
+  login, never the name or email.
 - Live membership authorization for staff appointment changes. Practitioners
   may change only appointments assigned to the practitioner record linked to
   their auth user.
@@ -103,7 +110,7 @@ compliance.
   - Other features' secrets (OAuth tokens, payment keys, webhook secrets) use
     the same per-business key through `src/server/keys/secrets.ts`, bound to
     their purpose.
-- Calendar sync (feature 16). Logins (refresh tokens, Apple app-specific passwords) are sealed per business and purpose, re-encrypted on key rotation, never logged. OAuth `state` is HMAC-signed, expires in 10 minutes and must match a single-use httpOnly cookie and the signed-in staff member. The only outside call in a request is the code exchange in the OAuth callback. Webhooks (`/api/webhooks/google-calendar`, `/api/webhooks/microsoft-graph`) follow the five steps: raw body, constant-time compare of `CALENDAR_WEBHOOK_TOKEN` (Microsoft's `validationToken` handshake is echoed first), dedupe in `calendar_webhook_events`, one transaction for dedupe plus outbox row, fast 200. Only start, end and event id are stored from a person's calendar. The `.ics` feed address is a 256-bit token stored as a SHA-256 hash.
+- Calendar sync (feature 16). Logins (refresh tokens, Apple app-specific passwords) are sealed per business and purpose, re-encrypted on key rotation, never logged. OAuth `state` is HMAC-signed, expires in 10 minutes and must match a single-use httpOnly cookie and the signed-in staff member. The outside calls made inside a request are the code exchange in the OAuth callback and the Apple connect check (list calendars before saving; 15 second limit, 10 tries per person per 10 minutes, nothing saved or logged on failure). Webhooks (`/api/webhooks/google-calendar`, `/api/webhooks/microsoft-graph`) follow the five steps: raw body, constant-time compare of `CALENDAR_WEBHOOK_TOKEN` (Microsoft's `validationToken` handshake is echoed first), dedupe in `calendar_webhook_events`, one transaction for dedupe plus outbox row, fast 200. Only start, end and event id are stored from a person's calendar. The `.ics` feed address is a 256-bit token stored as a SHA-256 hash; its owner can leave customer names out. A Meet or Teams address (`appointments.meeting_url`) lets someone into a call: it is stored under row-level security like `video_rooms.room_url`, never logged, never in an audit row or outbox payload, given to the customer only once the booking is confirmed, and left out of "Busy" calendar entries as text (Google and Outlook still attach their own meeting to the event). Calendar files in email name one recipient each, and a guest's file never holds the customer's address or private link.
 - Records exist only when the business's records feature is on (by default,
   healthcare and dental); with it off, the records routes refuse. Records are
   limited to owner, admin and practitioner roles, with practitioners

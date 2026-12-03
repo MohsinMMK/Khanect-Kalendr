@@ -2,15 +2,17 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNull, or, sql } from "drizzle-orm";
 
 import { getDatabase, withTenant } from "@/db/client";
-import { auditEvents, authAccounts, authKnownDevices, authPasskeys, authSessions, authUsers } from "@/db/schema";
+import { auditEvents, authAccounts, authKnownDevices, authPasskeys, authSessions, authUsers, outboxEvents } from "@/db/schema";
 import { deviceLabel } from "@/lib/device-label";
 import { logger } from "@/server/logger";
 
 import { lookupPlatformRole } from "./admin/role";
 import { sendNewDeviceNotice, sendSecurityChangeNotice } from "./auth-email";
+import { PROVIDER_PHOTO_EVENT, providerPhotoUrl } from "./provider-photo";
+import { currentTraceParent } from "./tracing";
 
 /**
  * Everything about a staff sign-in that is not Better Auth itself: who may have a session at
@@ -86,6 +88,38 @@ export async function dropPlaceholderPassword(userId: string): Promise<void> {
   const [user] = await database.select({ passwordSetAt: authUsers.passwordSetAt }).from(authUsers).where(eq(authUsers.id, userId)).limit(1);
   if (!user || user.passwordSetAt) return;
   await database.delete(authAccounts).where(and(eq(authAccounts.userId, userId), eq(authAccounts.providerId, "credential")));
+}
+
+/**
+ * Keeps the photo address Google or Microsoft offered at sign-in, only while the login has none, and asks the worker
+ * to copy it into each business the person works in. It happens once: a photo the person removes later does not come
+ * back on the next sign-in. Nothing else about the person changes, and a failure never blocks the sign-in.
+ */
+export async function adoptProviderPhoto(userId: string, offered: unknown): Promise<void> {
+  try {
+    const address = providerPhotoUrl(offered);
+    if (!address) return;
+    const tenantIds = await activeTenantIds(userId);
+    const [first] = tenantIds;
+    if (!first) return;
+    // One transaction, so the address is never kept without its imports being queued.
+    await withTenant(first, async (transaction) => {
+      const filled = await transaction.update(authUsers).set({ image: address })
+        .where(and(eq(authUsers.id, userId), or(isNull(authUsers.image), eq(authUsers.image, ""))))
+        .returning({ id: authUsers.id });
+      if (filled.length === 0) return;
+      for (const tenantId of tenantIds) {
+        // The outbox is read under row-level security, so each row is written in its own business's scope.
+        await transaction.execute(sql`select set_config('app.tenant_id', ${tenantId}, true)`);
+        await transaction.insert(outboxEvents).values({
+          tenantId, aggregateType: "auth_user", aggregateId: userId, eventType: PROVIDER_PHOTO_EVENT, payload: { userId },
+          dedupeKey: `${PROVIDER_PHOTO_EVENT}:${userId}`, traceParent: currentTraceParent(),
+        }).onConflictDoNothing();
+      }
+    });
+  } catch (error: unknown) {
+    logger().error({ errorName: error instanceof Error ? error.name : "unknown" }, "Could not queue a sign-in photo");
+  }
 }
 
 /**

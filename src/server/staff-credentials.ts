@@ -60,6 +60,8 @@ export async function insertCredentialUser(
     emailVerified?: boolean;
     /** False for an invited person: the random password is a placeholder until they set their own. */
     passwordChosen: boolean;
+    /** The picture address Google gave at sign-up. Never shown from there: the worker copies it. */
+    image?: string | null;
   },
 ): Promise<void> {
   const email = input.email.trim().toLowerCase();
@@ -71,6 +73,7 @@ export async function insertCredentialUser(
     email,
     emailVerified: input.emailVerified ?? true,
     passwordSetAt: input.passwordChosen ? new Date() : null,
+    image: input.image ?? null,
   });
   await transaction.insert(authAccounts).values({
     id: crypto.randomUUID(),

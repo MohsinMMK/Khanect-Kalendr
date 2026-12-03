@@ -26,7 +26,7 @@ What the grant can do is cut down to what the approving person could do themselv
 times), `bookings:today` (today's times and first names only, no phone or email) and `links:write` (single-use links, needs
 the permission to manage links). It cannot read customers or appointments through the full API (tested).
 
-**Revoking.** Settings, Apps, Signed in lists the connection; **Disconnect** ends it on the next request. **Disconnect this
+**Revoking.** Apps, Signed in lists the connection; **Disconnect** ends it on the next request. **Disconnect this
 browser** in the popup forgets the token and tells Kalendr to revoke it. An API key is revoked under Developers. A refused
 token signs the popup out and sends it back to Connect.
 

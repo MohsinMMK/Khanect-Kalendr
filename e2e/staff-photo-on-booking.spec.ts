@@ -23,7 +23,8 @@ test("a person's photo shows on the booking page and in the appointment panel", 
   await page.getByRole("link", { name: "Book now" }).first().click();
   await chooseCard(page, "Dental consultation");
   await expect(page.getByRole("heading", { level: 1, name: "Who would you like to see?" })).toBeVisible();
-  await expect(page.locator("label").filter({ hasText: person }).first().locator("img")).toBeVisible();
+  // Each person is a card whose photo fills its top; the card's label is an overlay, so the photo sits beside it.
+  await expect(page.locator(".profile-card__tile").filter({ hasText: person }).first().locator("img")).toBeVisible();
 
   await chooseCard(page, person);
   await expect(page.getByRole("heading", { level: 1, name: "When works for you?" })).toBeAttached();

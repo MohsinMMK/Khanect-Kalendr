@@ -34,7 +34,15 @@ export interface PersonCardDay {
  * Free days as one row of two-line chips, weekday over date. The soonest day is filled, so the
  * quickest way to book stands out. The row scrolls sideways rather than wrapping.
  */
-export function DayStrip({ days, todayKey, locale, label, className }: { days: PersonCardDay[]; todayKey: string; locale: string; label: string; className?: string }) {
+export function DayStrip({ days, todayKey, locale, label, className, chipClassName }: {
+  days: PersonCardDay[];
+  todayKey: string;
+  locale: string;
+  label: string;
+  className?: string;
+  /** Extra classes for the days after the first, e.g. borderless chips on a profile card. */
+  chipClassName?: string;
+}) {
   if (days.length === 0) return null;
   return (
     <ul aria-label={label} className={cn("-m-0.5 flex gap-1.5 overflow-x-auto p-0.5 [scrollbar-width:none]", className)}>
@@ -45,7 +53,7 @@ export function DayStrip({ days, todayKey, locale, label, className }: { days: P
           <li key={day.key} className="min-w-11 max-w-16 flex-1">
             <Button
               variant={index === 0 ? "default" : "outline"}
-              className="h-auto w-full flex-col gap-0 px-1 py-1.5 sm:h-auto"
+              className={cn("h-auto w-full flex-col gap-0 px-1 py-1.5 sm:h-auto", index > 0 && chipClassName)}
               render={<Link href={day.href} />}
             >
               {/* The name starts with the visible words, so voice control can say what it sees. */}
@@ -149,7 +157,7 @@ export function PersonCard({
             {line ? <p className="text-muted-foreground text-xs tabular-nums">{line}</p> : null}
           </div>
         </div>
-        {children ? <div className="relative z-1 w-fit max-w-full">{children}</div> : null}
+        {children ? <div className="relative z-1 mt-auto w-fit max-w-full">{children}</div> : null}
         {footer ? <div className="relative z-1 mt-auto grid grid-cols-2 gap-2">{footer}</div> : null}
       </CardPanel>
     </Card>

@@ -1,15 +1,34 @@
 # App marketplace (feature 55)
 
-One Apps page (Settings, Apps) for every connection a business has, and one framework so a new app gets install,
-settings, delivery, retries, an activity log and removal without writing any of them.
+One Apps page (`/apps`, in the sidebar and the phone bar) for every connection a business has, and one framework so a new
+app gets install, settings, delivery, retries, an activity log and removal without writing any of them. Old links to
+`/settings?section=apps` redirect there.
 
 ## What is on the page
 
 | Tab | What it holds |
 | --- | --- |
-| Apps | Search and category filter. **Apps that install here** (Slack, HubSpot, Google Analytics) and the **existing integrations** (Google, Outlook and Apple calendars, video visits, online payments, WhatsApp, text messages, webhooks, API keys, AI assistants, website widget, WordPress) listed with their live state and a button to the screen that already manages them. Nothing of those was copied: they keep their own credentials and rules. |
+| App store | Category cards with counts (Calendars, Video, Payments, Messaging, Analytics, CRM, Automation, Website, Developer), search, and a card per app with its logo, one line and a state: Installed, Default (comes with Kalendr), Needs keys (whoever runs this Kalendr has not added the other service's keys), Paused, Needs attention, Removing or Not available. |
+| Installed | What the business has now, grouped by category, defaults included. |
 | Signed in | Approvals people gave apps through OAuth (the browser extension, apps the owner registered). Anyone can disconnect their own; people with the `apps.manage` permission can disconnect anyone's. Takes effect on the next request. |
 | Your own apps | Owner only, second-factor step-up, Growth plan. Register software you built so it signs in with OAuth instead of holding a key. |
+
+Every card opens a drawer (a bottom sheet on phones): description, what the app can see and do, then its controls.
+
+* **Apps that install here** (Slack, HubSpot, Google Analytics): connect, settings, activity, pause, replace the key, remove.
+* **Calendars** (Google Calendar, Outlook Calendar, Apple (iCloud) Calendar, Calendar feed (any app)): the person's own
+  connection, with the same cards, buttons and dialogs as My profile (imported, not copied). Disconnect is on the
+  connection's card.
+* **Existing integrations** (video visits, online payments, WhatsApp, text messages, webhooks, API keys, AI assistants,
+  website widget, WordPress): their live state and a button to the screen that manages them, shown only to someone who may
+  open it. They keep their own credentials and rules.
+* **Google Meet and Microsoft Teams** are listed as not available: nothing creates their links. `meetingLinkStatus` in
+  `src/server/apps/connections.ts` is the one place to change when something does.
+
+**Who sees it** (`src/lib/page-access.ts`): anyone with `apps.manage`, `calendars.own`, `calendars.manage`,
+`settings.manage`, `payments.settings` or `api.manage`. The list holds no keys or settings. Installing, changing, removing and
+reading an app's own settings need `apps.manage`; without it the drawer shows details only. In preview mode every app opens
+and nothing can be connected.
 
 ## Apps that install here
 
@@ -59,6 +78,8 @@ app, so none is on a REVOKE list). No new worker function and no new environment
 
 ## Known limits
 
+* **Google and Outlook consent returns to My profile**, also when it started on the Apps page: the calendar routes always
+  redirect to `/profile`.
 * **Zoho CRM and Salesforce** are not built. Both need an OAuth client registered with the vendor (credentials only the
   owner can create); the framework supports them as one more module each once those exist.
 * **Slack out-of-office posts**: there is no public event for time off yet, so only bookings are posted.

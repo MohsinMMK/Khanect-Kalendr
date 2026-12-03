@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CalendarPlusIcon, ChevronRightIcon } from "lucide-react";
 
 import { PersonAvatar } from "@/components/person-avatar";
+import { SocialLinkIcons } from "@/components/social/social-link-icons";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -66,6 +67,7 @@ export function PersonDrawer({
             <DrawerTitle className="font-heading text-xl">{person.name}</DrawerTitle>
             {role ? <DrawerDescription>{role}</DrawerDescription> : null}
             <RatingLine summary={rating} />
+            <SocialLinkIcons links={person.socialLinks} max={5} owner={person.name} brand className="justify-center" />
           </div>
         </DrawerHeader>
         <DrawerPanel className="flex flex-col gap-6">

@@ -1,6 +1,6 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 
-import { expectAccessible, signIn, unique, withOwnerDatabase } from "./support/journey";
+import { expectAccessible, signIn, unique, withOwnerDatabase, typeCode } from "./support/journey";
 import { freshCode, recallSecret } from "./support/second-factor";
 
 /**
@@ -16,8 +16,7 @@ const business = "lotus-dental";
 async function answerStepUp(page: Page): Promise<void> {
   const stepUp = page.getByRole("dialog", { name: "Confirm it's you" });
   if (await stepUp.isVisible({ timeout: 2_000 }).catch(() => false)) {
-    await stepUp.getByLabel("Authenticator code").fill(await freshCode(recallSecret(owner)!));
-    await stepUp.getByRole("button", { name: "Confirm" }).click();
+    await typeCode(stepUp, "Authenticator code", await freshCode(recallSecret(owner)!));
   }
 }
 
@@ -110,7 +109,7 @@ async function journey(page: Page, testInfo: TestInfo, mark: string): Promise<vo
   await expectAccessible(page, testInfo, "organisation-sign-in");
 
   // The activity log, filtered to every failed sign-in in the last 7 days.
-  // The activity log is its own page in the sidebar now, under the business section.
+  // The activity log is its own page, listed in Settings under Account and security.
   await page.goto("/activity");
   await page.getByRole("combobox", { name: "What happened" }).click();
   await page.getByRole("option", { name: "Failed sign-ins" }).click();

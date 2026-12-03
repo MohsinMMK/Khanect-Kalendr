@@ -2,10 +2,10 @@
 
 import { useCallback, useMemo } from "react";
 import {
+  Blocks,
   CalendarDays,
   CircleHelp,
   ClipboardList,
-  ExternalLink,
   FolderHeart,
   History,
   LayoutDashboard,
@@ -47,7 +47,7 @@ import { useStaffAccess } from "./staff-access";
 /** What an entry does when chosen, which the sidebar's names and order do not decide. */
 interface EntryAction {
   icon: LucideIcon;
-  /** A page address. Entries without one open a panel (Settings, Help) or the business's own page. */
+  /** A page address. Entries without one open a panel (Settings, Help). */
   href?: string;
 }
 
@@ -67,11 +67,11 @@ export const entryActions: Record<SidebarEntryId, EntryAction> = {
   "routing-forms": { icon: Split, href: "/routing-forms" },
   offers: { icon: Ticket, href: "/offers" },
   reports: { icon: ChartColumn, href: "/reports" },
+  apps: { icon: Blocks, href: "/apps" },
   activity: { icon: History, href: "/activity" },
   services: { icon: ListChecks, href: "/services" },
   doctors: { icon: Stethoscope, href: "/doctors" },
   settings: { icon: Settings },
-  "your-page": { icon: ExternalLink },
   help: { icon: CircleHelp },
   profile: { icon: UserRound, href: "/profile" },
 };
@@ -130,6 +130,7 @@ export function useEntryAvailable(): (id: SidebarEntryId) => boolean {
       classes: access.role !== "practitioner" && open("classes"),
       offers: open("offers") && access.role !== "practitioner",
       reports: open("reports"),
+      apps: open("apps"),
       reviews: open("reviews"),
       spam: open("spam"),
       activity: open("activity"),

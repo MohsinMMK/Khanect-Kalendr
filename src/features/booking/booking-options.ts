@@ -49,12 +49,38 @@ export function serviceMeta(service: Pick<Service, "durationMinutes" | "priceLab
   return [range, price].filter(Boolean).join(" · ");
 }
 
-/** The ways to meet at the chosen branch. Phone and video options are offered everywhere. */
+/**
+ * The ways to meet at the chosen branch. Phone and video options are offered everywhere; in person only
+ * where it is set up. Before a branch is chosen, every way. Empty when nothing is offered at that branch,
+ * never a made-up "in person" the server would refuse.
+ */
 export function locationOptionsFor(service: Pick<Service, "locationOptions">, locationId: string): ServiceLocationOption[] {
   const stored = service.locationOptions ?? [];
   if (stored.length === 0) return [{ kind: "in_person", locationId: locationId || null, note: null }];
-  const matching = stored.filter((option) => option.kind !== "in_person" || !locationId || option.locationId === locationId);
-  return matching.length > 0 ? matching : [{ kind: "in_person", locationId: locationId || null, note: null }];
+  return stored.filter((option) => option.kind !== "in_person" || !locationId || option.locationId === locationId);
+}
+
+/**
+ * The ways this service is really offered at one branch, by the same rule the server books with:
+ * phone, video and home visits work from any branch the service runs at; in person only where it is set up.
+ * Empty when the service does not run there, so a picker never offers a place the booking would be refused.
+ */
+export function waysOfferedAt(service: Pick<Service, "locationIds" | "locationOptions">, locationId: string): ServiceLocationOption[] {
+  if (service.locationIds.length > 0 && !service.locationIds.includes(locationId)) return [];
+  const stored = service.locationOptions ?? [];
+  // A service saved before options existed is offered in person at each of its branches.
+  if (stored.length === 0) return [{ kind: "in_person", locationId, note: null }];
+  return stored.filter((option) => option.kind !== "in_person" || option.locationId === locationId);
+}
+
+/** The service runs at this branch and has at least one way to meet there, so a booking would be taken. */
+export function offeredAt(service: Pick<Service, "locationIds" | "locationOptions">, locationId: string): boolean {
+  return service.locationIds.includes(locationId) && waysOfferedAt(service, locationId).length > 0;
+}
+
+/** The way the front desk books when nobody picks one: in person if it is offered, otherwise the first way. */
+export function deskDefaultWay(ways: ServiceLocationOption[]): ServiceLocationOption | undefined {
+  return ways.find((option) => option.kind === "in_person") ?? ways[0];
 }
 
 /** The customer is asked only when there is a real choice, or when the one option needs an answer. */

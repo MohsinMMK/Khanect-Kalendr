@@ -1,34 +1,43 @@
 "use client";
 
-import { Banknote, Bot, BellRing, Blocks, Building2, CalendarDays, ClipboardList, Code2, CreditCard, FileUp, Gauge, Globe, Globe2, Layers, Link2, ListChecks, MessageSquareText, Network, Palette, PanelLeft, Search, ShieldCheck, ShieldUser } from "lucide-react";
+import { AtSign, Banknote, Bot, BellRing, Building2, CalendarDays, ClipboardList, Code2, CreditCard, FileUp, Gauge, Globe, Globe2, Layers, Link2, ListChecks, MessageSquareText, Network, Palette, PanelLeft, Search, ShieldCheck, ShieldUser } from "lucide-react";
 
 import { useTerms } from "@/features/terms/business-profile-context";
 import type { Permission } from "@/lib/permissions";
+import type { SidebarEntryId } from "@/lib/sidebar";
 import type { TermWords } from "@/lib/terminology";
 
+import { entryActions, useEntryAvailable, useNavLabels } from "./sidebar-nav";
 import { useStaffAccess } from "./staff-access";
 
 /**
  * The Settings sections and their groups. Kept apart from the panels themselves, so the staff frame's settings sidebar and
  * breadcrumb can name the sections without loading every settings panel.
  */
-export type SettingsSection = "business" | "sidebar" | "patient" | "guide" | "forms" | "hours" | "limits" | "brand" | "domain" | "messaging" | "reminders" | "workflows" | "website" | "security" | "privacy" | "payments" | "import" | "developers" | "cancelreasons" | "billing" | "templates" | "organisation" | "assistant" | "apps" | "discovery";
+export type SettingsSection = "business" | "sidebar" | "patient" | "guide" | "forms" | "hours" | "limits" | "brand" | "domain" | "messaging" | "reminders" | "workflows" | "website" | "security" | "privacy" | "payments" | "import" | "developers" | "cancelreasons" | "billing" | "templates" | "organisation" | "assistant" | "discovery" | "social";
 
 /**
- * Settings is for setting the business up; work that comes back every day (reviews, spam, the activity log, who can sign
- * in) lives on its own pages in the sidebar. The sections fall into four groups of about six, each answering one question.
+ * Settings is for setting the business up. It also lists the pages that are not in the sidebar by default (services, the
+ * team, classes, campaigns and so on): choosing one opens that page at its own address. No group holds more than seven.
  */
-type SettingsGroupId = "business" | "booking" | "messages" | "account";
+type SettingsGroupId = "business" | "offer" | "booking" | "messages" | "connections" | "account";
 
-const settingsGroups = (t: TermWords): { id: SettingsGroupId; title: string; sections: SettingsSection[] }[] => [
-  // What the business is: its name and words, its look, when it opens, what it offers.
-  { id: "business", title: `Your ${t.business}`, sections: ["business", "brand", "hours", "cancelreasons", "templates", "limits"] },
+/** A page listed in a settings group, named by its sidebar entry. */
+interface PageRef { page: SidebarEntryId }
+
+const settingsGroups = (t: TermWords): { id: SettingsGroupId; title: string; entries: (SettingsSection | PageRef)[] }[] => [
+  // What the business is: its name and words, its look, when it opens, who is who.
+  { id: "business", title: `Your ${t.business}`, entries: ["business", "brand", "social", "hours", "cancelreasons", "organisation", "sidebar"] },
+  // What it offers and who provides it.
+  { id: "offer", title: `${t.Services} and team`, entries: [{ page: "services" }, "templates", { page: "doctors" }, "limits", { page: "classes" }, { page: "offers" }] },
   // How customers find it, book and pay.
-  { id: "booking", title: "Booking and payments", sections: ["patient", "forms", "guide", "payments", "discovery", "domain", "website"] },
-  // What is sent to customers, and the software it talks to.
-  { id: "messages", title: "Messages and connections", sections: ["workflows", "messaging", "assistant", "apps", "developers", "import", "reminders"] },
-  // The account itself: plan, organisation, how the app looks for the team, and keeping data safe.
-  { id: "account", title: "Account and security", sections: ["billing", "organisation", "sidebar", "security", "privacy"] },
+  { id: "booking", title: "Booking and payments", entries: ["patient", "forms", "guide", { page: "routing-forms" }, "payments", "discovery", "domain"] },
+  // What is sent to customers, and what they say back.
+  { id: "messages", title: "Messages and reviews", entries: ["workflows", "messaging", "assistant", { page: "campaigns" }, { page: "reviews" }, "reminders"] },
+  // Other software. Apps has its own page in the sidebar.
+  { id: "connections", title: "Connections", entries: ["website", "developers", "import"] },
+  // The account itself: the plan, keeping data safe, and what has happened.
+  { id: "account", title: "Account and security", entries: ["billing", "security", "privacy", { page: "spam" }, { page: "activity" }] },
 ];
 
 export interface SettingsItem {
@@ -50,6 +59,7 @@ export const clinicItems = (t: TermWords): SettingsItem[] => [
   { id: "forms", title: "Booking forms", description: `Questions ${t.customers} answer when they book`, icon: ClipboardList, permission: "settings.manage" },
   { id: "workflows", title: "Reminders and follow-ups", description: `Messages sent before and after a ${t.visit}`, icon: BellRing, permission: "settings.manage" },
   { id: "brand", title: "Logo, cover and colours", description: `Your look on booking pages and emails`, icon: Palette, permission: "settings.manage" },
+  { id: "social", title: "Social links", description: "Instagram, WhatsApp, your website and more", icon: AtSign, permission: "settings.manage" },
   { id: "discovery", title: "Find and share", description: `Be found on Google, share links and a printable poster`, icon: Search, permission: "settings.manage" },
   { id: "domain", title: "Own web address", description: `Let ${t.customers} book at your own address`, icon: Link2, permission: "settings.manage" },
   { id: "hours", title: "Hours", description: "Working days, lunch, and time off", icon: CalendarDays, permission: "hours.edit" },
@@ -64,7 +74,6 @@ export const clinicItems = (t: TermWords): SettingsItem[] => [
   { id: "privacy", title: "Privacy", description: `How long information is kept, and ${t.customer} privacy requests`, icon: ShieldUser, permission: "privacy.manage" },
   { id: "billing", title: "Plan and billing", description: "Your plan, usage and invoices", icon: CreditCard, permission: "settings.manage", ownerOnly: true },
   { id: "import", title: "Import data", description: `Bring ${t.customers}, ${t.services} and ${t.appointments} in from a spreadsheet`, icon: FileUp, permission: "settings.manage" },
-  { id: "apps", title: "Apps", description: "Connect Slack, a CRM and other tools", icon: Blocks, permission: "apps.manage" },
   { id: "developers", title: "Developers", description: "API keys and webhooks for other software", icon: Code2, permission: "api.manage" },
   { id: "website", title: "Website connection", description: "Booking link and website installation code", icon: Globe2, permission: "settings.manage" },
 ];
@@ -73,16 +82,40 @@ const laterItems: SettingsItem[] = [
   { id: "reminders", title: "Reminder channels", description: "Channels and timing · not stored yet", icon: MessageSquareText, permission: "settings.manage" },
 ];
 
-/** Settings sections this person can open, grouped, in nav order. Groups with nothing this person may open are left out. */
-export function useSettingsSections(): { groups: { id: SettingsGroupId; title: string; items: SettingsItem[] }[]; all: SettingsItem[] } {
+/** A settings group entry that opens a page of its own instead of a section of Settings. */
+export interface SettingsPageLink {
+  id: SidebarEntryId;
+  title: string;
+  icon: typeof Globe;
+  href: string;
+}
+
+export type SettingsEntry = SettingsItem | SettingsPageLink;
+
+export function isSettingsPageLink(entry: SettingsEntry): entry is SettingsPageLink {
+  return "href" in entry;
+}
+
+/**
+ * Settings entries this person can open, grouped, in nav order. `all` holds the sections only (what `?section=` can open).
+ * Groups with nothing this person may open are left out.
+ */
+export function useSettingsSections(): { groups: { id: SettingsGroupId; title: string; items: SettingsEntry[] }[]; all: SettingsItem[] } {
   const access = useStaffAccess();
   const t = useTerms();
+  const labels = useNavLabels();
+  const available = useEntryAvailable();
   const allowed = [...clinicItems(t), ...laterItems].filter((item) => access.can(item.permission) && (!item.ownerOnly || access.role === "owner"));
   const byId = new Map(allowed.map((item) => [item.id, item]));
+  /** The page under the business's own name for it, when this person may open it. */
+  const pageLink = (id: SidebarEntryId): SettingsPageLink[] => {
+    const { href, icon } = entryActions[id];
+    return href && available(id) ? [{ id, title: labels[id], icon, href }] : [];
+  };
   const groups = settingsGroups(t)
-    .map((group) => ({ id: group.id, title: group.title, items: group.sections.flatMap((id) => byId.get(id) ?? []) }))
+    .map((group) => ({ id: group.id, title: group.title, items: group.entries.flatMap((entry): SettingsEntry[] => (typeof entry === "string" ? [byId.get(entry)].flatMap((item) => item ?? []) : pageLink(entry.page))) }))
     .filter((group) => group.items.length > 0);
-  return { groups, all: groups.flatMap((group) => group.items) };
+  return { groups, all: groups.flatMap((group) => group.items.filter((entry): entry is SettingsItem => !isSettingsPageLink(entry))) };
 }
 
 /** The Settings page address, opened at a section when one is given. */

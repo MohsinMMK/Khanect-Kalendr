@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-
+import { socialLinksSchema } from "@/lib/social-links";
 import { customFieldValuesSchema } from "@/lib/visit-fields";
 import { heardFromValues } from "@/lib/heard-from";
 
@@ -406,6 +406,7 @@ const practitionerProfileFields = {
   experienceYears: z.number().int().min(0).max(70).nullable().optional(),
   languages: z.string().trim().max(200).optional(),
   phone: z.string().trim().max(30).optional(),
+  socialLinks: socialLinksSchema.optional(),
 };
 
 /** An email for a bookable person who has no login yet; they get an invite to choose their own password. */
@@ -582,6 +583,8 @@ export const staffClinicProfileSchema = z.object({
   locationName: z.string().trim().min(2).max(160).optional(),
   /** The public description on the business page. Empty clears it. */
   about: z.string().trim().max(1500).nullable().optional(),
+  /** The business's social and web links, in the order shown. */
+  socialLinks: socialLinksSchema.optional(),
 });
 
 export type AvailabilityQuery = z.infer<typeof availabilityQuerySchema>;

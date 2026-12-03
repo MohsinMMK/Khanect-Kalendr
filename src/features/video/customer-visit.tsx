@@ -9,6 +9,7 @@ import { Spinner } from "@/components/ui/spinner";
 import type { VisitEnterView, VisitStatusView } from "@/lib/video-contracts";
 
 import { DeviceCheck } from "./device-check";
+import { ExternalMeeting } from "./external-meeting";
 import { VideoCall } from "./video-call";
 import { videoCall, VideoApiError } from "./video-api";
 import { formatCountdown, formatViewerDay, formatViewerTime, PhoneFallback, useInterval, useNow } from "./video-shared";
@@ -209,6 +210,17 @@ function VisitFlow({ token }: { token: string }) {
           {joinError ? <p role="alert" className="text-destructive-foreground text-sm">{joinError}</p> : null}
           <Button size="lg" loading={entering} onClick={() => void joinCall()}>Join again</Button>
         </Message>
+        <PhoneFallback phone={phone} />
+      </Shell>
+    );
+  }
+
+  if (status.meeting && status.state === "open") {
+    return (
+      <Shell>
+        {summary}
+        <ExternalMeeting meeting={status.meeting} audience="customer" />
+        {offline ? <p role="status" className="text-muted-foreground text-xs">Reconnecting…</p> : null}
         <PhoneFallback phone={phone} />
       </Shell>
     );

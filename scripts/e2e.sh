@@ -17,7 +17,7 @@ command -v openssl >/dev/null || { echo 'OpenSSL is required.' >&2; exit 1; }
 
 admin_password="$(openssl rand -hex 24)"
 docker run --rm --name "$container_name" -e POSTGRES_PASSWORD="$admin_password" \
-  -p "127.0.0.1:$port:5432" -d postgres:18.6 >/dev/null
+  -p "127.0.0.1:$port:5432" -d postgres:18.7 >/dev/null
 for _ in {1..40}; do
   docker exec "$container_name" pg_isready -U postgres >/dev/null 2>&1 && break
   sleep 1

@@ -34,7 +34,7 @@ Kalendr is a calm scheduling workspace for a busy clinic. It favors legible list
 
 ## Staff shell
 
-The desktop sidebar is about 224px wide with complete labels. The selected row uses a subtle pale-blue fill, stronger text, and a small trailing dot. There is no decorative left stripe. The mobile navigation is a five-item bottom bar; content remains readable above it. Header context identifies the clinic and marks the workspace as preview data.
+The desktop sidebar is about 224px wide with complete labels. The selected row uses a subtle pale-blue fill, stronger text, and a small trailing dot. There is no decorative left stripe. The mobile navigation is a bottom bar (Today, Schedule, Customers, Messages, Apps and More, which opens the sidebar); content remains readable above it. The sidebar holds daily pages only; Settings lists the rest. Header context identifies the clinic and marks the workspace as preview data.
 
 ## Page frame
 

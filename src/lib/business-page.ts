@@ -260,8 +260,9 @@ export function dayChipParts(key: string, todayKey: string, locale: string): { t
   };
 }
 
-/** How many team members the business page shows before "See all". */
-export const TEAM_SHOWN = 6;
+/** How many cards a list on the business page shows before "Show all": on a phone, and on wider screens. */
+export const SHOWN_ON_PHONE = 4;
+export const SHOWN_ON_WIDE = 6;
 
 /**
  * Team members, most popular first: the higher average, then the more reviews. People without
@@ -293,3 +294,45 @@ export function todayStatus(week: WeekHours | undefined, todayIndex: number, loc
   }
   return { open: false, label: "Closed today" };
 }
+
+/**
+ * Active branches with the one to lead with first: a branch with opening hours comes before one without, so the
+ * header's address and hours belong to a branch people can really visit. Otherwise the saved order is kept.
+ */
+export function orderedLocations<T extends Pick<Location, "id" | "isActive">>(locations: readonly T[], hours: Record<string, WeekHours>): T[] {
+  const active = locations.filter((location) => location.isActive !== false);
+  const open = (location: T) => (hours[location.id]?.some(Boolean) ? 0 : 1);
+  return active.map((location, index) => ({ location, index })).sort((a, b) => open(a.location) - open(b.location) || a.index - b.index).map((item) => item.location);
+}
+
+/** "Road 12, Banjara Hills, Hyderabad" without the city twice when the address already ends with it. */
+/**
+ * A short address for one line in a header: the street and the area nearest the city, then the city. State,
+ * postcode and country are left out; the full address stays on the map link and in the About section.
+ * "7 Tombs Rd, Aditya Nagar Colony, Surya Nagar, Toli Chowki, Telangana 500008" in Hyderabad gives
+ * "7 Tombs Rd, Toli Chowki, Hyderabad".
+ */
+export function shortAddressLine(location: Pick<Location, "address" | "city">): string {
+  const city = location.city?.trim() ?? "";
+  const cityKey = city.toLowerCase();
+  // Parts that name a postcode, a state with its postcode, or a country add length but not direction.
+  const parts = (location.address ?? "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => part && !/\d{4,}/.test(part) && !/^(india|united states|usa|united kingdom|uk)$/i.test(part));
+  const withoutCity = parts.filter((part) => part.toLowerCase() !== cityKey);
+  const kept = withoutCity.length > 2 ? [withoutCity[0], withoutCity[withoutCity.length - 1]] : withoutCity;
+  // An address whose city part is the state ("…, Telangana") without a separate city still reads fine.
+  if (kept.length === 0) return addressLine(location);
+  return city ? [...kept, city].join(", ") : kept.join(", ");
+}
+
+export function addressLine(location: Pick<Location, "address" | "city">): string {
+  const address = location.address?.trim() ?? "";
+  const city = location.city?.trim() ?? "";
+  if (!city || address.toLowerCase().includes(city.toLowerCase())) return address || city;
+  return [address, city].filter(Boolean).join(", ");
+}
+
+/** The centred column the public business pages share; full-width bands (headers) put their content on it. */
+export const pageColumn = "mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8";

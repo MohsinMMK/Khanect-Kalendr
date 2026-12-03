@@ -21,7 +21,7 @@ worker_password="$(openssl rand -hex 32)"
 auth_secret="$(openssl rand -hex 32)"
 printf 'POSTGRES_PASSWORD=%s\n' "$admin_password" > "$acceptance_dir/postgres.env"
 docker run --rm --name "$container_name" --env-file "$acceptance_dir/postgres.env" \
-  -p "127.0.0.1:$acceptance_port:5432" -d postgres:18.6 > "$acceptance_dir/container-id"
+  -p "127.0.0.1:$acceptance_port:5432" -d postgres:18.7 > "$acceptance_dir/container-id"
 ready=false
 for attempt in {1..40}; do
   if docker exec "$container_name" pg_isready -U postgres >/dev/null 2>&1; then ready=true; break; fi
@@ -74,5 +74,5 @@ NODE_ENV=development DATABASE_URL="$runtime_url" KALENDR_TEST_OWNER_URL="$owner_
   src/server/api-v1.integration.test.ts src/server/api-keys-admin.integration.test.ts src/worker/webhooks.integration.test.ts \
   src/server/imports/imports.integration.test.ts src/server/imports/imports-bookings.integration.test.ts \
   src/server/spam.integration.test.ts src/server/special-links.integration.test.ts src/server/service-templates.integration.test.ts src/server/calendar-wording.integration.test.ts \
-  src/server/shared-login.integration.test.ts
-printf 'PostgreSQL 18.6 migration, runtime isolation, appointment, worker, email, protected-storage and rate-limit integration acceptance passed.\n'
+  src/server/shared-login.integration.test.ts src/server/provider-photo.integration.test.ts src/server/video/meetings.integration.test.ts
+printf 'PostgreSQL 18.7 migration, runtime isolation, appointment, worker, email, protected-storage and rate-limit integration acceptance passed.\n'

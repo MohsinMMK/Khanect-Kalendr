@@ -18,6 +18,7 @@ import { currentTraceParent } from "./tracing";
 import { createTrialSubscription } from "./billing/subscriptions";
 import { insertCredentialUser } from "./staff-credentials";
 import { createOpaqueToken } from "./crypto";
+import { PROVIDER_PHOTO_EVENT, providerPhotoUrl } from "./provider-photo";
 import type { SignUpProof } from "./sign-up-check";
 import { emailIsConfigured, env } from "./env";
 import { isPreviewMode } from "./preview-repository";
@@ -87,6 +88,7 @@ export async function registerClinic(
     throw new ApiError(400, "validation_error", "Choose a password.", { password: ["Use at least 12 characters."] });
   }
   const password = input.password ?? createOpaqueToken();
+  const picture = providerPhotoUrl(proof?.picture);
   try {
     await withTenant(tenantId, async (transaction) => {
       await transaction.insert(tenants).values({
@@ -119,6 +121,7 @@ export async function registerClinic(
         email,
         password,
         passwordChosen: Boolean(input.password),
+        image: picture,
         emailVerified:
           Boolean(proof) ||
           (env().NODE_ENV !== "production" &&
@@ -129,6 +132,13 @@ export async function registerClinic(
         userId,
         role: "owner",
       });
+      // The owner's Google picture becomes their staff photo. The worker downloads it: no outside call inside this request.
+      if (picture) {
+        await transaction.insert(outboxEvents).values({
+          tenantId, aggregateType: "auth_user", aggregateId: userId, eventType: PROVIDER_PHOTO_EVENT, payload: { userId },
+          dedupeKey: `${PROVIDER_PHOTO_EVENT}:${userId}`, traceParent: currentTraceParent(),
+        });
+      }
       let ownerPractitionerId: string | null = null;
       if (input.ownerPractices && input.practice) {
         const practitionerId = crypto.randomUUID();

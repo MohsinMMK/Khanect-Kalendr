@@ -6,7 +6,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import type { Appointment } from "@/lib/domain";
+import type { Appointment, Service } from "@/lib/domain";
+import type { ServiceLocationOption } from "@/lib/service-setup";
 
 import { NewVisitProvider, useNewVisit, type NewVisitPrefill } from "./new-visit-sheet";
 
@@ -25,7 +26,21 @@ Object.defineProperty(window, "localStorage", {
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: () => "/dashboard" }));
 
-afterEach(() => { cleanup(); push.mockClear(); window.sessionStorage.clear(); window.localStorage.clear(); });
+// Lets one test give a service its own ways of meeting, on top of the preview catalog.
+const extraOptions = new Map<string, ServiceLocationOption[]>();
+vi.mock("./clinic-catalog", async (importOriginal) => {
+  const real = await importOriginal<typeof import("./clinic-catalog")>();
+  return {
+    ...real,
+    useCatalogLookups: () => {
+      const catalog = real.useCatalogLookups();
+      if (!extraOptions.size) return catalog;
+      return { ...catalog, services: catalog.services.map((item: Service) => (extraOptions.has(item.id) ? { ...item, locationOptions: extraOptions.get(item.id) } : item)) };
+    },
+  };
+});
+
+afterEach(() => { cleanup(); extraOptions.clear(); push.mockClear(); window.sessionStorage.clear(); window.localStorage.clear(); });
 
 function savedAppointments(): Appointment[] {
   return JSON.parse(window.sessionStorage.getItem("kalendr-preview-appointments-v1") ?? "[]") as Appointment[];
@@ -84,5 +99,49 @@ describe("booking in the side sheet", () => {
     render(<Opener prefill={{ patientId: "patient_ananya", date: "2026-08-31" }} />);
     await user.click(screen.getByRole("button", { name: "Open booking" }));
     expect(push).toHaveBeenCalledWith("/appointments/new?patient=patient_ananya&date=2026-08-31");
+  });
+
+  it("moves to a location that offers the service, and only lists those locations", async () => {
+    const user = userEvent.setup();
+    // Implant consultation runs at Indiranagar only; the sheet opens at Koramangala.
+    render(<NewVisitProvider><Opener prefill={{ patientId: "patient_ananya", locationId: "loc_koramangala" }} /></NewVisitProvider>);
+    await user.click(screen.getByRole("button", { name: "Open booking" }));
+    const sheet = await screen.findByRole("dialog");
+    expect(within(sheet).getByRole("combobox", { name: /^Location:/ })).toHaveTextContent(/Koramangala/);
+
+    await user.click(within(sheet).getByRole("combobox", { name: /^Service:/ }));
+    await user.click(await screen.findByRole("option", { name: /Implant consultation/ }));
+    expect(within(sheet).getByRole("combobox", { name: /^Location:/ })).toHaveTextContent(/Indiranagar/);
+
+    await user.click(within(sheet).getByRole("combobox", { name: /^Location:/ }));
+    const places = await screen.findAllByRole("option");
+    expect(places.map((item) => item.textContent)).toEqual([expect.stringMatching(/Indiranagar/)]);
+  });
+
+  it("offers only the ways of visiting that the location really has", async () => {
+    // In person at Indiranagar only; a phone call from either branch.
+    extraOptions.set("service_cleaning", [
+      { kind: "in_person", locationId: "loc_indiranagar", note: null },
+      { kind: "we_call", locationId: null, note: null },
+    ]);
+    const user = userEvent.setup();
+    render(<NewVisitProvider><Opener prefill={{ patientId: "patient_ananya", locationId: "loc_indiranagar" }} /></NewVisitProvider>);
+    await user.click(screen.getByRole("button", { name: "Open booking" }));
+    const sheet = await screen.findByRole("dialog");
+    await user.click(within(sheet).getByRole("combobox", { name: /^Service:/ }));
+    await user.click(await screen.findByRole("option", { name: /Routine cleaning/ }));
+
+    // Two ways here, so the desk is asked, with in person as the default.
+    expect(within(sheet).getByRole("combobox", { name: /^How:/ })).toHaveTextContent("Visit in person");
+    await user.click(within(sheet).getByRole("combobox", { name: /^How:/ }));
+    const ways = await screen.findAllByRole("option");
+    expect(ways.map((item) => item.textContent)).toEqual(["Visit in person", "We call you"]);
+    await user.click(ways[1]!);
+    expect(within(sheet).getByRole("combobox", { name: /^How:/ })).toHaveTextContent("We call you");
+
+    // At Koramangala only the call is offered, so there is nothing to ask.
+    await user.click(within(sheet).getByRole("combobox", { name: /^Location:/ }));
+    await user.click(await screen.findByRole("option", { name: /Koramangala/ }));
+    expect(within(sheet).queryByRole("combobox", { name: /^How:/ })).not.toBeInTheDocument();
   });
 });

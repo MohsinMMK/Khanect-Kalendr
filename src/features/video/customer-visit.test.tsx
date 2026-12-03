@@ -155,4 +155,21 @@ describe("customer video visit", () => {
     expect(await screen.findByText(/could not reach the server/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
   });
+
+  it("shows the Google Meet link, with no camera check or waiting room", async () => {
+    current = { ...base, meeting: { app: "google_meet", joinUrl: "https://meet.google.com/abc-defg-hij", awaitingApproval: false } };
+    render(<CustomerVisit token="tok" />);
+    expect(await screen.findByRole("link", { name: /Join Google Meet/ })).toHaveAttribute("href", "https://meet.google.com/abc-defg-hij");
+    expect(screen.queryByRole("button", { name: /I'm ready/ })).not.toBeInTheDocument();
+    expect(calls.every((call) => call.method === "GET")).toBe(true);
+  });
+
+  it("says the Teams link is being made, then shows it by itself", async () => {
+    current = { ...base, meeting: { app: "microsoft_teams", joinUrl: null, awaitingApproval: false } };
+    render(<CustomerVisit token="tok" />);
+    expect(await screen.findByRole("heading", { name: "Your Microsoft Teams link is being made" })).toBeInTheDocument();
+    current = { ...base, meeting: { app: "microsoft_teams", joinUrl: "https://teams.microsoft.com/l/meetup-join/abc", awaitingApproval: false } };
+    await tick(5_000);
+    expect(await screen.findByRole("link", { name: /Join Microsoft Teams/ })).toBeInTheDocument();
+  });
 });

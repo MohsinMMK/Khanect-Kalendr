@@ -14,6 +14,7 @@ import {
   type CalendarInfo,
   type EventInput,
   type EventWriteResult,
+  type MeetingState,
   type OAuthCalendarProvider,
   type OAuthExchangeResult,
   type ProviderCredentials,
@@ -33,6 +34,7 @@ export type FakeOperation =
   | "createEvent"
   | "updateEvent"
   | "deleteEvent"
+  | "readMeeting"
   | "watch"
   | "stopWatch"
   | "renewWatch"
@@ -55,6 +57,8 @@ export interface FakeEvent {
   writtenLocation: string | null;
   /** Version of its calendar when it last changed, for deltas. */
   changedAt: number;
+  /** The meeting attached to this event, if one was asked for. */
+  meeting?: MeetingState;
 }
 
 interface FakeCalendar extends CalendarInfo {
@@ -80,6 +84,12 @@ export interface FakeOptions {
 export class FakeCalendarProvider implements OAuthCalendarProvider {
   readonly id: ProviderId;
   readonly supportsPush: boolean;
+  /** What a newly asked-for meeting answers: Google is often `pending` at first; a personal Outlook account `failed`. */
+  meetingOutcome: "ready" | "pending" | "failed" = "ready";
+  /** One entry per meeting really made, by request id: a retry must never add a second. */
+  readonly meetings = new Map<string, string>();
+  /** Every write's meeting request, in order, for assertions. */
+  readonly conferenceRequests: { app: string; requestId: string }[] = [];
   /** Every call made, in order, for assertions. Calendar ids only, never titles. */
   readonly calls: { operation: FakeOperation; calendarId: string | null }[] = [];
   readonly channels = new Map<string, FakeChannel>();
@@ -249,7 +259,7 @@ export class FakeCalendarProvider implements OAuthCalendarProvider {
     const key = input.idempotencyKey ? `${calendarId}:${idFromKey(input.idempotencyKey)}` : null;
     const existingId = key ? this.keyed.get(key) : undefined;
     const existing = existingId ? calendar.events.get(existingId) : undefined;
-    if (existing) return { eventId: existing.id, etag: existing.etag };
+    if (existing) return written(existing, input);
     const id = `kal-${++this.counter}`;
     const event: FakeEvent = {
       id,
@@ -264,10 +274,11 @@ export class FakeCalendarProvider implements OAuthCalendarProvider {
       writtenDescription: input.description ?? null,
       writtenLocation: input.location ?? null,
       changedAt: 0,
+      ...(input.conference ? { meeting: this.attach(input.conference) } : {}),
     };
     this.put(calendar, event);
     if (key) this.keyed.set(key, id);
-    return { eventId: id, etag: event.etag };
+    return written(event, input);
   }
 
   async updateEvent(_credentials: ProviderCredentials, calendarId: string, eventId: string, input: EventInput, options: WriteOptions = {}): Promise<EventWriteResult> {
@@ -284,9 +295,26 @@ export class FakeCalendarProvider implements OAuthCalendarProvider {
       writtenDescription: input.description ?? null,
       writtenLocation: input.location ?? null,
       etag: this.nextEtag(),
+      ...(input.conference ? { meeting: existing.meeting?.status === "ready" ? existing.meeting : this.attach(input.conference) } : {}),
     };
     this.put(calendar, updated);
-    return { eventId, etag: updated.etag };
+    return written(updated, input);
+  }
+
+  async readMeeting(_credentials: ProviderCredentials, calendarId: string, eventId: string): Promise<EventWriteResult & { meeting: MeetingState }> {
+    await this.guard("readMeeting", calendarId);
+    const existing = this.calendar(calendarId).events.get(eventId);
+    if (!existing || existing.cancelled) throw new CalendarProviderError("not_found", "fake: event not found", { status: 404 });
+    return { eventId, etag: existing.etag, meeting: existing.meeting ?? { status: "absent" } };
+  }
+
+  /** A pending meeting is ready now, as Google's is a moment after the write. The event's etag changes with it. */
+  finishMeetings(calendarId: string): void {
+    const calendar = this.calendar(calendarId);
+    for (const event of calendar.events.values()) {
+      if (event.meeting?.status !== "pending") continue;
+      this.put(calendar, { ...event, etag: this.nextEtag(), meeting: { status: "ready", joinUrl: this.meetingFor(`event:${event.id}`) } });
+    }
   }
 
   async deleteEvent(_credentials: ProviderCredentials, calendarId: string, eventId: string, options: WriteOptions = {}): Promise<void> {
@@ -318,6 +346,21 @@ export class FakeCalendarProvider implements OAuthCalendarProvider {
   handleAuthFailure = classifyFailure;
 
   // ---- internals -----------------------------------------------------------------
+
+  private attach(conference: { app: string; requestId: string }): MeetingState {
+    this.conferenceRequests.push({ app: conference.app, requestId: conference.requestId });
+    if (this.meetingOutcome !== "ready") return { status: this.meetingOutcome };
+    return { status: "ready", joinUrl: this.meetingFor(conference.requestId) };
+  }
+
+  private meetingFor(requestId: string): string {
+    const known = this.meetings.get(requestId);
+    if (known) return known;
+    const code = `fake-${this.meetings.size + 1}`;
+    const url = this.id === "microsoft" ? `https://teams.microsoft.com/l/meetup-join/${code}` : `https://meet.google.com/${code}`;
+    this.meetings.set(requestId, url);
+    return url;
+  }
 
   private openChannel(calendarId: string, request: WatchRequest): WatchChannel {
     if (!this.supportsPush) throw new CalendarProviderError("unsupported", "fake: no push on this provider");
@@ -368,6 +411,10 @@ export class FakeCalendarProvider implements OAuthCalendarProvider {
       await this.onRefreshed?.(tokens);
     }
   }
+}
+
+function written(event: FakeEvent, input: EventInput): EventWriteResult {
+  return { eventId: event.id, etag: event.etag, ...(input.conference ? { meeting: event.meeting ?? { status: "absent" } } : {}) };
 }
 
 function toBusy(event: FakeEvent): BusyEvent {

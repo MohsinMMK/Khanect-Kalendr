@@ -11,13 +11,19 @@
 import { z } from "zod";
 
 import { eventTextSchema, type EventTextSetting } from "../../lib/calendar-sync";
+import { isMeetingApp } from "../../lib/conferencing";
 import { staffEntry } from "../../lib/event-wording";
 import { loadWordingContext } from "../../server/calendar-wording";
 import { appointmentEventShouldGo, appointmentNeedsEvent, eventContent, fieldsHash, type EventContent } from "../../server/calendars/logic";
+import type { EventInput, EventWriteResult, MeetingState } from "../../server/calendars/provider";
 import { appOrigin } from "../../server/env";
+import { canHost, type WriteCalendar } from "../../server/video/conferencing";
+import { staffJoinLink } from "../../server/video/join-link";
+import { planVideoRoom } from "../../server/video/plan";
 import { postgresRunner } from "../../server/workflows/runner";
-import type { EventHandler, TenantDb } from "../handlers/types";
+import type { EventHandler, HandlerOutcome, TenantDb } from "../handlers/types";
 import { liveCalendarDeps, loadKeys, markNeedsReconnect, openSession, readConnection, type CalendarDeps, type ConnectionRow } from "./common";
+import { abandonMeeting, MEETING_MAX_ATTEMPTS, meetingRequestId, storeMeetingLink } from "./meeting";
 
 const payloadSchema = z.object({
   appointmentId: z.string().min(1),
@@ -29,6 +35,7 @@ interface AppointmentRow {
   id: string;
   version: number;
   status: string;
+  delivery_mode: string;
   starts_at: Date;
   ends_at: Date;
   first_name: string;
@@ -43,6 +50,7 @@ interface TargetRow {
   id: string;
   connection_id: string;
   calendar_id: string;
+  provider: WriteCalendar;
 }
 
 interface LinkRow {
@@ -57,7 +65,7 @@ interface LinkRow {
 /** The staff member behind an appointment's practitioner: the only link is the practitioner's sign-in. */
 async function readAppointment(tenantDb: TenantDb, tenantId: string, appointmentId: string): Promise<AppointmentRow | undefined> {
   const rows = await tenantDb<AppointmentRow[]>`
-    select appointment.id, appointment.version, appointment.status, appointment.starts_at, appointment.ends_at,
+    select appointment.id, appointment.version, appointment.status, appointment.delivery_mode, appointment.starts_at, appointment.ends_at,
       patient.first_name, patient.last_name, service.name as service_name,
       location.name as location_name, location.timezone as location_timezone,
       (select membership.id from practitioners as practitioner
@@ -75,7 +83,7 @@ async function readAppointment(tenantDb: TenantDb, tenantId: string, appointment
 async function readTarget(tenantDb: TenantDb, tenantId: string, membershipId: string | null): Promise<TargetRow | undefined> {
   if (!membershipId) return undefined;
   const rows = await tenantDb<TargetRow[]>`
-    select selection.id, selection.connection_id, selection.calendar_id
+    select selection.id, selection.connection_id, selection.calendar_id, connection.provider
     from calendar_selections as selection
     join calendar_connections as connection on connection.tenant_id = selection.tenant_id and connection.id = selection.connection_id
     where selection.tenant_id = ${tenantId} and selection.membership_id = ${membershipId}
@@ -99,6 +107,8 @@ export function calendarWriteHandler(deps: CalendarDeps = liveCalendarDeps): Eve
     if (!appointment) return "delivered";
     await loadKeys(tenantDb, tenantId);
 
+    // Settles where a video booking happens (and queues a Kalendr room if that is it) before anything is written.
+    const meeting = appointmentNeedsEvent(appointment.status) ? await planVideoRoom(postgresRunner(tenantDb), tenantId, appointment.id) : null;
     const target = await readTarget(tenantDb, tenantId, appointment.membership_id);
     const wanted = appointmentNeedsEvent(appointment.status) && target !== undefined;
     const links = await tenantDb<LinkRow[]>`
@@ -139,9 +149,17 @@ export function calendarWriteHandler(deps: CalendarDeps = liveCalendarDeps): Eve
     const entry = wording && usesWording
       ? staffEntry(wording.wording, wording.values, { title: usual.title, description: usual.description ?? null, ...(usual.location ? { location: usual.location } : {}) }, wording.questionKeys)
       : null;
-    const content: EventContent = entry
+    const base: EventContent = entry
       ? { title: entry.title, ...(entry.description ? { description: entry.description } : {}), ...(entry.location ? { location: entry.location } : {}) }
       : usual;
+    const app = meeting && isMeetingApp(meeting.provider) ? meeting.provider : null;
+    // The way into the call, as text. A "Busy" entry says nothing about the visit, and a meeting still being made has none yet.
+    const join = !meeting || setting === "busy_only" || wording?.wording.hideDetails || (app && !meeting.url)
+      ? null
+      : staffJoinLink(appOrigin(), appointment.id, { deliveryMode: meeting.deliveryMode, meetingProvider: meeting.provider, meetingUrl: meeting.url });
+    const content: EventContent = join
+      ? { ...base, description: [base.description, `Join the video call: ${join}`].filter(Boolean).join("\n") }
+      : base;
     const hash = fieldsHash(content, appointment.starts_at, appointment.ends_at);
     const input = {
       title: content.title,
@@ -150,38 +168,83 @@ export function calendarWriteHandler(deps: CalendarDeps = liveCalendarDeps): Eve
       start: appointment.starts_at.toISOString(),
       end: appointment.ends_at.toISOString(),
       timezone: appointment.location_timezone,
+      ...(app === "microsoft_teams" ? { keepBody: true } : {}),
     };
     const current = links.find((link) => link.selection_id === target.id);
+    // A meeting is asked for only while the booking has no link, so a booking never gets a second one.
+    let conference = app && !meeting?.url && canHost(app, target.provider) ? { app, requestId: meetingRequestId(appointment.id) } : undefined;
+    const giveUpOnMeeting = async () => {
+      if (app) await abandonMeeting(tenantDb, tenantId, appointment.id, appointment.membership_id, app);
+    };
+    /** What happens after a read or write that was waiting for a link. */
+    const settleMeeting = async (state: MeetingState): Promise<HandlerOutcome> => {
+      if (state.status === "ready") await storeMeetingLink(tenantDb, tenantId, appointment.id, state.joinUrl);
+      else if (state.status === "failed" || event.attemptCount >= MEETING_MAX_ATTEMPTS) await giveUpOnMeeting();
+      else return { outcome: "retry", code: "meeting_pending" };
+      return "delivered";
+    };
+    let etag = current?.etag ?? null;
+    /** A failed call. A booking still waiting for its link stops waiting once the calendar can no longer be relied on. */
+    const fail = async (result: Called) => {
+      if (conference && (result.failure.kind === "revoked" || event.attemptCount >= MEETING_MAX_ATTEMPTS)) await giveUpOnMeeting();
+      return await failed(tenantDb, tenantId, connection, result);
+    };
 
-    let written: { eventId: string; etag: string | null } | undefined;
+    // The event is there but its link is not: read it first. Making the meeting changes the event's etag.
+    if (conference && current && current.status === "active") {
+      const read = await session.call((provider, credentials) => provider.readMeeting(credentials, target.calendar_id, current.event_id));
+      await session.persist();
+      if (!read.ok) {
+        if (!(read.failure.kind === "provider_error" && read.failure.code === "not_found")) return await fail(read);
+      } else if (read.value.meeting.status !== "absent") {
+        etag = read.value.etag;
+        await tenantDb`update appointment_event_links set etag = ${etag}, updated_at = now() where tenant_id = ${tenantId} and id = ${current.id}`;
+        if (current.fields_hash === hash && !force) return await settleMeeting(read.value.meeting);
+        if (read.value.meeting.status === "ready") await storeMeetingLink(tenantDb, tenantId, appointment.id, read.value.meeting.joinUrl);
+        else if (read.value.meeting.status === "failed") await giveUpOnMeeting();
+        if (read.value.meeting.status !== "pending") conference = undefined;
+      }
+    }
+
+    let written: EventWriteResult | undefined;
+    const create = async (idempotencyKey: string) => {
+      const attempt = (extra: Pick<EventInput, "conference">) =>
+        session.call((provider, credentials) => provider.createEvent(credentials, target.calendar_id, { ...input, ...extra, idempotencyKey }));
+      let created = await attempt(conference ? { conference } : {});
+      // An account that refuses the meeting still gets the booking written.
+      if (!created.ok && conference && created.failure.kind === "provider_error" && created.failure.code === "invalid") {
+        await giveUpOnMeeting();
+        conference = undefined;
+        created = await attempt({});
+      }
+      await session.persist();
+      return created;
+    };
     if (!current || current.status === "deleted") {
       const key = current ? `kalendr:${appointment.id}:${target.id}:v${appointment.version}` : `kalendr:${appointment.id}:${target.id}`;
-      const created = await session.call((provider, credentials) => provider.createEvent(credentials, target.calendar_id, { ...input, idempotencyKey: key }));
-      await session.persist();
-      if (!created.ok) return await failed(tenantDb, tenantId, connection, created);
+      const created = await create(key);
+      if (!created.ok) return await fail(created);
       written = created.value;
-    } else if (current.fields_hash === hash && !force) {
+    } else if (current.fields_hash === hash && !force && !conference) {
       return "delivered";
     } else {
       const updated = await session.call((provider, credentials) =>
-        provider.updateEvent(credentials, target.calendar_id, current.event_id, input, force ? {} : { etag: current.etag }));
+        provider.updateEvent(credentials, target.calendar_id, current.event_id, { ...input, ...(conference ? { conference } : {}) }, force ? {} : { etag }));
       await session.persist();
       if (!updated.ok) {
         const problem = updated.failure.kind === "provider_error" ? updated.failure.code : null;
         if (problem === "conflict" || problem === "not_found") {
           if (problem === "not_found" && force) {
             // "Put the calendar event back" after a delete: make a new event for the same appointment.
-            const recreated = await session.call((provider, credentials) =>
-              provider.createEvent(credentials, target.calendar_id, { ...input, idempotencyKey: `kalendr:${appointment.id}:${target.id}:v${appointment.version}:restore` }));
-            await session.persist();
-            if (!recreated.ok) return await failed(tenantDb, tenantId, connection, recreated);
+            const recreated = await create(`kalendr:${appointment.id}:${target.id}:v${appointment.version}:restore`);
+            if (!recreated.ok) return await fail(recreated);
             written = recreated.value;
           } else {
             await askForSync(tenantDb, tenantId, target.id, event.id);
             return "delivered";
           }
         } else {
-          return await failed(tenantDb, tenantId, connection, updated);
+          return await fail(updated);
         }
       } else {
         written = updated.value;
@@ -200,7 +263,8 @@ export function calendarWriteHandler(deps: CalendarDeps = liveCalendarDeps): Eve
     await tenantDb`
       update calendar_conflicts set status = 'restored_event', resolved_at = now()
       where tenant_id = ${tenantId} and appointment_id = ${appointment.id} and selection_id = ${target.id} and status = 'open' and ${force}`;
-    return "delivered";
+    // The event is saved either way; a meeting that is not ready yet makes the job run again.
+    return conference ? await settleMeeting(written.meeting ?? { status: "absent" }) : "delivered";
   };
 }
 

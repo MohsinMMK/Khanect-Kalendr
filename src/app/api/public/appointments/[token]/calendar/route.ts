@@ -1,7 +1,7 @@
 import { profileWords } from "@/lib/terminology";
 import { getManageSnapshot } from "@/server/appointment-repository";
 import { loadBusinessProfileBySlug } from "@/server/business-profile";
-import { customerInviteEntry } from "@/server/calendar-invite";
+import { customerInviteEntry, customerInviteJoinUrl } from "@/server/calendar-invite";
 import { createAppointmentCalendar } from "@/server/icalendar";
 import { routeErrorResponse } from "@/server/http";
 import { requireLiveManageLink } from "@/server/patient-step-up";
@@ -27,7 +27,9 @@ export async function GET(
     const resolved = await resolveManageToken(token);
     // A request waiting on a service that hides its address leaves the place out of the invite (the snapshot already blanked it).
     const entry = resolved ? await customerInviteEntry(resolved.tenant_id, resolved.appointment_id, { hidePlace: !snapshot.location.name }) : undefined;
+    const joinUrl = resolved ? await customerInviteJoinUrl(resolved.tenant_id, resolved.appointment_id, token) : null;
     const calendar = createAppointmentCalendar({
+      joinUrl,
       appointmentId: snapshot.appointment.id,
       version: snapshot.appointment.version,
       status: snapshot.appointment.status,

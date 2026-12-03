@@ -26,6 +26,7 @@ import {
   type CalendarInfo,
   type EventInput,
   type EventWriteResult,
+  type MeetingState,
   type OAuthCalendarProvider,
   type OAuthCredentials,
   type OAuthExchangeResult,
@@ -67,7 +68,13 @@ const calendarsPageSchema = z.object({
   value: z.array(z.object({ id: z.string(), name: z.string().optional(), isDefaultCalendar: z.boolean().optional(), canEdit: z.boolean().optional() })).default([]),
   "@odata.nextLink": z.string().optional(),
 });
-const writtenEventSchema = z.object({ id: z.string(), "@odata.etag": z.string().optional(), changeKey: z.string().optional() });
+const writtenEventSchema = z.object({
+  id: z.string(),
+  "@odata.etag": z.string().optional(),
+  changeKey: z.string().optional(),
+  isOnlineMeeting: z.boolean().optional(),
+  onlineMeeting: z.object({ joinUrl: z.string().nullish() }).nullish(),
+});
 const subscriptionSchema = z.object({ id: z.string(), expirationDateTime: z.string() });
 const tokenSchema = z.object({
   access_token: z.string().min(1),
@@ -264,7 +271,7 @@ export function createMicrosoftProvider(deps: MicrosoftDeps): OAuthCalendarProvi
         json: { ...eventBody(input), ...(input.idempotencyKey ? { transactionId: idFromKey(input.idempotencyKey).slice(0, 64) } : {}) },
       });
       if (response.status !== 201 && response.status !== 200) throw graphStatusError(response, "microsoft.createEvent", now());
-      return toWriteResult(response.body, "microsoft.createEvent");
+      return toWriteResult(response.body, "microsoft.createEvent", wantsTeams(input));
     },
 
     async updateEvent(credentials, calendarId, eventId, input, options: WriteOptions = {}) {
@@ -272,10 +279,17 @@ export function createMicrosoftProvider(deps: MicrosoftDeps): OAuthCalendarProvi
         method: "PATCH",
         url: `${GRAPH}/me/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}`,
         headers: options.etag ? { "if-match": options.etag } : undefined,
-        json: eventBody(input),
+        json: updateBody(input),
       });
       if (response.status !== 200) throw graphStatusError(response, "microsoft.updateEvent", now());
-      return toWriteResult(response.body, "microsoft.updateEvent");
+      return toWriteResult(response.body, "microsoft.updateEvent", wantsTeams(input));
+    },
+
+    async readMeeting(credentials, _calendarId, eventId) {
+      const response = await graph(credentials, { method: "GET", url: `${GRAPH}/me/events/${encodeURIComponent(eventId)}?$select=id,changeKey,isOnlineMeeting,onlineMeeting` });
+      if (response.status !== 200) throw graphStatusError(response, "microsoft.readMeeting", now());
+      const result = toWriteResult(response.body, "microsoft.readMeeting", true);
+      return { ...result, meeting: result.meeting ?? { status: "absent" } };
     },
 
     async deleteEvent(credentials, calendarId, eventId, options: WriteOptions = {}) {
@@ -366,8 +380,11 @@ function toGraphDateTime(iso: string): { dateTime: string; timeZone: string } {
   return { dateTime: `${new Date(iso).toISOString().slice(0, 19)}.0000000`, timeZone: "UTC" };
 }
 
+const wantsTeams = (input: EventInput): boolean => input.conference?.app === "microsoft_teams";
+
 function eventBody(input: EventInput): Record<string, unknown> {
   return {
+    ...(wantsTeams(input) ? { isOnlineMeeting: true, onlineMeetingProvider: "teamsForBusiness" } : {}),
     subject: input.title,
     body: input.description ? { contentType: "text", content: input.description } : undefined,
     location: input.location ? { displayName: input.location } : undefined,
@@ -378,9 +395,27 @@ function eventBody(input: EventInput): Record<string, unknown> {
   };
 }
 
-function toWriteResult(body: unknown, context: string): EventWriteResult {
+/** Replacing the body of a Teams meeting turns the meeting off, so a meeting's body is left as Outlook has it. */
+function updateBody(input: EventInput): Record<string, unknown> {
+  const body = eventBody(input);
+  if (input.keepBody || wantsTeams(input)) delete body.body;
+  return body;
+}
+
+function toWriteResult(body: unknown, context: string, withMeeting = false): EventWriteResult {
   const parsed = parseBody(writtenEventSchema, body, context);
-  return { eventId: parsed.id, etag: parsed["@odata.etag"] ?? parsed.changeKey ?? null };
+  return { eventId: parsed.id, etag: parsed["@odata.etag"] ?? parsed.changeKey ?? null, ...(withMeeting ? { meeting: meetingState(parsed) } : {}) };
+}
+
+/**
+ * Teams may add the join address a moment after the event. An account that cannot hold Teams meetings (a personal
+ * Outlook.com account) saves the event with `isOnlineMeeting` still false.
+ */
+function meetingState(event: z.infer<typeof writtenEventSchema>): MeetingState {
+  const joinUrl = event.onlineMeeting?.joinUrl;
+  if (joinUrl?.startsWith("https://")) return { status: "ready", joinUrl };
+  if (event.isOnlineMeeting === true) return { status: "pending" };
+  return event.isOnlineMeeting === false ? { status: "failed" } : { status: "absent" };
 }
 
 function graphDateTimeToIso(value: { dateTime: string; timeZone?: string | undefined }): string | null {

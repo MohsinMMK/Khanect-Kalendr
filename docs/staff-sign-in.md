@@ -13,6 +13,17 @@ Built 19 November 2026 on `better-auth` 1.7.21 and `@better-auth/passkey` 1.7.21
 
 **Social sign-in never creates access.** `disableImplicitSignUp` is on for Google and Microsoft, `databaseHooks.user.create.before` refuses any user Better Auth would create itself, and `databaseHooks.session.create.before` refuses a session for anyone without an active membership, whatever way they proved who they are. An invite already creates the user and the membership, so an invited receptionist's first Google sign-in links to that user and works; a stranger sees "Ask your manager to invite you." and no `auth_users` row is written. The provider must say the email is verified (no provider is listed as "trusted"), and `requireLocalEmailVerified` is off because an invited person's own email is not verified yet. The first time an invited person signs in this way, the unknown placeholder password that came with the invite is removed. Signing up a new business with Google or Microsoft on `/start` is separate: that leg only proves the email (`src/server/sign-up-oauth.ts`), `registerClinic` makes the user and the membership together, and only then does the page sign in through Better Auth ([onboarding.md](onboarding.md)).
 
+## Profile photo
+
+A Google or Microsoft account's photo becomes the person's staff photo, shown in the account menu (initials when there is none).
+
+- **Only the photo.** `mapProfileToUser` returns `image` and nothing else (`src/server/provider-photo.ts`). `overrideUserInfoOnSignIn` and `updateUserInfoOnLink` stay off: they would overwrite the name and email, against the email-change feature and names people edited.
+- **Once, and only when empty.** Better Auth does not write a mapped profile onto an existing person, so after a successful `/callback/:id` sign-in `adoptProviderPhoto` fills `auth_users.image` only if it is empty, and in the same transaction queues `profile.photo.import` for each business the person works in. A later sign-in queues nothing, so a removed photo does not come back. A refused sign-in (unverified email, no membership) takes nothing.
+- **Sign-up** does the same inside the registration transaction ([onboarding.md](onboarding.md)).
+- **The worker** (`src/worker/handlers/profile-photo.ts`) downloads it: https from `*.googleusercontent.com`, or `https://graph.microsoft.com/v1.0/me/photos/240x240/$value` with the person's own access token; no redirects, 10 seconds, 600 KB, JPEG, PNG or WebP up to 4096 pixels. It is sealed with the business's key, stored per business, virus-scanned like an upload (refused in production without a scanner), and never hotlinked. It is skipped when the person already has a staff photo or a booking-profile photo there, and it never replaces one. The event holds only the user id.
+- It is the person's **staff photo**, not their booking-profile photo, so it is not put on the public booking page.
+- Better Auth's own in-request Microsoft photo fetch is switched off (`disableProfilePhoto`).
+
 ## Sign-in page
 
 `/sign-in` is for people who already have an account: one centred coss Frame on a faint dot-grid background, with a "Get started" link to `/start`. The method used last (password, link, passkey, Google, Microsoft or company account) is kept in `localStorage` (`kalendr:last-sign-in-method`) and marked "Last used" on the next visit. Browser autofill no longer tints inputs yellow (`globals.css`).
@@ -27,6 +38,19 @@ Built 19 November 2026 on `better-auth` 1.7.21 and `@better-auth/passkey` 1.7.21
 - Removing the authenticator app, changing a password, or choosing "Sign out everywhere" ends the other devices' sessions. Sessions are looked up in the database on every request (no session cookie cache), so a removed device is refused at once.
 - Every sign-in, failed sign-in, factor change, passkey change and device removal writes `audit_events` in each business the person works in (`staff.sign_in`, `staff.second_factor.*`, `staff.passkey.*`, `staff.device.removed`, ...). Metadata holds a short method word only.
 - The person is emailed when a browser they have not used before signs in, and when a factor, a passkey or the password changes.
+
+## Entering codes
+
+Every staff code uses the coss OTP Field (`src/components/ui/otp-field.tsx`, slots from `src/components/otp-slots.tsx`):
+
+| Screen | Slots | Notes |
+| --- | --- | --- |
+| Authenticator code: sign-in, `/sign-in/verify`, the step-up dialog, enrolment | 6 digits, 3 + 3 | |
+| Backup code | 10 letters and digits, 5 + 5 | Case is kept. The slots drop the dash from a pasted code and it is put back before the check, because Better Auth compares the code exactly (`xxxxx-xxxxx`). |
+| Reply-to address code (Settings) | 6 digits | |
+| Browser extension code (`/oauth/device`) | 8 letters, 4 + 4 | Capitals; a pasted dash is dropped. A code filled from the address waits for Continue. |
+
+A full code, typed or pasted, is checked at once; the button stays for a retry after a dropped connection. The slots are disabled while checking. A refused code is cleared, marked invalid and the first slot takes focus. Tested: `second-factor.test.tsx`, `staff-auth-controls.test.tsx`, `reply-to-settings.test.tsx`, `device-screen.test.tsx`, and the browser journeys through `typeCode` in `e2e/support/journey.ts`.
 
 ## Tables and migration
 
@@ -52,6 +76,9 @@ None of this was done against the real providers: the real Google and Microsoft 
 
 ## Known limits
 
+- The profile photo is tried once, on the first sign-in that offers one. If that import fails (the provider stays down, the Microsoft token expires before the worker gets to it, or no scanner is set up) or the person had no Microsoft photo yet, it is not tried again; they can add one under My profile. A business they join later does not get it either.
+- Someone with a booking profile sees "Your photo" under My profile → Name and email only while they have a staff photo, so they can change or remove it. A booking-profile photo takes its place in the account menu. Their My profile header shows the booking-profile photo or initials.
+- The Microsoft photo path (Graph, with the sign-in's access token) and Google's picture hosts are covered by tests with a fake fetch only, never against the real providers.
 - The new-device and security-change notices are sent from the request (best effort, never blocking), like the existing password-reset emails, not through the outbox.
 - "Place" in the device list is a masked network address, not a city: there is no geo-IP lookup.
 - Trusted-device ("remember this browser for 30 days") is not offered: every sign-in asks again.

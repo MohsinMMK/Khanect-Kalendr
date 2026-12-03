@@ -5,7 +5,7 @@ import { clearOfflineData } from "@/features/app-support/service-worker";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BellRing, LogOut, Monitor, Moon, Sun, UserRound } from "lucide-react";
+import { BellRing, CircleHelp, LogOut, Monitor, Moon, Sun, UserRound } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Menu, MenuItem, MenuPopup, MenuPrimitive, MenuRadioGroup, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
@@ -36,6 +36,7 @@ export function AccountMenu({
   preview,
   ownPractitionerId = null,
   ownPhotoUrl = null,
+  onOpenHelp,
 }: {
   userName: string;
   userEmail: string;
@@ -45,6 +46,8 @@ export function AccountMenu({
   preview: boolean;
   ownPractitionerId?: string | null;
   ownPhotoUrl?: string | null;
+  /** Opens the Help panel. */
+  onOpenHelp?: () => void;
 }) {
   const router = useRouter();
   const { isMobile, state } = useSidebar();
@@ -52,6 +55,7 @@ export function AccountMenu({
   const [error, setError] = useState("");
   const profile = useBusinessProfile();
   const profileLabel = useNavLabel("profile");
+  const helpLabel = useNavLabel("help");
   const theme = useStaffTheme();
 
   async function signOut() {
@@ -81,8 +85,8 @@ export function AccountMenu({
   const initials = practitionerInitials(userName).slice(0, 2);
   // Their own booking profile photo, read from the live catalog so a new photo shows here as soon as it is saved.
   const bookingPhotoUrl = useOptionalStaffSnapshot()?.snapshot?.catalog.practitioners.find((person) => person.id === ownPractitionerId)?.photoUrl ?? null;
-  // People without a booking profile use the photo they set on My profile instead.
-  const photoUrl = ownPractitionerId ? bookingPhotoUrl : ownPhotoUrl;
+  // Otherwise their own staff photo: the one set on My profile, or the one copied from Google or Microsoft.
+  const photoUrl = (ownPractitionerId ? bookingPhotoUrl : null) ?? ownPhotoUrl;
   const photo = photoUrl ? <AvatarImage src={photoUrl} alt="" className="object-cover" /> : null;
 
   return (
@@ -132,9 +136,9 @@ export function AccountMenu({
             ))}
           </SegmentedControl>
         </div>
+        <MenuSeparator />
         {!preview ? (
           <>
-            <MenuSeparator />
             <MenuItem render={<Link href="/profile" />}>
               <UserRound aria-hidden="true" />
               {profileLabel}
@@ -143,6 +147,16 @@ export function AccountMenu({
               <BellRing aria-hidden="true" />
               Notifications
             </MenuItem>
+          </>
+        ) : null}
+        {onOpenHelp ? (
+          <MenuItem data-nav-id="help" onClick={onOpenHelp}>
+            <CircleHelp aria-hidden="true" />
+            {helpLabel}
+          </MenuItem>
+        ) : null}
+        {!preview ? (
+          <>
             <MenuSeparator />
             {/* Stays open so a failed sign-out can show its error beside the item. */}
             <MenuItem closeOnClick={false} disabled={pending} onClick={() => void signOut()}>

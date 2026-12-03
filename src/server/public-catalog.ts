@@ -1,4 +1,5 @@
 import { afterBookingModes, type PublicAfterBooking } from "@/lib/after-booking";
+import { parseSocialLinks } from "@/lib/social-links";
 import { approvalRules, type ApprovalSettings } from "@/lib/approval";
 import type { CancelPolicy } from "@/lib/cancel-policy";
 import { contactModes, type IntakeSettings } from "@/lib/booking-intake";
@@ -29,6 +30,8 @@ import { loadWorkspaceLayout } from "./workspace-layout";
 import { loadRatingSummariesIn, previewRatingSummaries } from "./reviews";
 import { isPreviewMode } from "./preview-repository";
 import { videoMode } from "./video";
+import { meetingServiceIds } from "./video/conferencing";
+import { drizzleRunner } from "./workflows/runner";
 
 export type PublicClinicCatalog = ClinicCatalog;
 
@@ -118,6 +121,7 @@ interface PractitionerRow extends Record<string, unknown> {
   bio: string | null;
   qualifications: string | null;
   experience_years: number | null;
+  social_links: unknown;
   languages: string | null;
   phone?: string | null;
   registration_number?: string | null;
@@ -229,8 +233,8 @@ export async function getPublicClinicCatalog(
   const layout = await loadWorkspaceLayout({ tenantId: tenant.tenant_id, preview: false });
 
   return withTenant(tenant.tenant_id, async (transaction) => {
-    const [profileRow] = await transaction.execute<BusinessProfileRow & { currency?: string; default_clock?: string; week_start?: number; paused_at?: Date | null; brand?: unknown }>(sql`
-      select business_type, terminology, features, about, guide, currency, default_clock, week_start, paused_at, brand from tenants where id = ${tenant.tenant_id}
+    const [profileRow] = await transaction.execute<BusinessProfileRow & { currency?: string; default_clock?: string; week_start?: number; paused_at?: Date | null; brand?: unknown; social_links?: unknown }>(sql`
+      select business_type, terminology, features, about, guide, currency, default_clock, week_start, paused_at, brand, social_links from tenants where id = ${tenant.tenant_id}
     `);
     // A paused business (feature 15) has no public page; staff reading their own catalog (includeInactive) still do.
     if (profileRow?.paused_at && !includeInactive) return null;
@@ -249,7 +253,7 @@ export async function getPublicClinicCatalog(
     `);
     const practitionerRows = await transaction.execute<PractitionerRow>(sql`
       select id, name, title, initials, specialty, is_active, photo_data_url, bio, qualifications,
-        experience_years, languages ${includeInactive ? sql`, phone, registration_number` : sql``}
+        experience_years, languages, social_links ${includeInactive ? sql`, phone, registration_number` : sql``}
       from practitioners where tenant_id = ${tenant.tenant_id} ${activeOnly} order by name
     `);
     const resourceRows = await transaction.execute<ResourceRow>(sql`
@@ -298,10 +302,12 @@ export async function getPublicClinicCatalog(
     const servicePractitioners = indexRelationships(practitionerServiceRows, activePractitionerIds);
     const practitionerLocations = indexRelationships(practitionerLocationRows, activeLocationIds);
     const media = await loadMediaUrlsIn(transaction, tenant.tenant_id, tenant.slug);
-    const clinic: Clinic = { id: tenant.tenant_id, slug: tenant.slug, name: tenant.name, legalName: tenant.legal_name, phone: tenant.phone, email: tenant.email, timezone: tenant.timezone, locale: tenant.locale, ...clinicProfileFields(profileRow, options?.forStaff === true), logoUrl: media.logoUrl, coverUrl: media.coverUrl, about: typeof profileRow?.about === "string" ? profileRow.about : null, currency: profileRow?.currency ?? "INR", defaultClock: clockModes.find((mode) => mode === profileRow?.default_clock) ?? "auto", weekStart: profileRow?.week_start === 7 ? 7 : 1, brand: effectiveBrand(profileRow?.brand, (await loadEntitlements(tenant.tenant_id, transaction)).entitlements) };
+    const clinic: Clinic = { id: tenant.tenant_id, slug: tenant.slug, name: tenant.name, legalName: tenant.legal_name, phone: tenant.phone, email: tenant.email, timezone: tenant.timezone, locale: tenant.locale, ...clinicProfileFields(profileRow, options?.forStaff === true), logoUrl: media.logoUrl, coverUrl: media.coverUrl, about: typeof profileRow?.about === "string" ? profileRow.about : null, socialLinks: parseSocialLinks(profileRow?.social_links), currency: profileRow?.currency ?? "INR", defaultClock: clockModes.find((mode) => mode === profileRow?.default_clock) ?? "auto", weekStart: profileRow?.week_start === 7 ? 7 : 1, brand: effectiveBrand(profileRow?.brand, (await loadEntitlements(tenant.tenant_id, transaction)).entitlements) };
     const paymentByService = await quoteCatalog(transaction, tenant.tenant_id);
+    // With Kalendr video off, only services that can use Google Meet, Teams or their own link still offer video.
+    const meetingServices = videoMode() === "off" ? await meetingServiceIds(drizzleRunner(transaction), tenant.tenant_id) : null;
     // Classes (feature 18) are booked seat by seat from the timetable, never through the one-to-one flow.
-    const mappedServices = serviceRows.filter((row) => row.kind !== "class").map((row): Service => ({ id: row.id, clinicId: tenant.tenant_id, name: row.name, description: row.description, durationMinutes: row.duration_minutes, bufferBeforeMinutes: row.buffer_before_minutes, bufferAfterMinutes: row.buffer_after_minutes, bookingMode: row.booking_mode, patientTypes: row.patient_types, practitionerIds: servicePractitioners.get(row.id) ?? [], locationIds: serviceLocations.get(row.id) ?? [], isActive: row.is_active, ...(row.required_resource_kind ? { resourceKind: row.required_resource_kind } : {}), ...(row.price_label ? { priceLabel: row.price_label } : {}), priceMinor: row.price_minor, paymentMode: row.payment_mode, depositMinor: row.deposit_minor, payment: paymentByService.get(row.id) ?? null, ...(row.category ? { category: row.category } : {}), imageUrl: media.serviceImages.get(row.id) ?? null, slug: row.slug, visibility: row.visibility, afterBooking: afterBookingFromRow(row), assignment: row.assignment, version: row.version, colorLight: row.color_light, colorDark: row.color_dark, bannerUrl: row.banner_media_id ? mediaUrl(tenant.slug, row.banner_media_id) : null, bookingPage: bookingPageFromRow(row), intake: intakeFromRow(row), approval: approvalFromRow(row), cancelPolicy: cancelPolicyFromRow(row), lengths: lengthsByService.get(row.id) ?? [{ minutes: row.duration_minutes, priceMinor: row.price_minor, isDefault: true }], locationOptions: withoutVideoWhenOff(optionsByService.get(row.id) ?? (serviceLocations.get(row.id) ?? []).map((locationId) => ({ kind: "in_person" as const, locationId, note: null }))) }));
+    const mappedServices = serviceRows.filter((row) => row.kind !== "class").map((row): Service => ({ id: row.id, clinicId: tenant.tenant_id, name: row.name, description: row.description, durationMinutes: row.duration_minutes, bufferBeforeMinutes: row.buffer_before_minutes, bufferAfterMinutes: row.buffer_after_minutes, bookingMode: row.booking_mode, patientTypes: row.patient_types, practitionerIds: servicePractitioners.get(row.id) ?? [], locationIds: serviceLocations.get(row.id) ?? [], isActive: row.is_active, ...(row.required_resource_kind ? { resourceKind: row.required_resource_kind } : {}), ...(row.price_label ? { priceLabel: row.price_label } : {}), priceMinor: row.price_minor, paymentMode: row.payment_mode, depositMinor: row.deposit_minor, payment: paymentByService.get(row.id) ?? null, ...(row.category ? { category: row.category } : {}), imageUrl: media.serviceImages.get(row.id) ?? null, slug: row.slug, visibility: row.visibility, afterBooking: afterBookingFromRow(row), assignment: row.assignment, version: row.version, colorLight: row.color_light, colorDark: row.color_dark, bannerUrl: row.banner_media_id ? mediaUrl(tenant.slug, row.banner_media_id) : null, bookingPage: bookingPageFromRow(row), intake: intakeFromRow(row), approval: approvalFromRow(row), cancelPolicy: cancelPolicyFromRow(row), lengths: lengthsByService.get(row.id) ?? [{ minutes: row.duration_minutes, priceMinor: row.price_minor, isDefault: true }], locationOptions: withoutVideoWhenOff(optionsByService.get(row.id) ?? (serviceLocations.get(row.id) ?? []).map((locationId) => ({ kind: "in_person" as const, locationId, note: null })), !meetingServices || meetingServices.has(row.id)) }));
     const hiddenSlug = options?.includeHiddenSlug;
     const bookableServices = orderServices(mappedServices, layout).filter((service) => service.practitionerIds.length > 0 && service.locationIds.length > 0 && (service.visibility !== "hidden" || service.slug === hiddenSlug));
     // The guide and the business page list only services open to everyone, never the one reached by its own link.
@@ -311,7 +317,7 @@ export async function getPublicClinicCatalog(
       profile: resolveBusinessProfile(clinic),
       locations: locationRows.map((row): Location => ({ id: row.id, clinicId: tenant.tenant_id, name: row.name, address: row.address, city: row.city, timezone: row.timezone, accessibleEntrance: row.accessible_entrance, isActive: row.is_active })),
       services: includeInactive ? orderServices(mappedServices, layout) : bookableServices,
-      practitioners: practitionerRows.map((row): Practitioner => ({ id: row.id, clinicId: tenant.tenant_id, name: row.name, title: row.title, initials: row.initials, specialty: row.specialty, isActive: row.is_active, locationIds: practitionerLocations.get(row.id) ?? [], photoUrl: media.practitionerPhotos.get(row.id) ?? row.photo_data_url, bio: row.bio, qualifications: row.qualifications, experienceYears: row.experience_years, languages: row.languages, ...(includeInactive ? { phone: row.phone ?? null, registrationNumber: row.registration_number ?? null } : {}) })),
+      practitioners: practitionerRows.map((row): Practitioner => ({ id: row.id, clinicId: tenant.tenant_id, name: row.name, title: row.title, initials: row.initials, specialty: row.specialty, isActive: row.is_active, locationIds: practitionerLocations.get(row.id) ?? [], photoUrl: media.practitionerPhotos.get(row.id) ?? row.photo_data_url, bio: row.bio, qualifications: row.qualifications, experienceYears: row.experience_years, languages: row.languages, socialLinks: parseSocialLinks(row.social_links), ...(includeInactive ? { phone: row.phone ?? null, registrationNumber: row.registration_number ?? null } : {}) })),
       resources: resourceRows.map((row): Resource => ({ id: row.id, locationId: row.location_id, name: row.name, kind: row.kind, isActive: row.is_active })),
       initialSlots: [],
       preview: false,
@@ -321,8 +327,8 @@ export async function getPublicClinicCatalog(
 }
 
 /** A video option is hidden when this server has no video provider; a service left with nothing keeps its list so the booking is refused clearly. */
-function withoutVideoWhenOff(options: ServiceLocationOption[]): ServiceLocationOption[] {
-  if (videoMode() !== "off") return options;
+function withoutVideoWhenOff(options: ServiceLocationOption[], videoWorks: boolean): ServiceLocationOption[] {
+  if (videoWorks) return options;
   const kept = options.filter((option) => option.kind !== "video");
   return kept.length > 0 ? kept : options;
 }

@@ -50,6 +50,7 @@ import { RepeatControl, RepeatReview } from "./repeat-booking";
 import { clockIn, draftSummary, draftToRule, noRepeat, type RepeatDraft } from "./repeat-model";
 import { useStaffAccess } from "./staff-access";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { waysOfferedAt } from "@/features/booking/booking-options";
 
 type Stage = "patient" | "slot" | "review" | "result";
 type PatientMode = "existing" | "new";
@@ -446,7 +447,7 @@ export function NewAppointmentTask({ from = "dashboard", initialDate, initialVie
               {walkIn ? <p className="text-sm text-muted-foreground">Shows openings from 15 minutes ago to later today. The {t.customer} is checked in when you save, and no message is sent.</p> : null}
               <div className="grid gap-4 sm:grid-cols-2">
                 <SelectField label="Location" value={locationId} onValueChange={(next) => { setLocationId(next); setSlot(null); }} options={catalog.locations.map((item) => ({ value: item.id, label: item.name }))} />
-                <SelectField label="Service" value={serviceId} onValueChange={(next) => { setServiceId(next); setPractitionerId(""); setSlot(null); }} options={[{ value: "", label: "Choose a service" }, ...eligibleServices.filter((item) => item.locationIds.includes(locationId)).map((item) => ({ value: item.id, label: `${item.name} · ${item.durationMinutes} min` }))]} />
+                <SelectField label="Service" value={serviceId} onValueChange={(next) => { setServiceId(next); setPractitionerId(""); setSlot(null); }} options={[{ value: "", label: "Choose a service" }, ...eligibleServices.filter((item) => item.locationIds.includes(locationId) && waysOfferedAt(item, locationId).length > 0).map((item) => ({ value: item.id, label: `${item.name} · ${item.durationMinutes} min` }))]} />
                 <SelectField label={t.Practitioner} value={practitionerId} onValueChange={(next) => { setPractitionerId(next); setSlot(null); }} options={[{ value: "", label: `Any eligible ${t.practitioner}` }, ...catalog.practitioners.filter((item) => item.locationIds.includes(locationId) && (!service || service.practitionerIds.includes(item.id))).map((item) => ({ value: item.id, label: item.name }))]} />
                 {walkIn ? <TextField label="Date" value="Today" readOnly disabled /> : <DateField label="Date" value={selectedDate} onValueChange={(next) => { if (isClinicDateKey(next)) { setSelectedDate(next); setSlot(null); setShowAllOpenings(false); } }} />}
                 <TextareaField fieldClassName="sm:col-span-2" label={`Reason for ${t.visit}`} optional value={reasonForVisit} onChange={(event) => setReasonForVisit(event.target.value)} maxLength={300} rows={2} placeholder={clinical ? "For example: tooth pain on the lower left since Monday" : `For example: anything to know before the ${t.appointment}`} />

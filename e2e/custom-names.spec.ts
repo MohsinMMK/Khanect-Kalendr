@@ -9,10 +9,11 @@ import { expectAccessible, signIn, unique, withOwnerDatabase } from "./support/j
 const slug = "cedar-hair";
 const owner = "cedar.owner@example.com";
 
-// The pages a salon's owner can reach from the sidebar (Records is off for a salon). Settings is crawled separately.
+// The pages a salon's owner can reach from the sidebar and from Settings' page list (Records is off for a salon). The
+// Settings sections are crawled separately.
 const sidebarPages = [
   "/dashboard", "/schedule", "/bookings", "/patients", "/follow-ups", "/classes", "/messages",
-  "/billing", "/campaigns", "/routing-forms", "/offers", "/reports", "/doctors", "/profile", "/appointments/new",
+  "/billing", "/apps", "/campaigns", "/routing-forms", "/offers", "/reports", "/services", "/doctors", "/profile", "/appointments/new",
 ];
 // Words of a clinic. A salon's screens must say its own words instead.
 const clinicWords = /\b(patients?|clinics?|practitioners?|doctors?|dentists?|dental|medical|prescriptions?)\b/i;
@@ -64,8 +65,9 @@ async function crawlSidebarPages(page: Page): Promise<string[]> {
     await expect(page.locator("#clinic-main")).toBeVisible();
     hits.push(...await clinicWordHits(page, path));
   }
-  // The Help panel and the business's own page are entries in the sidebar too.
+  // The Help panel, in the account menu, and the business's own page.
   await page.goto("/dashboard");
+  await page.locator("[data-slot='sidebar-footer'] [data-sidebar='menu-button'], [data-sidebar='footer'] [data-sidebar='menu-button']").first().click();
   await page.locator("[data-nav-id='help']").click();
   await expect(page.getByRole("dialog")).toBeVisible();
   hits.push(...await clinicWordHits(page, "help"));
@@ -130,7 +132,9 @@ test("a salon's owner names the provider word, a role and the sidebar, and every
   await expectAccessible(page, testInfo, "customize sidebar panel", "[role='dialog']");
   if (process.env.KALENDR_E2E_SHOTS) await page.screenshot({ path: `${process.env.KALENDR_E2E_SHOTS}/customize-sidebar-drawer.png` });
 
-  // Drag Classes above Follow-ups by its handle, then move Today below Schedule with Alt and an arrow key in its name.
+  // Classes is off by default: put it back. Then drag it above Follow-ups by its handle, and move Today below Schedule
+  // with Alt and an arrow key in its name.
+  await drawer.getByRole("switch", { name: "Show Classes in the sidebar" }).click();
   const order = drawer.getByRole("textbox", { name: /^Name for / });
   const standardNames = async () => order.evaluateAll((nodes) => nodes.slice(0, 7).map((node) => node.getAttribute("aria-label")?.replace("Name for ", "")));
   const from = (await drawer.getByRole("button", { name: /^Move Classes\./ }).boundingBox())!;
@@ -151,14 +155,14 @@ test("a salon's owner names the provider word, a role and the sidebar, and every
   };
   await rename("Schedule", "Diary");
   await rename("Messages", "Inbox");
-  await drawer.getByRole("switch", { name: "Show Offers in the sidebar" }).click();
+  await drawer.getByRole("switch", { name: "Show Reports in the sidebar" }).click();
   // The panel stays open through a drag and the clicks after it.
   await expect(drawer).toBeVisible();
   await drawer.getByRole("button", { name: "Done" }).click();
   await expect(drawer).toBeHidden();
   // Behind the open panel the sidebar is inert; once it closes, the new names are there at once.
   await expect(sidebar.getByRole("link", { name: "Diary" })).toBeVisible();
-  await expect(sidebar.getByRole("link", { name: "Offers" })).toHaveCount(0);
+  await expect(sidebar.getByRole("link", { name: "Reports" })).toHaveCount(0);
   // The layout saves a moment after the last change.
   await expect.poll(async () => withOwnerDatabase(async (sql) => {
     const [row] = await sql<{ layout: { pages?: { sidebar?: { options?: Record<string, string> } } } }[]>`select layout from tenants where slug = ${slug}`;
@@ -170,7 +174,7 @@ test("a salon's owner names the provider word, a role and the sidebar, and every
   const entries = sidebar.getByRole("link");
   await expect(sidebar.getByRole("link", { name: "Diary" })).toBeVisible();
   await expect(sidebar.getByRole("link", { name: "Inbox" })).toBeVisible();
-  await expect(sidebar.getByRole("link", { name: "Offers" })).toHaveCount(0);
+  await expect(sidebar.getByRole("link", { name: "Reports" })).toHaveCount(0);
   const frontDesk = await sidebar.locator("[data-nav-id]").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-nav-id")));
   expect(frontDesk.indexOf("classes")).toBeLessThan(frontDesk.indexOf("follow-ups"));
   expect(frontDesk.indexOf("schedule")).toBeLessThan(frontDesk.indexOf("dashboard"));
@@ -187,12 +191,14 @@ test("a salon's owner names the provider word, a role and the sidebar, and every
   await expect(page.getByRole("heading", { level: 1, name: "Inbox" })).toBeVisible();
   await expect(page).toHaveTitle(/Inbox/);
 
-  // The command palette uses the same names, in the same order, and leaves out what is hidden.
+  // The command palette uses the same names, in the same order, and leaves out what is hidden. A page that is only off
+  // the sidebar by default can still be found there.
   await page.keyboard.press("ControlOrMeta+k");
   const palette = page.getByRole("dialog");
   await expect(palette.getByRole("option", { name: "Diary" })).toBeVisible();
   await expect(palette.getByRole("option", { name: "Inbox" })).toBeVisible();
-  await expect(palette.getByRole("option", { name: "Offers" })).toHaveCount(0);
+  await expect(palette.getByRole("option", { name: "Reports" })).toHaveCount(0);
+  await expect(palette.getByRole("option", { name: "Offers" })).toBeVisible();
   await expect(palette.getByRole("option", { name: "Team", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
 

@@ -1,11 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { expectAccessible, signIn, withOwnerDatabase } from "./support/journey";
+import { expectAccessible, signIn, withOwnerDatabase, typeCode } from "./support/journey";
 import { freshCode, recallSecret } from "./support/second-factor";
 
 /**
- * Features 55 and 57 in the browser. The owner finds Slack on the Apps page and connects it (the key is sealed and never
- * shown again). Then the extension's device sign-in: a code from the extension, approved on the signed-in screen, tokens
+ * Features 55 and 57 in the browser. The sidebar holds the daily pages and the Apps page; old links arrive, and every app
+ * opens its own panel. The owner finds Slack on the Apps page and connects it (the key is sealed and never shown again). Then the extension's device sign-in: a code from the extension, approved on the signed-in screen, tokens
  * that read services and today's bookings but nothing else, and a disconnect from the Apps page that stops them at once.
  */
 
@@ -15,21 +15,65 @@ const slackToken = `xoxb-${"7654321098".repeat(3)}-e2etoken`;
 async function confirmStepUp(page: Page): Promise<void> {
   const stepUp = page.getByRole("dialog", { name: "Confirm it's you" });
   if (await stepUp.isVisible({ timeout: 4_000 }).catch(() => false)) {
-    await stepUp.getByLabel("Authenticator code").fill(await freshCode(recallSecret(owner)!));
-    await stepUp.getByRole("button", { name: "Confirm" }).click();
+    await typeCode(stepUp, "Authenticator code", await freshCode(recallSecret(owner)!));
   }
 }
 
 async function openApps(page: Page): Promise<void> {
-  await page.getByRole("navigation", { name: "Settings sections" }).getByRole("button", { name: "Apps" }).click();
+  await page.goto("/apps");
   await expect(page.getByRole("heading", { level: 1, name: "Apps" })).toBeVisible();
 }
+
+const appCard = (page: Page, name: string) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 3, name, exact: true }) });
+
+test("the sidebar holds the daily pages, old links arrive, and every app opens", async ({ page }, testInfo) => {
+  test.setTimeout(180_000);
+  await page.context().setExtraHTTPHeaders({ "x-forwarded-for": `192.0.2.${testInfo.project.name === "phone" ? 153 : 53}` });
+  await signIn(page, owner, undefined, "/dashboard");
+  if (testInfo.project.name === "phone") {
+    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Apps" })).toBeVisible();
+    await page.getByRole("button", { name: "More", exact: true }).click();
+  }
+  const sidebar = page.locator("[data-slot='sidebar-content']").first();
+  await expect(sidebar.getByRole("link", { name: "Apps" })).toBeVisible();
+  const ids = await sidebar.locator("[data-nav-id]").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-nav-id")));
+  expect(ids).toEqual(["dashboard", "schedule", "bookings", "patients", "follow-ups", "messages", "records", "billing", "reports", "apps"]);
+
+  // Links saved before the move still arrive.
+  await page.goto("/settings?section=apps");
+  await expect(page).toHaveURL(/\/apps$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Apps" })).toBeVisible();
+
+  // Pages that left the sidebar are listed in Settings and keep their own address.
+  await page.goto("/settings");
+  const sections = page.getByRole("navigation", { name: "Settings sections" });
+  await expect(sections.getByRole("button", { name: "Apps", exact: true })).toHaveCount(0);
+  await sections.getByRole("link", { name: "Campaigns" }).click();
+  await expect(page).toHaveURL(/\/campaigns/);
+  await expect(page.getByRole("heading", { level: 1, name: "Campaigns" })).toBeVisible();
+
+  await openApps(page);
+  await expect(appCard(page, "Google Calendar")).toBeVisible();
+  const names = await page.getByRole("heading", { level: 3 }).allInnerTexts();
+  expect(names).toEqual(expect.arrayContaining(["Google Calendar", "Google Meet", "Outlook Calendar", "Microsoft Teams", "Apple (iCloud) Calendar", "Calendar feed (any app)", "Slack", "HubSpot"]));
+  for (const name of names) {
+    await appCard(page, name).getByRole("button").click();
+    const drawer = page.getByRole("dialog");
+    await expect(drawer.getByRole("heading", { name, exact: true })).toBeVisible();
+    await expect(drawer.getByText("What it can see and do")).toBeVisible();
+    await drawer.getByRole("button", { name: "Close" }).last().click();
+    await expect(drawer).toBeHidden();
+  }
+  await page.getByRole("tab", { name: "Installed" }).click();
+  await expect(page.getByRole("region", { name: "Calendars" }).getByRole("heading", { name: "Calendar feed (any app)" })).toBeVisible();
+  await expectAccessible(page, testInfo, "apps-installed");
+});
 
 test("an owner finds Slack on the Apps page, connects it, and the key is kept sealed", async ({ page }, testInfo) => {
   await page.context().setExtraHTTPHeaders({ "x-forwarded-for": `192.0.2.${testInfo.project.name === "phone" ? 151 : 51}` });
   await withOwnerDatabase(async (sql) => { await sql`delete from app_installs where app_key = 'slack'`; });
-  await signIn(page, owner, undefined, "/settings");
-  await openApps(page);
+  await signIn(page, owner, undefined, "/apps");
+  await expect(page.getByRole("heading", { level: 1, name: "Apps" })).toBeVisible();
 
   // Existing integrations are listed beside the apps that install here.
   await expect(page.getByRole("heading", { name: "Webhooks" })).toBeVisible();
@@ -37,9 +81,9 @@ test("an owner finds Slack on the Apps page, connects it, and the key is kept se
   await expect(page.getByRole("heading", { name: "HubSpot" })).toHaveCount(0);
   await expectAccessible(page, testInfo, "apps-page");
 
-  await page.getByRole("button", { name: "Install" }).click();
+  await page.getByRole("button", { name: "Install Slack" }).click();
   const drawer = page.getByRole("dialog");
-  await expect(drawer.getByText("What this app receives")).toBeVisible();
+  await expect(drawer.getByText("What it can see and do")).toBeVisible();
   await drawer.getByLabel("Slack bot token").fill("nope");
   await drawer.getByRole("button", { name: "Connect" }).click();
   await confirmStepUp(page);
@@ -49,7 +93,7 @@ test("an owner finds Slack on the Apps page, connects it, and the key is kept se
   await drawer.getByLabel("Slack bot token").fill(slackToken);
   await drawer.getByRole("button", { name: "Connect" }).click();
   await confirmStepUp(page);
-  await expect(drawer.getByText("Connected", { exact: true })).toBeVisible({ timeout: 15_000 });
+  await expect(drawer.getByText("Installed", { exact: true })).toBeVisible({ timeout: 15_000 });
   // The saved key is never put back in the form or the page.
   await expect(drawer.getByLabel("Slack bot token")).toHaveCount(0);
   await expect(page.getByText(slackToken)).toHaveCount(0);
@@ -90,7 +134,9 @@ test("the extension connects with a code, reads only what it was given, and disc
   await expect(page).toHaveURL(/\/sign-in\?next=/);
   await signIn(page, owner, undefined, `/oauth/device?code=${device.user_code}`);
   await expect(page).toHaveURL(/\/oauth\/device/);
-  await expect(page.getByLabel("Code from the extension")).toHaveValue(device.user_code);
+  // The code in the address fills the eight slots; it still waits for the person to press Continue.
+  const slots = page.getByRole("group", { name: "Code from the extension" }).getByRole("textbox");
+  await expect.poll(() => slots.evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value).join(""))).toBe(device.user_code.replace("-", ""));
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText("Kalendr browser extension")).toBeVisible();
   await expect(page.getByText("Make single-use booking links")).toBeVisible();
@@ -112,7 +158,6 @@ test("the extension connects with a code, reads only what it was given, and disc
   expect((await request.get("/api/v1/appointments", { headers: auth })).status()).toBe(403);
   expect((await request.get("/api/v1/customers", { headers: auth })).status()).toBe(403);
 
-  await page.goto("/settings");
   await openApps(page);
   await page.getByRole("tab", { name: "Signed in" }).click();
   await expect(page.getByText("Kalendr browser extension")).toBeVisible();

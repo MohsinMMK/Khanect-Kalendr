@@ -84,7 +84,62 @@ test("my calendars fits a 375px phone without sideways scrolling", async ({ page
   await expect(page.getByRole("heading", { level: 2, name: "My calendars" })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
-  const buttons = page.getByRole("listitem").filter({ hasText: "Apple Calendar" }).getByRole("button", { name: "Connect" });
+  const buttons = page.getByRole("listitem").filter({ hasText: "Apple Calendar" }).getByRole("button", { name: "Connect", exact: true });
   const box = await buttons.boundingBox();
   expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+});
+
+/** iCloud is also an in-memory test calendar here: any well-formed app-specific password is accepted. */
+test("a staff member connects Apple Calendar in two steps, subscribes with a link and picks a video app", async ({ page }, testInfo) => {
+  await signIn(page, owner, undefined, "/profile");
+  await expect(page.getByRole("heading", { level: 2, name: "My calendars" })).toBeVisible();
+
+  // Apple: sign in first, then choose the calendars.
+  const apple = page.getByRole("listitem").filter({ hasText: "Apple Calendar" });
+  await apple.getByRole("button", { name: "Connect", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("link", { name: "Open account.apple.com" })).toHaveAttribute("href", /^https:\/\/account\.apple\.com\//);
+  await dialog.getByLabel("Apple ID email").fill("staff@icloud.example");
+  await dialog.getByLabel("App-specific password").fill("abcd efgh ijkl mnop");
+  await dialog.getByRole("button", { name: "Find my calendars" }).click();
+  await expect(dialog.getByRole("heading", { name: "Choose your calendars" })).toBeVisible();
+  await expect(dialog.getByRole("combobox", { name: "Write new bookings to" })).toBeVisible();
+  await expect(dialog.getByRole("checkbox")).toHaveCount(2);
+  await expectAccessible(page, testInfo, "choose apple calendars");
+  await dialog.getByRole("button", { name: "Connect", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Choose your calendars" })).toBeHidden();
+  const accounts = page.getByRole("list", { name: "Connected calendars" });
+  await expect(accounts.getByText("Apple Calendar")).toBeVisible();
+  await expect(accounts.getByText(/read every 5 minutes/)).toBeVisible({ timeout: 30_000 });
+
+  // The private feed: a one-tap subscribe button, a code to scan, and the choice to leave names out.
+  const create = page.getByRole("button", { name: "Create link" });
+  if (await create.isVisible()) await create.click();
+  else {
+    await page.getByRole("button", { name: "Make a new link" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Make a new link" }).click();
+  }
+  await expect(page.getByRole("link", { name: "Subscribe on this device" })).toHaveAttribute("href", /^webcal:\/\/.+\/api\/calendar-feed\/.+\.ics$/);
+  await expect(page.getByRole("img", { name: /QR code that subscribes/ })).toBeVisible();
+  const hideNames = page.getByRole("switch", { name: /names in this link/ });
+  if (!(await hideNames.isChecked())) await hideNames.click();
+  await expect(hideNames).toBeChecked();
+
+  // Default video app: Kalendr video can always be chosen here; the card says what Meet and Teams still need.
+  const video = page.getByRole("combobox", { name: "Default video app" });
+  await video.scrollIntoViewIfNeeded();
+  await video.click();
+  await page.getByRole("option", { name: "Kalendr video", exact: true }).click();
+  await expect(video).toContainText("Kalendr video");
+  await page.reload();
+  await expect(page.getByRole("combobox", { name: "Default video app" })).toContainText("Kalendr video");
+  await expect(page.getByRole("switch", { name: /names in this link/ })).toBeChecked();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  await expectAccessible(page, testInfo, "apple, feed and video app");
+
+  // Disconnected again: both screen sizes share one database, and a person may only connect three accounts.
+  await page.getByRole("list", { name: "Connected calendars" }).getByRole("listitem").filter({ hasText: "Apple Calendar" }).getByRole("button", { name: "Disconnect" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Disconnect" }).click();
+  await expect(page.getByRole("list", { name: "Connected calendars" }).getByText("Apple Calendar", { exact: true })).toBeHidden();
 });

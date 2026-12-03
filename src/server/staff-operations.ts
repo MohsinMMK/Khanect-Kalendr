@@ -654,10 +654,11 @@ export async function updateStaffClinicProfile(
   requirePermission(context, "settings.manage");
   return withTenant(context.tenantId, async (transaction) => {
     const t = await wordsIn(transaction, context.tenantId);
-    if (input.name || input.legalName || input.phone || input.about !== undefined) {
+    if (input.name || input.legalName || input.phone || input.about !== undefined || input.socialLinks !== undefined) {
       await transaction.update(tenants).set({
         ...(input.name ? { name: input.name } : {}),
         ...(input.about !== undefined ? { about: input.about || null } : {}),
+        ...(input.socialLinks !== undefined ? { socialLinks: input.socialLinks } : {}),
         ...(input.legalName ? { legalName: input.legalName } : {}),
         ...(input.phone ? { phone: input.phone } : {}),
         updatedAt: new Date(),

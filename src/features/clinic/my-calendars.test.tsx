@@ -114,7 +114,7 @@ describe("My calendars", () => {
     await user.click(within(apple).getByRole("button", { name: "Connect" }));
     await user.type(await screen.findByLabelText("Apple ID email"), "me@icloud.com");
     await user.type(screen.getByLabelText("App-specific password"), "not-it");
-    await user.click(screen.getByRole("button", { name: "Connect" }));
+    await user.click(screen.getByRole("button", { name: "Find my calendars" }));
     expect(await screen.findByText("An app-specific password looks like abcd-efgh-ijkl-mnop.")).toBeInTheDocument();
     expect(mock.mock.calls.some(([, init]) => init?.method === "POST")).toBe(false);
   });

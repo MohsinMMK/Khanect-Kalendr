@@ -2,7 +2,7 @@ import type { ChildProcess } from "node:child_process";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { linkFromEmail, signIn, unique, withOwnerDatabase } from "./support/journey";
+import { linkFromEmail, signIn, unique, withOwnerDatabase, typeCode } from "./support/journey";
 import { freshCode, recallSecret } from "./support/second-factor";
 import { startWorker } from "./support/worker";
 
@@ -110,8 +110,7 @@ test("staff approve an erasure request with a fresh code and the audit trail nam
   await page.getByRole("button", { name: "Approve" }).click();
   const dialog = page.getByRole("dialog", { name: "Confirm it's you" });
   if (await dialog.waitFor({ timeout: 10_000 }).then(() => true, () => false)) {
-    await dialog.getByLabel("Authenticator code").fill(await freshCode(recallSecret(owner)!));
-    await dialog.getByRole("button", { name: "Confirm" }).click();
+    await typeCode(dialog, "Authenticator code", await freshCode(recallSecret(owner)!));
     await expect(dialog).toBeHidden();
   }
   await expect.poll(async () => withOwnerDatabase(async (sql) => {

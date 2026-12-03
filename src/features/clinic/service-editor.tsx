@@ -7,6 +7,7 @@ import { ServicePageTab } from "./service-page-tab";
 import { ServiceApprovalTab } from "./service-approval-tab";
 import { ServiceCancelPolicyTab } from "./service-cancel-policy-tab";
 import { ServiceCalendarTab } from "./service-calendar-tab";
+import { ServiceConferencingField } from "../video/service-conferencing-field";
 import { ServicePaymentTab } from "./service-payment-tab";
 import { ServiceQuestionsTab } from "./service-questions-tab";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -69,7 +70,7 @@ export const serviceEditorTabs: ServiceEditorTab[] = [
   { id: "basics", label: "Basics", render: (context) => <BasicsTab {...context} /> },
   { id: "lengths", label: "Lengths and prices", render: (context) => <LengthsTab {...context} /> },
   { id: "timing", label: "Timing", render: (context) => <><TimingTab {...context} /><ServiceOptimizedSlotsField serviceId={context.serviceId} saves={context.saves} /></> },
-  { id: "where", label: "Where", render: (context) => <WhereTab {...context} /> },
+  { id: "where", label: "Where", render: (context) => <><WhereTab {...context} /><ServiceConferencingField serviceId={context.serviceId} saves={context.saves} control={context.form.control} /></> },
   { id: "look", label: "Look", render: (context) => <LookTab {...context} /> },
   { id: "hours", label: "Hours", render: (context) => <ServiceHoursTab {...context} /> },
   { id: "routing", label: "Team routing", render: (context) => <ServiceRoutingTab {...context} />, keepMounted: true },

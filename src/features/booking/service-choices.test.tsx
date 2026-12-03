@@ -14,7 +14,7 @@ import { resolveBusinessProfile } from "@/lib/terminology";
 import { BusinessProfileProvider } from "../terms/business-profile-context";
 import { BookingFlow } from "./booking-flow";
 import { render } from "./test-support";
-import { serviceMeta } from "./booking-options";
+import { locationOptionsFor, serviceMeta } from "./booking-options";
 
 vi.mock("./visitor-zone", () => ({ detectVisitorZone: () => "Asia/Kolkata", detectVisitorLocale: () => "en-IN" }));
 
@@ -32,7 +32,7 @@ function jsonResponse(body: unknown, status = 200): Response {
 const baseService = demoServices.find((service) => service.id === "service_cleaning")!;
 
 /** One person and one branch, so only the screens this feature adds can appear. */
-function setup(overrides: Partial<Service>) {
+function setup(overrides: Partial<Service>, locations = [demoLocations[0]]) {
   const service: Service = {
     ...baseService,
     practitionerIds: ["practitioner_asha"],
@@ -58,7 +58,7 @@ function setup(overrides: Partial<Service>) {
     <BusinessProfileProvider profile={profile}>
       <BookingFlow
         clinic={demoClinic}
-        locations={[demoLocations[0]]}
+        locations={locations}
         services={[service]}
         practitioners={demoPractitioners}
         resources={demoResources}
@@ -212,5 +212,27 @@ describe("how to meet", () => {
     await fillDetailsAndBook(user);
     await screen.findByRole("heading", { name: /You.re booked/ });
     expect(postedBody(fetchMock)).not.toHaveProperty("locationChoice");
+  });
+});
+
+describe("where a service is offered", () => {
+  it("never offers a branch where the service has no way to meet", async () => {
+    // Linked to both branches, but only set up in person at Indiranagar: Koramangala would be refused.
+    const fetchMock = setup(
+      { locationIds: ["loc_indiranagar", "loc_koramangala"], locationOptions: [{ kind: "in_person", locationId: "loc_indiranagar", note: null }] },
+      [demoLocations[0], demoLocations[1]],
+    );
+    // One branch is left, so it is chosen for the customer and the times are for it.
+    await screen.findByRole("radio", { name: /9:30/i });
+    expect(screen.queryByText(/Koramangala/)).not.toBeInTheDocument();
+    const urls = availabilityUrls(fetchMock);
+    expect(urls.length).toBeGreaterThan(0);
+    expect(urls.every((url) => url.searchParams.get("locationId") === "loc_indiranagar")).toBe(true);
+  });
+
+  it("does not make up an in-person visit at a branch that has none", () => {
+    const service = { locationOptions: [{ kind: "in_person" as const, locationId: "loc_indiranagar", note: null }] };
+    expect(locationOptionsFor(service, "loc_koramangala")).toEqual([]);
+    expect(locationOptionsFor(service, "loc_indiranagar")).toEqual(service.locationOptions);
   });
 });

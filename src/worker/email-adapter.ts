@@ -12,7 +12,9 @@
 import { DEFAULT_ACCENT, type EmailAppointment, type EmailBrand } from "../emails/_shared/brand";
 import { customerEntry } from "../lib/event-wording";
 import { loadWordingContext } from "../server/calendar-wording";
-import { createAppointmentCalendar } from "../server/icalendar";
+import { calendarMethod, createAppointmentCalendar, type CalendarAppointmentInput } from "../server/icalendar";
+import { customerJoinLink } from "../server/video/join-link";
+import { MEETING_LINK_EVENT } from "./calendar/meeting";
 import { postgresDataKeyStore } from "../server/keys/postgres-store";
 import { loadDataKeys } from "../server/keys/ring";
 import { postgresRunner } from "../server/workflows/runner";
@@ -75,6 +77,9 @@ interface AppointmentRow {
   location_timezone: string | null;
   /** True when the business keeps the address out of messages until a request is approved (feature 41). */
   hide_location_until_confirmed: boolean;
+  delivery_mode?: string | null;
+  meeting_provider?: string | null;
+  meeting_url?: string | null;
 }
 
 async function loadTenant(tenantDb: TenantDb, tenantId: string): Promise<TenantRow | undefined> {
@@ -107,7 +112,7 @@ async function loadAppointment(tenantDb: TenantDb, tenantId: string, appointment
       service.name as service_name, practitioner.name as practitioner_name,
       location.name as location_name, location.address as location_address,
       location.city as location_city, location.timezone as location_timezone,
-      service.hide_location_until_confirmed
+      service.hide_location_until_confirmed, appointment.delivery_mode, appointment.meeting_provider, appointment.meeting_url
     from appointments as appointment
     join services as service on service.tenant_id = appointment.tenant_id and service.id = appointment.service_id
     join practitioners as practitioner
@@ -162,7 +167,8 @@ type AppointmentTemplate =
   | "rescheduled"
   | "moved_by_business"
   | "cancelled"
-  | "review_request";
+  | "review_request"
+  | "video_link_ready";
 
 /** Which email an appointment event becomes. Null means this event has no email. */
 export function appointmentTemplateFor(eventType: string, appointment: Pick<AppointmentRow, "status" | "clinic_moved_from">): AppointmentTemplate | null {
@@ -194,6 +200,8 @@ export function appointmentTemplateFor(eventType: string, appointment: Pick<Appo
       return "cancelled";
     case "appointment.review_request":
       return "review_request";
+    case MEETING_LINK_EVENT:
+      return "video_link_ready";
     default:
       return null;
   }
@@ -265,6 +273,9 @@ function subscriptionFacts(value: unknown): SubscriptionFacts | null {
   };
 }
 
+/** Statuses of a booking nobody has said yes to. */
+const UNAPPROVED: ReadonlySet<AppointmentStatus> = new Set(["requested", "declined", "expired"]);
+
 const skipped = (code: string): ProviderSendResult => ({ status: "skipped", code });
 
 function parseJsonOrNull(text: string): unknown {
@@ -315,6 +326,8 @@ export function createEmailAdapter({ provider, origin, fallbackReplyTo }: EmailA
 
       let rendered: RenderedEmail;
       let attachments: { filename: string; contentType: string; content: string }[] | undefined;
+      // The calendar file names the person it is addressed to, so each recipient gets their own copy.
+      let calendarFileFor: ((recipientEmail: string) => { filename: string; contentType: string; content: string }[]) | null = null;
       // Marketing email carries the List-Unsubscribe pair, so a mail app can offer one-tap unsubscribe (RFC 8058).
       let headers: Record<string, string> | undefined;
       // Guests get the same message without the customer's private link, so they cannot manage the booking.
@@ -402,9 +415,19 @@ export function createEmailAdapter({ provider, origin, fallbackReplyTo }: EmailA
           if (!ask.ok) return skipped(`rating_${ask.reason}`);
           manageUrl = ask.link(origin);
         }
-        // A request on a service that hides its address says so only once it is approved.
-        const hidePlace = appointment.hide_location_until_confirmed && appointment.status === "requested";
+        // A request on a service that hides its address says so only once it is approved: not while it waits, nor after it
+        // is declined or runs out.
+        const hidePlace = appointment.hide_location_until_confirmed && UNAPPROVED.has(appointment.status);
+        // A calendar file that removes the event needs no place, and a cancelled booking may never have been approved.
+        const hidePlaceInFile = hidePlace || (appointment.hide_location_until_confirmed && appointment.status === "cancelled");
+        // Only a confirmed booking carries the way in; a request waiting for approval gets it with the approval.
+        const confirmed = appointment.status === "booked" || appointment.status === "checked_in";
+        const facts = { deliveryMode: appointment.delivery_mode, meetingProvider: appointment.meeting_provider, meetingUrl: appointment.meeting_url };
+        const joinUrl = confirmed && template !== "review_request" && template !== "reschedule_requested" ? customerJoinLink(origin, token, facts) : null;
+        // Guests never get the customer's private page, only the meeting's own address.
+        const guestJoinUrl = joinUrl && appointment.meeting_url ? appointment.meeting_url : null;
         const details: EmailAppointment = {
+          joinUrl,
           when: emailWhen(appointment.starts_at, timeZone),
           serviceName: appointment.service_name,
           providerName: appointment.practitioner_name,
@@ -418,7 +441,9 @@ export function createEmailAdapter({ provider, origin, fallbackReplyTo }: EmailA
         const bookAgainUrl = `${origin}/book/${encodeURIComponent(tenant.slug)}`;
         // The link opens straight on the time picker.
         const rescheduleDetails = { ...details, manageUrl: manageUrl ? `${manageUrl}?reschedule=1` : null };
-        const changed = template === "reassigned"
+        const changed = template === "video_link_ready"
+          ? { headline: "Your video call link is ready", summary: "Use this link to join at the time below. The attached calendar file has it too." }
+          : template === "reassigned"
           ? { headline: `Your ${words.appointment} is now with someone else`, summary: `${appointment.practitioner_name} will see you. The time has not changed.` }
           : template === "location_changed"
             ? { headline: `Where your ${words.appointment} happens has changed`, summary: "Please check the details below." }
@@ -438,7 +463,7 @@ export function createEmailAdapter({ provider, origin, fallbackReplyTo }: EmailA
             : await renderEmail(template as "booking_confirmed" | "reminder" | "request_approved" | "request_received" | "review_request", base);
 
         if (guestAddresses.length > 0 && template !== "review_request" && template !== "request_declined" && template !== "request_expired" && template !== "reschedule_requested") {
-          const guestBase = { ...base, customerName: "there", appointment: { ...details, manageUrl: null } };
+          const guestBase = { ...base, customerName: "there", appointment: { ...details, manageUrl: null, joinUrl: guestJoinUrl } };
           guestRendered = changed
             ? await renderEmail("visit_changed", { ...guestBase, ...changed })
             : template === "cancelled"
@@ -447,29 +472,36 @@ export function createEmailAdapter({ provider, origin, fallbackReplyTo }: EmailA
                 ? await renderEmail(template, { ...guestBase, previousWhen })
                 : await renderEmail(template as "booking_confirmed" | "reminder" | "request_approved" | "request_received", guestBase);
         }
-        // A calendar file with every message that changes the booking, so the customer's calendar stays right.
-        if (template !== "review_request" && template !== "request_declined" && template !== "request_expired" && template !== "reschedule_requested") {
-          const entry = await inviteEntry(tenantDb, tenantId, appointment.id, hidePlace);
-          attachments = [{
-            filename: "appointment.ics",
-            contentType: "text/calendar; charset=utf-8; method=PUBLISH",
-            content: createAppointmentCalendar({
-              appointmentId: appointment.id,
-              version: appointment.version,
-              status: appointment.status,
-              startsAt: appointment.starts_at.toISOString(),
-              endsAt: appointment.ends_at.toISOString(),
-              clinicName: tenant.name,
-              clinicPhone: tenant.phone ?? "",
-              serviceName: appointment.service_name,
-              practitionerName: appointment.practitioner_name,
-              locationName: hidePlace ? "" : appointment.location_name,
-              locationAddress: hidePlace ? "" : appointment.location_address,
-              locationCity: hidePlace ? "" : appointment.location_city,
-              words,
-              ...(entry ? { entry } : {}),
-            }),
-          }];
+        // A calendar file with every message that changes the booking, so the customer's calendar stays right. A declined
+        // or expired request sends one too: it takes the pencilled-in event back out.
+        if (template !== "review_request" && template !== "reschedule_requested") {
+          const entry = await inviteEntry(tenantDb, tenantId, appointment.id, hidePlaceInFile);
+          const organizer = tenant.reply_to_email?.trim() || tenant.email?.trim() || fallbackReplyTo;
+          const file: CalendarAppointmentInput = {
+            appointmentId: appointment.id,
+            version: appointment.version,
+            status: appointment.status,
+            startsAt: appointment.starts_at.toISOString(),
+            endsAt: appointment.ends_at.toISOString(),
+            clinicName: tenant.name,
+            clinicPhone: tenant.phone ?? "",
+            serviceName: appointment.service_name,
+            practitionerName: appointment.practitioner_name,
+            locationName: hidePlaceInFile ? "" : appointment.location_name,
+            locationAddress: hidePlaceInFile ? "" : appointment.location_address,
+            locationCity: hidePlaceInFile ? "" : appointment.location_city,
+            words,
+            ...(entry ? { entry } : {}),
+          };
+          calendarFileFor = (recipientEmail) => {
+            // Guests of a request that is still waiting get a plain file: they are not told if it is declined, so nothing
+            // is put in their calendar for them.
+            const invited = organizer && !(recipientEmail !== address && appointment.status === "requested");
+            const forThem = { ...file, joinUrl: recipientEmail === address ? joinUrl : guestJoinUrl };
+            const input: CalendarAppointmentInput = invited ? { ...forThem, invite: { organizer: { name: tenant.name, email: organizer }, attendee: { email: recipientEmail } } } : forThem;
+            return [{ filename: "appointment.ics", contentType: `text/calendar; charset=utf-8; method=${calendarMethod(input)}`, content: createAppointmentCalendar(input) }];
+          };
+          attachments = calendarFileFor(address);
         }
       }
 
@@ -496,7 +528,7 @@ export function createEmailAdapter({ provider, origin, fallbackReplyTo }: EmailA
               subject: guestRendered!.subject,
               html: guestRendered!.html,
               text: guestRendered!.text,
-              attachments,
+              attachments: calendarFileFor?.(guest),
               idempotencyKey: `${idempotencyKey}:guest:${index}`,
             });
           } catch (guestError) {

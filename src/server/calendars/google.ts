@@ -57,8 +57,12 @@ import {
   eventsPageSchema,
   googleStatusError,
   mapThrown,
+  MEETING_FIELDS,
+  meetingState,
   toBusyEvent,
   toWriteResult,
+  writeQuery,
+  writtenEventSchema,
   tokenResponseSchema,
   watchSchema,
   withQuery,
@@ -258,17 +262,17 @@ export function createGoogleProvider(deps: GoogleDeps): OAuthCalendarProvider {
         credentials,
         {
           method: "POST",
-          url: withQuery(`${API}/calendars/${encodeURIComponent(calendarId)}/events`, { sendUpdates: "none", fields: "id,etag" }),
+          url: withQuery(`${API}/calendars/${encodeURIComponent(calendarId)}/events`, writeQuery(input)),
           json: id ? { ...body, id } : body,
         },
         "google.createEvent",
       );
       if (response.status === 409 && id) {
         // The same key was already used: the first attempt landed. Return that event.
-        return fetchExisting(credentials, calendarId, id);
+        return fetchExisting(credentials, calendarId, id, input.conference?.app === "google_meet");
       }
       if (response.status !== 200) throw googleStatusError(response, "google.createEvent", now());
-      return toWriteResult(response.body, "google.createEvent");
+      return toWriteResult(response.body, "google.createEvent", input.conference?.app === "google_meet");
     },
 
     async updateEvent(credentials, calendarId, eventId, input, options: WriteOptions = {}) {
@@ -276,17 +280,26 @@ export function createGoogleProvider(deps: GoogleDeps): OAuthCalendarProvider {
         credentials,
         {
           method: "PATCH",
-          url: withQuery(`${API}/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}`, {
-            sendUpdates: "none",
-            fields: "id,etag",
-          }),
+          // Without `conferenceDataVersion` Google leaves an existing Meet link exactly as it is.
+          url: withQuery(`${API}/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}`, writeQuery(input)),
           headers: options.etag ? { "if-match": options.etag } : undefined,
           json: eventBody(input),
         },
         "google.updateEvent",
       );
       if (response.status !== 200) throw googleStatusError(response, "google.updateEvent", now());
-      return toWriteResult(response.body, "google.updateEvent");
+      return toWriteResult(response.body, "google.updateEvent", input.conference?.app === "google_meet");
+    },
+
+    async readMeeting(credentials, calendarId, eventId) {
+      const response = await call(
+        credentials,
+        { method: "GET", url: withQuery(`${API}/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}`, { fields: MEETING_FIELDS }) },
+        "google.readMeeting",
+      );
+      if (response.status !== 200) throw googleStatusError(response, "google.readMeeting", now());
+      const event = parseBody(writtenEventSchema, response.body, "google.readMeeting");
+      return { eventId: event.id, etag: event.etag ?? null, meeting: meetingState(event) };
     },
 
     async deleteEvent(credentials, calendarId, eventId, options: WriteOptions = {}) {
@@ -363,13 +376,13 @@ export function createGoogleProvider(deps: GoogleDeps): OAuthCalendarProvider {
     };
   }
 
-  async function fetchExisting(credentials: ProviderCredentials, calendarId: string, eventId: string): Promise<EventWriteResult> {
+  async function fetchExisting(credentials: ProviderCredentials, calendarId: string, eventId: string, withMeeting: boolean): Promise<EventWriteResult> {
     const response = await call(
       credentials,
-      { method: "GET", url: withQuery(`${API}/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}`, { fields: "id,etag" }) },
+      { method: "GET", url: withQuery(`${API}/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}`, { fields: withMeeting ? MEETING_FIELDS : "id,etag" }) },
       "google.createEvent",
     );
     if (response.status !== 200) throw googleStatusError(response, "google.createEvent", now());
-    return toWriteResult(response.body, "google.createEvent");
+    return toWriteResult(response.body, "google.createEvent", withMeeting);
   }
 }

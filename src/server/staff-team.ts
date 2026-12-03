@@ -150,7 +150,7 @@ async function requireServices(
  * Maps the optional profile fields to columns. A blank text field clears the value; a missing one leaves it.
  * A photo is stored as a picture in the file store (savePhoto); the old photo_data_url column is only cleared.
  */
-function profileColumns(input: Pick<StaffUpdatePractitionerInput, "photoDataUrl" | "bio" | "qualifications" | "registrationNumber" | "experienceYears" | "languages" | "phone">) {
+function profileColumns(input: Pick<StaffUpdatePractitionerInput, "photoDataUrl" | "bio" | "qualifications" | "registrationNumber" | "experienceYears" | "languages" | "phone" | "socialLinks">) {
   return {
     ...(input.photoDataUrl !== undefined ? { photoDataUrl: null } : {}),
     ...(input.bio !== undefined ? { bio: input.bio || null } : {}),
@@ -159,6 +159,7 @@ function profileColumns(input: Pick<StaffUpdatePractitionerInput, "photoDataUrl"
     ...(input.experienceYears !== undefined ? { experienceYears: input.experienceYears } : {}),
     ...(input.languages !== undefined ? { languages: input.languages || null } : {}),
     ...(input.phone !== undefined ? { phone: input.phone || null } : {}),
+    ...(input.socialLinks !== undefined ? { socialLinks: input.socialLinks } : {}),
   };
 }
 

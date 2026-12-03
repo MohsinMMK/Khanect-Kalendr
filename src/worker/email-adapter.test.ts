@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { createFakeEmailProvider } from "../server/messaging/email-fake";
-import { sealManageToken } from "../server/messaging/sealed-link";
+import { sealManageToken, sealPrivate } from "../server/messaging/sealed-link";
 import type { ProviderSendRequest } from "./delivery";
 import { appointmentTemplateFor, createEmailAdapter, emailWhen } from "./email-adapter";
 import type { TenantDb } from "./handlers";
@@ -149,5 +149,74 @@ describe("appointmentTemplateFor", () => {
 describe("emailWhen", () => {
   it("writes the time in the place's own time zone", () => {
     expect(emailWhen(new Date("2026-12-14T05:00:00Z"), "Asia/Kolkata")).toMatch(/Mon, 14 Dec,? 2026, 10:30 am IST/i);
+  });
+});
+
+describe("calendar invites on booking email", () => {
+  const send = async (row: Record<string, unknown>, templateKey = "appointment.created") => {
+    const provider = createFakeEmailProvider();
+    const { tenantDb } = fakeTenantDb({ tenant, patient: { first_name: "Priya", email: "priya@example.com" }, appointment: { ...appointment, ...row } });
+    await createEmailAdapter({ provider, ...options }).send(request(tenantDb, templateKey));
+    const [sent] = provider.sent;
+    const file = sent!.attachments![0]!;
+    return { sent: sent!, type: file.contentType, ics: String(file.content).replace(/\r\n /g, "") };
+  };
+
+  it("invites the customer from the business, so a reschedule updates the same event", async () => {
+    const first = await send({});
+    const moved = await send({ version: 2, starts_at: new Date("2026-12-15T05:00:00Z"), ends_at: new Date("2026-12-15T05:30:00Z") }, "appointment.reschedule");
+    expect(first.type).toBe("text/calendar; charset=utf-8; method=REQUEST");
+    expect(first.ics).toContain("METHOD:REQUEST");
+    expect(first.ics).toContain("mailto:front-desk@lotus.example");
+    expect(first.ics).toContain("mailto:priya@example.com");
+    expect(first.ics).toContain("SEQUENCE:1");
+    expect(moved.ics).toContain("SEQUENCE:2");
+    expect(moved.ics).toContain(`UID:${appointmentId}@kalendr.app`);
+  });
+
+  it("sends CANCEL when the booking is cancelled", async () => {
+    const cancelled = await send({ version: 3, status: "cancelled" }, "appointment.cancel");
+    expect(cancelled.type).toBe("text/calendar; charset=utf-8; method=CANCEL");
+    expect(cancelled.ics).toContain("METHOD:CANCEL");
+    expect(cancelled.ics).toContain("STATUS:CANCELLED");
+  });
+
+  it.each([
+    ["requested", "appointment.created"],
+    ["declined", "appointment.status.declined"],
+    ["expired", "appointment.status.expired"],
+    ["cancelled", "appointment.cancel"],
+  ])("keeps a hidden address out of the file for a %s booking", async (status, event) => {
+    const { ics, sent } = await send({ status, version: 2, hide_location_until_confirmed: true }, event);
+    expect(ics).not.toMatch(/LOCATION|MG Road|Main branch/);
+    if (status !== "cancelled") expect(sent.text).not.toContain("12 MG Road");
+  });
+
+  it("carries the Meet link once it exists, and the booking's join page until then", async () => {
+    const video = { delivery_mode: "video", meeting_provider: "google_meet" };
+    const waiting = await send({ ...video, meeting_url: null });
+    expect(waiting.sent.text).toContain("https://app.kalendr.example/visit/manage-token-1");
+    const ready = await send({ ...video, meeting_url: "https://meet.google.com/abc-defg-hij" }, "meeting.link_ready");
+    expect(ready.sent.subject).toContain("Your video call link is ready");
+    expect(ready.sent.text).toContain("https://meet.google.com/abc-defg-hij");
+    expect(ready.ics).toContain("LOCATION:https://meet.google.com/abc-defg-hij");
+  });
+
+  it("gives no way into the call while a request waits for approval", async () => {
+    const requested = await send({ delivery_mode: "video", meeting_provider: "google_meet", meeting_url: "https://meet.google.com/abc-defg-hij", status: "requested" });
+    expect(requested.sent.text).not.toContain("meet.google.com");
+    expect(requested.ics).not.toContain("meet.google.com");
+  });
+
+  it("writes a guest's own file, without the customer's address or private link", async () => {
+    const provider = createFakeEmailProvider();
+    const sealed = sealPrivate("guests", tenantId, appointmentId, JSON.stringify(["guest@example.org"]));
+    const { tenantDb } = fakeTenantDb({ tenant, patient: { first_name: "Priya", email: "priya@example.com" }, appointment: { ...appointment, guest_emails_ciphertext: sealed, delivery_mode: "video", meeting_provider: "kalendr_video" } });
+    await createEmailAdapter({ provider, ...options }).send(request(tenantDb));
+    const guest = provider.sent.find((message) => message.to === "guest@example.org")!;
+    const ics = String(guest.attachments![0]!.content).replace(/\r\n /g, "");
+    expect(ics).toContain("mailto:guest@example.org");
+    expect(ics).not.toContain("priya@example.com");
+    expect(ics + guest.text).not.toContain("manage-token-1");
   });
 });

@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  addressLine,
+  shortAddressLine,
   bookingHref,
+  orderedLocations,
+  type WeekHours,
   countFreeTimes,
   dateKeyIn,
   dayChipLabel,
@@ -204,5 +208,34 @@ describe("todayStatus", () => {
     expect(todayStatus(week, 2, "en-US")).toEqual({ open: false, label: "Closed today · Opens Mon 9:00 AM" });
     expect(todayStatus([null, null, null, null, null, null, null], 2, "en-US")).toEqual({ open: false, label: "Closed today" });
     expect(todayStatus(undefined, 0, "en-US")).toBeUndefined();
+  });
+});
+
+describe("orderedLocations", () => {
+  it("leads with an active branch that has opening hours", () => {
+    const open: WeekHours = [{ opens: "09:00", closes: "17:00" }, null, null, null, null, null, null];
+    const ordered = orderedLocations(
+      [{ id: "a", isActive: true }, { id: "b", isActive: false }, { id: "c", isActive: true }, { id: "d", isActive: true }],
+      { b: open, c: open, d: open },
+    );
+    expect(ordered.map((location) => location.id)).toEqual(["c", "d", "a"]);
+  });
+});
+
+describe("addressLine", () => {
+  it("leaves out the city when the address already names it", () => {
+    expect(addressLine({ address: "Road 12, Banjara Hills, Hyderabad, Telangana 500034", city: "Hyderabad" })).toBe("Road 12, Banjara Hills, Hyderabad, Telangana 500034");
+    expect(addressLine({ address: "Road 12", city: "Hyderabad" })).toBe("Road 12, Hyderabad");
+    expect(addressLine({ address: "", city: "Hyderabad" })).toBe("Hyderabad");
+  });
+});
+
+describe("shortAddressLine", () => {
+  it("keeps the street, the nearest area and the city", () => {
+    expect(shortAddressLine({ address: "7 Tombs Rd, Aditya Nagar Colony, Surya Nagar, Toli Chowki, Telangana 500008", city: "Hyderabad" })).toBe("7 Tombs Rd, Toli Chowki, Hyderabad");
+    expect(shortAddressLine({ address: "Road 12, Banjara Hills, Hyderabad, Telangana 500034", city: "Hyderabad" })).toBe("Road 12, Banjara Hills, Hyderabad");
+    expect(shortAddressLine({ address: "Road 12", city: "Hyderabad" })).toBe("Road 12, Hyderabad");
+    expect(shortAddressLine({ address: "", city: "Hyderabad" })).toBe("Hyderabad");
+    expect(shortAddressLine({ address: "Plot 4, Madhapur, 500081", city: "" })).toBe("Plot 4, Madhapur");
   });
 });

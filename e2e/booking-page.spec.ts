@@ -107,7 +107,7 @@ test("the team page lists every person who takes bookings with their next free t
   await page.goto("/b/lotus-dental/team");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByText("Dr Kavya Rao").first()).toBeVisible();
-  await expect(page.getByText(/Next free:|No free times in the next week/).first()).toBeVisible();
+  await expect(page.getByText(/Next free time|No free times this week/).first()).toBeVisible();
   // The short link to a person moves to their page.
   const profile = await page.getByRole("link", { name: "Dr Kavya Rao" }).first().getAttribute("href");
   expect(profile).toMatch(/\/team\//);
@@ -116,21 +116,20 @@ test("the team page lists every person who takes bookings with their next free t
   await expect(page).toHaveURL(new RegExp(`/b/lotus-dental/team/${id}`));
 });
 
-test("a team card on the business page opens the person's details in a drawer, with a way to book", async ({ page }, testInfo) => {
+test("a team card on the business page links to the person's page and straight to booking with them", async ({ page }, testInfo) => {
   await page.goto("/b/lotus-dental");
   const name = page.getByRole("link", { name: "Dr Kavya Rao" }).first();
-  // The name still links to the profile page for a new tab and for search engines.
+  // The name opens the person's own page.
   expect(await name.getAttribute("href")).toMatch(/\/b\/lotus-dental\/team\//);
-  await name.click();
-  const drawer = page.getByRole("dialog", { name: "Dr Kavya Rao" });
-  await expect(drawer).toBeVisible();
-  await expect(page).toHaveURL(/\/b\/lotus-dental$/);
-  const book = drawer.getByRole("link", { name: /^Book with Kavya/ });
+  const book = page.getByRole("link", { name: "Book with Dr Kavya Rao" });
+  await book.scrollIntoViewIfNeeded();
   await expect(book).toBeVisible();
-  await expect(book).toBeInViewport();
-  await page.screenshot({ path: testInfo.outputPath("team-drawer.png") });
+  await page.screenshot({ path: testInfo.outputPath("team-card.png") });
   await book.click();
   await expect(page).toHaveURL(/\/book\/lotus-dental\?person=/);
   // Booking starts at the service: nobody is asked whether they are new or returning.
   await expect(page.getByText(/first time|new or returning/i)).toHaveCount(0);
+  await page.goto("/b/lotus-dental");
+  await name.click();
+  await expect(page).toHaveURL(/\/b\/lotus-dental\/team\//);
 });

@@ -12,6 +12,7 @@ import { toastManager } from "@/components/ui/toast";
 import { useTerms } from "@/features/terms/business-profile-context";
 import type { StaffVideoHostView, StaffVideoView, VisitEnterView } from "@/lib/video-contracts";
 
+import { ExternalMeeting } from "./external-meeting";
 import { VideoCall } from "./video-call";
 import { videoCall, VideoApiError } from "./video-api";
 import { formatCountdown, formatViewerDay, formatViewerTime, useInterval, useNow } from "./video-shared";
@@ -150,6 +151,19 @@ export function StaffVisit({ appointmentId }: { appointmentId: string }) {
       <CircleCheck aria-hidden="true" /> Let them in
     </Button>
   ) : null;
+
+  if (status.meeting && status.state === "open") {
+    return (
+      <Page>
+        <header className="flex min-w-0 flex-col gap-1">
+          <h1 className="font-heading font-semibold text-2xl">Video visit with {name}</h1>
+          <p className="text-muted-foreground text-sm tabular-nums">{formatViewerDay(status.startsAt)} at {formatViewerTime(status.startsAt)}</p>
+        </header>
+        {loadError ? <Alert variant="warning"><TriangleAlert aria-hidden="true" /><AlertDescription>{loadError}</AlertDescription></Alert> : null}
+        <ExternalMeeting meeting={status.meeting} audience="staff" customerName={name} />
+      </Page>
+    );
+  }
 
   if (inCall && enter) {
     return (

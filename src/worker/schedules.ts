@@ -2,6 +2,7 @@ import { PgBoss } from "pg-boss";
 import type postgres from "postgres";
 
 import { pollCalendars, renewCalendarChannels, resnapshotCalendars } from "./calendar/jobs";
+import { CALENDAR_POLL_MINUTES } from "../lib/calendar-sync";
 import { alertOverduePrivacyRequests, applyPrivacyRetention, applyRetention, expireSlotHolds, reportDeadLetters, sweepReminders, sweepWaitlist } from "./jobs";
 import { sweepBilling } from "./billing-jobs";
 import { sweepCredits, sweepMemberships } from "./offers";
@@ -54,7 +55,7 @@ export const TIMED_JOBS: readonly TimedJob[] = [
   // Customer profiles (feature 27): the saved details of a merge are dropped once its 30 days to undo have passed.
   { name: "customer-merge-purge", cron: "40 3 * * *", run: async (database) => ({ ...(await purgeMergeSnapshots(database)) }) },
   { name: "calendar-renewal", cron: "0 * * * *", run: async (database) => ({ ...(await renewCalendarChannels(database)) }) },
-  { name: "calendar-poll", cron: "*/5 * * * *", run: async (database) => ({ ...(await pollCalendars(database)) }) },
+  { name: "calendar-poll", cron: `*/${CALENDAR_POLL_MINUTES} * * * *`, run: async (database) => ({ ...(await pollCalendars(database)) }) },
   { name: "calendar-resnapshot", cron: "15 * * * *", run: async (database) => ({ ...(await resnapshotCalendars(database)) }) },
   { name: "retention", cron: "0 3 * * *", run: async (database) => ({ ...(await applyRetention(database)) }) },
   { name: "dead-letter-report", cron: "0 * * * *", run: async (database) => ({ ...(await reportDeadLetters(database)) }) },

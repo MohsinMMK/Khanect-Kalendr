@@ -144,6 +144,14 @@ describeLocal("installed apps", () => {
     expect(keys).toEqual(expect.arrayContaining(["slack", "hubspot", "google-analytics", "google-calendar", "online-payments", "whatsapp", "webhooks", "api-keys", "website-embed"]));
     expect(apps.find((app) => app.key === "slack")).toMatchObject({ kind: "native", state: "available" });
     expect(apps.find((app) => app.key === "webhooks")).toMatchObject({ kind: "connected", manage: { section: "developers" } });
+    expect(keys).toEqual(expect.arrayContaining(["google-meet", "microsoft-calendar", "microsoft-teams", "apple-calendar", "calendar-feed"]));
+    // Someone who only connects their own calendar reads the list, without ways into screens they cannot open.
+    const theirs = (await listApps(context(tenantA, "receptionist"))).apps;
+    expect(theirs.find((app) => app.key === "webhooks")).toMatchObject({ manage: null, statusText: null });
+    expect(theirs.find((app) => app.key === "api-keys")).toMatchObject({ statusText: null });
+    expect(theirs.find((app) => app.key === "google-calendar")).toMatchObject({ calendar: "google" });
+    await expect(getAppDetail(context(tenantA, "receptionist"), "slack")).rejects.toMatchObject({ status: 403 });
+    await expect(listApps(context(tenantA, "billing"))).rejects.toMatchObject({ status: 403 });
   });
 
   it("needs the permission, the owner's second factor and a valid token", async () => {

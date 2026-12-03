@@ -46,6 +46,8 @@ export interface Clinic {
   coverUrl?: string | null;
   /** A short public description for the business page. */
   about?: string | null;
+  /** The business's own social and web links. */
+  socialLinks?: import("./social-links").SocialLink[];
   /** ISO 4217 code for every price and payment. Absent means INR. */
   currency?: string;
   /** How the booking page writes times. Absent means follow the visitor's locale. */
@@ -81,6 +83,8 @@ export interface Practitioner {
   qualifications?: string | null;
   experienceYears?: number | null;
   languages?: string | null;
+  /** Instagram, WhatsApp, a website: links shown on the person's public card. */
+  socialLinks?: import("./social-links").SocialLink[];
   /** Staff only. Never included in the public catalog. */
   phone?: string | null;
   /** Staff only. Never included in the public catalog. */

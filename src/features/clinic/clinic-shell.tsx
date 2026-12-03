@@ -33,13 +33,11 @@ async function prefetchSnapshot(staff: StaffContext): Promise<DehydratedState | 
 /** The staff frame with the signed-in person's business, permissions and saved layout. Rendered once by the staff layout. */
 export async function ClinicShell({ children }: { children: ReactNode }) {
   const staff = await requireStaffPageContext();
-  const [cookieStore, requestHeaders, layout, prefetched, ownPractitionerId, jobTitle] = await Promise.all([
-    cookies(), headers(), loadWorkspaceLayout(staff), prefetchSnapshot(staff), findOwnPractitionerId(staff), findOwnJobTitle(staff),
+  const [cookieStore, requestHeaders, layout, prefetched, ownPractitionerId, jobTitle, ownPhotoUrl] = await Promise.all([
+    cookies(), headers(), loadWorkspaceLayout(staff), prefetchSnapshot(staff), findOwnPractitionerId(staff), findOwnJobTitle(staff), findOwnStaffPhotoUrl(staff),
   ]);
   // A practitioner login sees only its own profile's visits, so without a linked profile there is nothing to show.
   if (staff.role === "practitioner" && !staff.preview && !ownPractitionerId) redirect("/access-denied?reason=no_profile");
-  // A booking profile's photo is the person's photo; only people without one use their own staff photo.
-  const ownPhotoUrl = ownPractitionerId ? null : await findOwnStaffPhotoUrl(staff);
   // Every business this login works in, for the switcher; one login, one list. Only when the person has two or more is anything shown.
   // Invites from other businesses waiting for this login's answer; a support session is the operator's, who never has any.
   const ownLogin = !staff.preview && staff.userId && !staff.impersonation ? staff.userId : null;

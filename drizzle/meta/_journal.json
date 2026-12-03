@@ -603,6 +603,20 @@
       "when": 1798200000000,
       "tag": "0085_staff_invite_declined_link",
       "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1798300000000,
+      "tag": "0086_conferencing",
+      "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1798400000000,
+      "tag": "0087_social_links",
+      "breakpoints": true
     }
   ]
 }

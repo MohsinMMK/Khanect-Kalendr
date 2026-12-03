@@ -34,7 +34,8 @@ function asMapping(value: unknown): Record<string, MappedRow> {
 export function SettingFieldInput<T extends FieldValues>({ field, control, error }: { field: SettingField; control: Control<T>; error: string | undefined }) {
   const name = `settings.${field.key}` as Path<T>;
   const invalid = Boolean(error);
-  const hint = field.help ? <FieldDescription>{field.help}</FieldDescription> : null;
+  // A plain line: `FieldDescription` only works inside a `Field`, and the groups below are fieldsets.
+  const hint = field.help ? <p className="text-muted-foreground text-xs">{field.help}</p> : null;
 
   if (field.kind === "text") {
     return (
@@ -43,7 +44,7 @@ export function SettingFieldInput<T extends FieldValues>({ field, control, error
           <FieldLabel>{field.label}</FieldLabel>
           <Input size="lg" autoComplete="off" maxLength={field.maxLength} placeholder={field.placeholder} aria-invalid={invalid}
             value={typeof bound.value === "string" ? bound.value : ""} onChange={(event) => bound.onChange(event.target.value)} onBlur={bound.onBlur} />
-          {error ? <FieldError match>{error}</FieldError> : hint}
+          {error ? <FieldError match>{error}</FieldError> : field.help ? <FieldDescription>{field.help}</FieldDescription> : null}
         </Field>
       )} />
     );

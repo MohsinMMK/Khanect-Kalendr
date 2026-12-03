@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+// No account exists yet for anyone signing up here.
+vi.mock("@/db/client", () => ({ getDatabase: () => ({ select: () => ({ from: () => ({ where: () => ({ limit: async () => [] }) }) }) }) }));
 
-import { openSignUpProof, proofFromRequest, proofSetCookie, sealSignUpProof } from "./sign-up-check";
+import { openSignUpProof, proofFromRequest, proofSetCookie, providerProof, sealSignUpProof } from "./sign-up-check";
 import { beginSignUpOAuth, finishSignUpOAuth, providerConfig } from "./sign-up-oauth";
 
 const app = "http://localhost:3100";
@@ -88,6 +90,49 @@ describe("sign-up with Google or Microsoft", () => {
     const state = new URL(location).searchParams.get("state")!;
     const failing = provider({ email: "asha@example.com", email_verified: true }, { ok: false }) as typeof fetch;
     expect(await finishSignUpOAuth(callback(cookie, { state, code: "c" }), "google", config, failing)).toEqual({ ok: false, reason: "exchange" });
+  });
+});
+
+describe("the profile that comes with a Google or Microsoft sign-up", () => {
+  const photo = "https://lh3.googleusercontent.com/a/ACg8ocExample=s96-c";
+  const claims = { email: "asha@example.com", email_verified: true, name: "Asha Rao", given_name: "Asha", family_name: "Rao", locale: "en-IN", picture: photo };
+
+  async function finish(which: "google" | "microsoft", person: Record<string, unknown>) {
+    vi.stubEnv("MICROSOFT_CLIENT_ID", "microsoft-id");
+    vi.stubEnv("MICROSOFT_CLIENT_SECRET", "microsoft-secret");
+    const config = providerConfig(which)!;
+    const { location, cookie } = beginSignUpOAuth(which, config);
+    const state = new URL(location).searchParams.get("state")!;
+    return finishSignUpOAuth(callback(cookie, { state, code: "c" }), which, config, provider(person) as typeof fetch);
+  }
+
+  it("carries the name, its parts, the locale and the Google picture", async () => {
+    expect(await finish("google", claims)).toEqual({ ok: true, email: "asha@example.com", name: "Asha Rao", givenName: "Asha", familyName: "Rao", locale: "en-IN", picture: photo });
+  });
+
+  it("builds the name from its parts when the provider sends no full name", async () => {
+    expect(await finish("google", { ...claims, name: undefined })).toMatchObject({ name: "Asha Rao" });
+  });
+
+  it("takes no picture from Microsoft: this leg has no permission to read one", async () => {
+    const result = await finish("microsoft", { ...claims, picture: "https://graph.microsoft.com/v1.0/me/photo/$value" });
+    expect(result).toMatchObject({ ok: true, givenName: "Asha" });
+    expect(result).not.toHaveProperty("picture");
+  });
+
+  it("leaves out a picture from anywhere else, and claims of the wrong shape, without refusing the sign-up", async () => {
+    const result = await finish("google", { ...claims, name: "", given_name: 7, family_name: null, locale: {}, picture: "https://example.com/me.png" });
+    expect(result).toEqual({ ok: true, email: "asha@example.com" });
+  });
+
+  it("keeps the profile in the signed proof, cut to fit its cookie", async () => {
+    const proof = await providerProof({ email: "Asha@Example.com", method: "google", name: "A".repeat(300), givenName: "G".repeat(300), familyName: "Rao", locale: "en-IN", picture: photo });
+    expect(openSignUpProof(sealSignUpProof(proof))).toEqual(proof);
+    expect(proof).toMatchObject({ email: "asha@example.com", familyName: "Rao", locale: "en-IN", picture: photo });
+    expect(proof.name).toHaveLength(160);
+    expect(proof.givenName).toHaveLength(80);
+    expect(proofSetCookie(proof).length).toBeLessThan(4_096);
+    expect(await providerProof({ email: "a@example.com", method: "google", picture: "http://lh3.googleusercontent.com/a" })).not.toHaveProperty("picture");
   });
 });
 

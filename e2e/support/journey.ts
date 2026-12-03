@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Browser, type Page, type TestInfo } from "@playwright/test";
+import { expect, type Browser, type Locator, type Page, type TestInfo } from "@playwright/test";
 import postgres from "postgres";
 
 import { minimumBookingFillMs } from "../../src/lib/bot-check";
@@ -90,6 +90,16 @@ export async function chooseCard(page: Page, text: string | RegExp): Promise<voi
 }
 
 /**
+ * Types a code into a coss OTP field one key at a time, as a person would: focus moves along the slots, and the screen
+ * checks the code by itself once the last one is filled, so there is no button to press afterwards.
+ */
+export async function typeCode(scope: Page | Locator, label: string, code: string): Promise<void> {
+  const first = scope.getByRole("textbox", { name: label, exact: true });
+  await first.click();
+  await first.pressSequentially(code);
+}
+
+/**
  * Owners and admins must have a second factor (feature 6). The first sign-in as someone without
  * one lands on the enrolment screen: this enrols an authenticator app through the real screens and
  * remembers the secret, so later sign-ins as the same person answer the code step.
@@ -105,8 +115,7 @@ export async function enrolAuthenticator(page: Page, email: string, password?: s
   }
   const secret = (await page.getByTestId("totp-secret").first().innerText()).replace(/\s+/g, "");
   rememberSecret(email, secret);
-  await page.getByLabel("Authenticator code").fill(await freshCode(secret));
-  await page.getByRole("button", { name: "Verify" }).click();
+  await typeCode(page, "Authenticator code", await freshCode(secret));
   await page.getByRole("checkbox", { name: "I saved these codes" }).check();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL((url) => !url.pathname.startsWith("/security") && !url.pathname.startsWith("/sign-in"), { timeout: 20_000 });
@@ -116,8 +125,7 @@ export async function enrolAuthenticator(page: Page, email: string, password?: s
 export async function answerCodeStep(page: Page, email: string): Promise<void> {
   const secret = recallSecret(email);
   if (!secret) throw new Error(`No authenticator secret was enrolled for ${email} in this run.`);
-  await page.getByLabel("Authenticator code").fill(await freshCode(secret));
-  await page.getByRole("button", { name: "Verify" }).click();
+  await typeCode(page, "Authenticator code", await freshCode(secret));
 }
 
 /**
@@ -144,7 +152,7 @@ export async function signIn(page: Page, email: string, password = staffPassword
     let outcome = await Promise.race([
       page.waitForURL((url) => !url.pathname.startsWith("/sign-in") && !url.pathname.startsWith("/security"), { timeout: 20_000 }).then(() => "signed-in" as const),
       page.waitForURL((url) => url.pathname.startsWith("/security/second-factor"), { timeout: 20_000 }).then(() => "enrol" as const),
-      page.getByLabel("Authenticator code").waitFor({ timeout: 20_000 }).then(() => "code" as const),
+      page.getByRole("textbox", { name: "Authenticator code" }).waitFor({ timeout: 20_000 }).then(() => "code" as const),
       page.getByRole("alert").filter({ hasText: /Could not sign in|Too many/i }).waitFor({ timeout: 20_000 }).then(() => "refused" as const),
     ]);
     if (outcome === "enrol") {

@@ -25,6 +25,7 @@ export const staffPageIds = [
   "routing-forms",
   "services",
   "reports",
+  "apps",
   "records",
   "reviews",
   "spam",
@@ -54,7 +55,6 @@ export const settingsSectionPermissions: readonly Permission[] = [
   "services.manage",
   "org.manage",
   "privacy.manage",
-  "apps.manage",
   "api.manage",
 ];
 
@@ -82,6 +82,9 @@ export const staffPageRules: Record<StaffPageId, PageRule> = {
   // The list and the editor read and save a service, which the server allows with settings.manage.
   services: { anyOf: ["settings.manage"] },
   reports: { anyOf: ["reports.view"] },
+  // Installing and removing apps needs apps.manage. Others who look after a connection, or may connect their own
+  // calendar, see the page without those controls.
+  apps: { anyOf: ["apps.manage", "calendars.own", "calendars.manage", "settings.manage", "payments.settings", "api.manage"] },
   records: { anyOf: ["records.view"] },
   reviews: { anyOf: ["settings.manage"] },
   spam: { anyOf: ["spam.manage"] },

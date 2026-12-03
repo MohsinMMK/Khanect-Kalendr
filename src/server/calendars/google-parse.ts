@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { CalendarProviderError, errorFromStatus, parseRetryAfter } from "./errors";
 import { parseBody, type HttpResponse } from "./http";
-import type { BusyEvent, EventInput, EventWriteResult } from "./provider";
+import type { BusyEvent, EventInput, EventWriteResult, MeetingState } from "./provider";
 import { dateOnlyToIso, isValidTimeZone, normaliseInstant } from "./time";
 
 export const dateTimeSchema = z.object({ dateTime: z.string().optional(), date: z.string().optional(), timeZone: z.string().optional() });
@@ -37,7 +37,31 @@ export const calendarListSchema = z.object({
     .default([]),
   nextPageToken: z.string().optional(),
 });
-export const writtenEventSchema = z.object({ id: z.string(), etag: z.string().optional() });
+export const writtenEventSchema = z.object({
+  id: z.string(),
+  etag: z.string().optional(),
+  hangoutLink: z.string().optional(),
+  conferenceData: z
+    .object({
+      entryPoints: z.array(z.object({ entryPointType: z.string().optional(), uri: z.string().optional() })).optional(),
+      createRequest: z.object({ status: z.object({ statusCode: z.string().optional() }).optional() }).optional(),
+    })
+    .optional(),
+});
+
+/** What a write asks Google to send back. The meeting fields are only asked for when a meeting is involved. */
+export const WRITE_FIELDS = "id,etag";
+export const MEETING_FIELDS = "id,etag,hangoutLink,conferenceData(entryPoints(entryPointType,uri),createRequest(status(statusCode)))";
+
+/** Google makes the Meet room after the write: `createRequest.status` says whether it is there yet. */
+export function meetingState(event: z.infer<typeof writtenEventSchema>): MeetingState {
+  const status = event.conferenceData?.createRequest?.status?.statusCode;
+  if (status === "failure") return { status: "failed" };
+  if (status === "pending") return { status: "pending" };
+  const video = event.conferenceData?.entryPoints?.find((point) => point.entryPointType === "video")?.uri ?? event.hangoutLink;
+  if (video?.startsWith("https://")) return { status: "ready", joinUrl: video };
+  return event.conferenceData ? { status: "pending" } : { status: "absent" };
+}
 export const watchSchema = z.object({
   id: z.string(),
   resourceId: z.string().optional(),
@@ -60,13 +84,21 @@ export function withQuery(base: string, params: Record<string, string | undefine
   return url.toString();
 }
 
-export function toWriteResult(body: unknown, context: string): EventWriteResult {
+export function toWriteResult(body: unknown, context: string, withMeeting = false): EventWriteResult {
   const parsed = parseBody(writtenEventSchema, body, context);
-  return { eventId: parsed.id, etag: parsed.etag ?? null };
+  return { eventId: parsed.id, etag: parsed.etag ?? null, ...(withMeeting ? { meeting: meetingState(parsed) } : {}) };
+}
+
+/** The query a write needs: Google ignores `conferenceData` in the body unless `conferenceDataVersion` is 1. */
+export function writeQuery(input: EventInput): Record<string, string | undefined> {
+  const meet = input.conference?.app === "google_meet";
+  return { sendUpdates: "none", fields: meet ? MEETING_FIELDS : WRITE_FIELDS, conferenceDataVersion: meet ? "1" : undefined };
 }
 
 export function eventBody(input: EventInput): Record<string, unknown> {
+  const meet = input.conference?.app === "google_meet" ? input.conference : undefined;
   return {
+    ...(meet ? { conferenceData: { createRequest: { requestId: meet.requestId, conferenceSolutionKey: { type: "hangoutsMeet" } } } } : {}),
     summary: input.title,
     description: input.description,
     location: input.location,

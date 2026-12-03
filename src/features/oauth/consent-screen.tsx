@@ -82,7 +82,7 @@ export function ConsentScreen({ businessName, personName }: { businessName: stri
                   ))}
                 </ul>
               </section>
-              <p className="text-muted-foreground text-xs">After you choose, you go back to <strong>{consent.redirectHost}</strong>. You can disconnect it any time under Settings, Apps, Signed in.</p>
+              <p className="text-muted-foreground text-xs">After you choose, you go back to <strong>{consent.redirectHost}</strong>. You can disconnect it any time under Apps, Signed in.</p>
               {consent.scopes.some((scope) => scope.writes) ? (
                 <Alert variant="warning"><TriangleAlert aria-hidden="true" /><AlertDescription>This app can make changes, not only read.</AlertDescription></Alert>
               ) : null}

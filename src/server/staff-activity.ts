@@ -122,6 +122,7 @@ function profileFields(profile: BusinessProfile): Record<string, string> {
     registrationNumber: profile.providerFields.registrationNumber.toLowerCase(),
     experienceYears: "experience",
     languages: "languages",
+    socialLinks: "links",
     serviceIds: "services",
     hours: "working hours",
     isActive: "active",

@@ -1,11 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeftIcon, ArrowRightIcon, CalendarCheck2, CalendarX2Icon, EllipsisIcon, LayoutGridIcon, PhoneIcon, Share2Icon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { OptionSelect } from "@/components/form-fields";
 import { PersonAvatar } from "@/components/person-avatar";
+import { SocialLinkIcons } from "@/components/social/social-link-icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardPanel } from "@/components/ui/card";
@@ -15,12 +17,13 @@ import { Label } from "@/components/ui/label";
 import { Menu, MenuItem, MenuLinkItem, MenuPopup, MenuSeparator, MenuTrigger } from "@/components/ui/menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
-import { bookingHref, dateKeyIn, firstName, pricePillLabel } from "@/lib/business-page";
+import { bookingHref, dateKeyIn, firstName, pageColumn, pricePillLabel } from "@/lib/business-page";
 import type { Clinic, Location, Practitioner, Service, TimeSlot } from "@/lib/domain";
 import type { PublicReview, RatingSummary } from "@/lib/reviews";
 import { cn } from "@/lib/utils";
 
 import { formatLongDate, formatShortDate, formatTime, formatTimeZoneName, phoneHref } from "../booking/booking-format";
+import { offeredAt } from "../booking/booking-options";
 import { serviceMeta } from "../booking/service-card";
 import { SlotPicker } from "../booking/slot-picker";
 import { useTerms } from "../terms/business-profile-context";
@@ -68,7 +71,7 @@ export function PersonProfile({ clinic, person, services, locations, rating, rev
   const bookLink = bookingHref(clinic.slug, { person: person.id });
   const personLocations = locations.filter((location) => person.locationIds.includes(location.id));
   // Times can be picked here when this person offers a service at a place they work.
-  const canPickTime = services.some((service) => personLocations.some((location) => service.locationIds.includes(location.id)));
+  const canPickTime = services.some((service) => personLocations.some((location) => offeredAt(service, location.id)));
   const [tab, setTab] = useState("about");
   const [picked, setPicked] = useState<PickedTime | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -88,6 +91,8 @@ export function PersonProfile({ clinic, person, services, locations, rating, rev
     });
   }
 
+  const share = () => void shareLink({ title: person.name, text: `${person.name} at ${clinic.name}`, path: `${home}/team/${person.id}` });
+
   const pickedZone = picked ? picked.location.timezone || clinic.timezone : clinic.timezone;
   const bookLabel = picked ? `Book ${formatShortDate(picked.slot.startsAt, clinic.locale, pickedZone)}, ${formatTime(picked.slot.startsAt, clinic.locale, pickedZone)}` : `Book with ${name}`;
   const bookButton = (className: string) =>
@@ -104,178 +109,207 @@ export function PersonProfile({ clinic, person, services, locations, rating, rev
     );
 
   return (
-    <div className="flex flex-col gap-6 pb-20 md:pb-0">
-      <div className="flex items-center gap-3">
-        <Button aria-label={`Back to ${clinic.name}`} size="icon" variant="outline" className="shrink-0 rounded-full" render={<Link href={home} />}>
-          <ArrowLeftIcon aria-hidden="true" />
-        </Button>
-        <p className="min-w-0 flex-1 truncate font-medium text-sm">{clinic.name}</p>
-        <Menu>
-          <MenuTrigger render={<Button aria-label="More options" size="icon" variant="ghost" className="-me-2 shrink-0" />}>
-            <EllipsisIcon aria-hidden="true" />
-          </MenuTrigger>
-          <MenuPopup align="end">
-            <MenuItem onClick={() => void shareLink({ title: person.name, text: `${person.name} at ${clinic.name}`, path: `${home}/team/${person.id}` })}>
-              <Share2Icon aria-hidden="true" />
-              Share profile
-            </MenuItem>
-            {clinic.phone ? (
-              <MenuLinkItem render={<a href={phoneHref(clinic.phone)} />}>
-                <PhoneIcon aria-hidden="true" />
-                Call {clinic.name}
-              </MenuLinkItem>
-            ) : null}
-            <MenuSeparator />
-            <MenuLinkItem render={<Link href={home} />}>
-              <LayoutGridIcon aria-hidden="true" />
-              See everything at {clinic.name}
-            </MenuLinkItem>
-          </MenuPopup>
-        </Menu>
-      </div>
-
-      <div className="flex items-center gap-4">
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          {(rating && rating.count > 0) || price ? (
-            <div className="flex flex-wrap items-center gap-1.5">
-              <RatingPill summary={rating} />
-              {price ? <Pill>{price}</Pill> : null}
-            </div>
+    <div className="flex flex-col pb-20 md:pb-0">
+      {/* The same shape as the business page's header: full width, the business's cover (or a quiet band), the
+          person's photo on its edge with their links beside it, and the actions on the right. */}
+      <header data-slot="person-header" aria-labelledby="person-name" className="border-b bg-card motion-safe:fade-in-0 motion-safe:animate-in motion-safe:duration-700">
+        <div
+          className={cn(
+            "relative w-full overflow-hidden bg-linear-135 from-muted via-muted to-primary/15",
+            clinic.coverUrl ? "aspect-[3/1] max-h-72 sm:aspect-[4/1] lg:aspect-[5/1]" : "h-28 sm:h-36",
+          )}
+        >
+          {clinic.coverUrl ? (
+            <Image src={clinic.coverUrl} alt="" fill unoptimized priority sizes="100vw" className="object-cover" />
           ) : null}
-          <div className="flex flex-col gap-0.5">
-            <h1 className="break-words font-heading font-semibold text-2xl leading-tight">{person.name}</h1>
-            {role ? <p className="break-words text-muted-foreground text-sm">{role}</p> : null}
+          <div className={cn(pageColumn, "relative flex items-center justify-between gap-3 pt-3 sm:pt-4")}>
+            <Button size="sm" variant="outline" className="min-w-0 rounded-full bg-background/80 backdrop-blur-sm" render={<Link href={home} />}>
+              <ArrowLeftIcon aria-hidden="true" />
+              <span className="truncate">{clinic.name}</span>
+            </Button>
+            <Menu>
+              <MenuTrigger render={<Button aria-label="More options" size="icon-sm" variant="outline" className="shrink-0 rounded-full bg-background/80 backdrop-blur-sm md:hidden" />}>
+                <EllipsisIcon aria-hidden="true" />
+              </MenuTrigger>
+              <MenuPopup align="end">
+                <MenuItem onClick={share}>
+                  <Share2Icon aria-hidden="true" />
+                  Share profile
+                </MenuItem>
+                {clinic.phone ? (
+                  <MenuLinkItem render={<a href={phoneHref(clinic.phone)} />}>
+                    <PhoneIcon aria-hidden="true" />
+                    Call {clinic.name}
+                  </MenuLinkItem>
+                ) : null}
+                <MenuSeparator />
+                <MenuLinkItem render={<Link href={home} />}>
+                  <LayoutGridIcon aria-hidden="true" />
+                  See everything at {clinic.name}
+                </MenuLinkItem>
+              </MenuPopup>
+            </Menu>
           </div>
-          {bookButton("mt-1 self-start max-md:hidden")}
         </div>
-        <PersonAvatar name={person.name} image={person.photoUrl} className="size-20 text-xl md:size-28 md:text-2xl" />
-      </div>
-
-      {stats.length > 1 ? (
-        <Card>
-          <CardPanel className="p-0">
-            <dl className="flex divide-x">
-              {stats.map((stat) => (
-                <div key={stat.label} className="flex min-w-0 flex-1 flex-col-reverse items-center gap-0.5 px-2 py-3 text-center">
-                  <dt className="text-muted-foreground text-xs">{stat.label}</dt>
-                  <dd className="font-heading font-semibold text-xl tabular-nums">{stat.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </CardPanel>
-        </Card>
-      ) : null}
-
-      <Tabs ref={tabsRef} value={tab} onValueChange={(value) => setTab(String(value))} className="scroll-mt-4">
-        <TabsList variant="underline" className="w-full" aria-label={`About ${person.name}`}>
-          <TabsTab value="about">About</TabsTab>
-          <TabsTab value="reviews">Reviews</TabsTab>
-          <TabsTab value="availability">Availability</TabsTab>
-        </TabsList>
-
-        <TabsPanel value="about" className="flex flex-col gap-5 pt-4">
-          {person.bio ? (
-            <div className="flex flex-col items-start gap-1">
-              <p id="profile-bio" className={cn("whitespace-pre-line text-sm", longBio && !bioOpen && "line-clamp-4")}>{person.bio}</p>
-              {longBio ? (
-                <Button variant="link" size="sm" className="h-auto p-0 sm:h-auto" aria-expanded={bioOpen} aria-controls="profile-bio" onClick={() => setBioOpen((open) => !open)}>
-                  {bioOpen ? "See less" : "See more"}
-                </Button>
-              ) : null}
-            </div>
-          ) : null}
-          {person.qualifications ? (
+        <div className={cn(pageColumn, "grid gap-x-4 gap-y-4 pb-6 [grid-template-areas:'photo'_'info'] md:grid-cols-[1fr_auto] md:pb-8 md:[grid-template-areas:'photo_actions'_'info_info']")}>
+          <div className="flex min-w-0 items-end gap-3 [grid-area:photo]">
+            <PersonAvatar name={person.name} image={person.photoUrl} className="relative z-10 -mt-10 size-20 shrink-0 bg-card text-xl shadow-md ring-4 ring-card sm:-mt-12 sm:size-24 sm:text-2xl" />
+            <SocialLinkIcons links={person.socialLinks} max={4} owner={person.name} brand className="min-w-0 flex-nowrap gap-1 pb-1" />
+          </div>
+          <div className="flex items-center gap-2 self-end [grid-area:actions] max-md:hidden">
+            <Button size="icon-lg" variant="outline" aria-label={`Share ${person.name}'s profile`} onClick={share}>
+              <Share2Icon aria-hidden="true" />
+            </Button>
+            {clinic.phone ? (
+              <Button size="lg" variant="outline" render={<a href={phoneHref(clinic.phone)} />}>
+                <PhoneIcon aria-hidden="true" />
+                Call
+              </Button>
+            ) : null}
+            {bookButton("")}
+          </div>
+          <div className="flex min-w-0 flex-col gap-2 [grid-area:info]">
             <div className="flex flex-col gap-1">
-              <h2 className="font-medium text-sm">Qualifications</h2>
-              <p className="text-muted-foreground text-sm">{person.qualifications}</p>
+              <h1 id="person-name" className="break-words font-heading font-semibold text-2xl leading-tight sm:text-3xl">{person.name}</h1>
+              {role ? <p className="break-words text-muted-foreground text-sm">{role}</p> : null}
             </div>
-          ) : null}
-          {person.languages ? (
-            <div className="flex flex-col gap-1">
-              <h2 className="font-medium text-sm">Languages</h2>
-              <p className="text-muted-foreground text-sm">{person.languages}</p>
-            </div>
-          ) : null}
-          {services.length > 0 ? (
-            <div className="flex flex-col gap-2">
-              <h2 className="font-medium text-sm">{t.Services}</h2>
-              <ul className="grid gap-2 md:grid-cols-2">
-                {services.map((service) => (
-                  <li key={service.id}>
-                    <Link
-                      href={bookingHref(clinic.slug, { service: service.id, person: person.id })}
-                      className="flex min-w-0 flex-col gap-0.5 rounded-xl border bg-card p-3.5 transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <span className="font-medium text-sm">{service.name}</span>
-                      <span className="text-muted-foreground text-sm tabular-nums">{serviceMeta(service)}</span>
-                    </Link>
-                  </li>
+            {(rating && rating.count > 0) || price ? (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <RatingPill summary={rating} />
+                {price ? <Pill>{price}</Pill> : null}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </header>
+
+      <div className={cn(pageColumn, "flex flex-col gap-6 pt-6 sm:pt-8")}>
+        {stats.length > 1 ? (
+          <Card>
+            <CardPanel className="p-0">
+              <dl className="flex divide-x">
+                {stats.map((stat) => (
+                  <div key={stat.label} className="flex min-w-0 flex-1 flex-col-reverse items-center gap-0.5 px-2 py-3 text-center">
+                    <dt className="text-muted-foreground text-xs">{stat.label}</dt>
+                    <dd className="font-heading font-semibold text-xl tabular-nums">{stat.value}</dd>
+                  </div>
                 ))}
-              </ul>
-            </div>
-          ) : null}
-          {personLocations.length > 0 ? (
-            <div className="flex flex-col gap-1">
-              <h2 className="font-medium text-sm">{personLocations.length > 1 ? t.Locations : t.Location}</h2>
-              <ul className="flex flex-col gap-1 text-muted-foreground text-sm">
-                {personLocations.map((location) => (
-                  <li key={location.id}>{[location.name, location.address, location.city].filter(Boolean).join(", ")}</li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-          {!person.bio && !person.qualifications && services.length === 0 ? (
-            <p className="text-muted-foreground text-sm">{name} hasn&apos;t added a profile yet.</p>
-          ) : null}
-        </TabsPanel>
+              </dl>
+            </CardPanel>
+          </Card>
+        ) : null}
 
-        <TabsPanel value="reviews" className="flex flex-col gap-3 pt-4">
-          {reviews.length > 0 ? (
-            <>
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="flex items-center gap-2 font-medium text-sm">
-                  Reviews and ratings
-                  <Badge variant="secondary" className="tabular-nums">{reviewCount}</Badge>
-                </h2>
-                {rating && rating.average !== null ? (
-                  <p className="flex items-center gap-2">
-                    <span className="font-heading font-semibold text-2xl tabular-nums" aria-hidden="true">{rating.average.toFixed(1)}</span>
-                    <Stars rating={Number(rating.average.toFixed(1))} />
-                  </p>
+        <Tabs ref={tabsRef} value={tab} onValueChange={(value) => setTab(String(value))} className="scroll-mt-4">
+          <TabsList variant="underline" className="w-full" aria-label={`About ${person.name}`}>
+            <TabsTab value="about">About</TabsTab>
+            <TabsTab value="reviews">Reviews</TabsTab>
+            <TabsTab value="availability">Availability</TabsTab>
+          </TabsList>
+
+          <TabsPanel value="about" className="flex flex-col gap-5 pt-4">
+            {person.bio ? (
+              <div className="flex flex-col items-start gap-1">
+                <p id="profile-bio" className={cn("whitespace-pre-line text-sm", longBio && !bioOpen && "line-clamp-4")}>{person.bio}</p>
+                {longBio ? (
+                  <Button variant="link" size="sm" className="h-auto p-0 sm:h-auto" aria-expanded={bioOpen} aria-controls="profile-bio" onClick={() => setBioOpen((open) => !open)}>
+                    {bioOpen ? "See less" : "See more"}
+                  </Button>
                 ) : null}
               </div>
-              <Card>
-                <CardPanel className="divide-y p-4 sm:p-6">
-                  {reviews.slice(0, reviewsShown).map((review) => (
-                    <ReviewItem key={review.id} review={review} locale={clinic.locale} services={services} practitioners={[]} showPerson={false} />
+            ) : null}
+            {person.qualifications ? (
+              <div className="flex flex-col gap-1">
+                <h2 className="font-medium text-sm">Qualifications</h2>
+                <p className="text-muted-foreground text-sm">{person.qualifications}</p>
+              </div>
+            ) : null}
+            {person.languages ? (
+              <div className="flex flex-col gap-1">
+                <h2 className="font-medium text-sm">Languages</h2>
+                <p className="text-muted-foreground text-sm">{person.languages}</p>
+              </div>
+            ) : null}
+            {services.length > 0 ? (
+              <div className="flex flex-col gap-2">
+                <h2 className="font-medium text-sm">{t.Services}</h2>
+                <ul className="grid gap-2 md:grid-cols-2">
+                  {services.map((service) => (
+                    <li key={service.id}>
+                      <Link
+                        href={bookingHref(clinic.slug, { service: service.id, person: person.id })}
+                        className="flex min-w-0 flex-col gap-0.5 rounded-xl border bg-card p-3.5 transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <span className="font-medium text-sm">{service.name}</span>
+                        <span className="text-muted-foreground text-sm tabular-nums">{serviceMeta(service)}</span>
+                      </Link>
+                    </li>
                   ))}
-                </CardPanel>
-              </Card>
-              {reviews.length > reviewsShown ? (
-                <Button variant="outline" className="self-start" onClick={() => setReviewsShown((count) => count + REVIEWS_PER_PAGE)}>
-                  Show more reviews
-                </Button>
-              ) : null}
-            </>
-          ) : (
-            <p className="text-muted-foreground text-sm">No reviews yet. Reviews come from {t.customers} after their {t.appointment}.</p>
-          )}
-        </TabsPanel>
+                </ul>
+              </div>
+            ) : null}
+            {personLocations.length > 0 ? (
+              <div className="flex flex-col gap-1">
+                <h2 className="font-medium text-sm">{personLocations.length > 1 ? t.Locations : t.Location}</h2>
+                <ul className="flex flex-col gap-1 text-muted-foreground text-sm">
+                  {personLocations.map((location) => (
+                    <li key={location.id}>{[location.name, location.address, location.city].filter(Boolean).join(", ")}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {!person.bio && !person.qualifications && services.length === 0 ? (
+              <p className="text-muted-foreground text-sm">{name} hasn&apos;t added a profile yet.</p>
+            ) : null}
+          </TabsPanel>
 
-        <TabsPanel value="availability" className="pt-4">
-          <Availability
-            clinic={clinic}
-            person={person}
-            services={services}
-            locations={personLocations}
-            pickedSlotId={picked?.slot.id}
-            onPick={(next) => {
-              setPicked(next);
-              if (next) setConfirmOpen(true);
-            }}
-          />
-        </TabsPanel>
-      </Tabs>
+          <TabsPanel value="reviews" className="flex flex-col gap-3 pt-4">
+            {reviews.length > 0 ? (
+              <>
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="flex items-center gap-2 font-medium text-sm">
+                    Reviews and ratings
+                    <Badge variant="secondary" className="tabular-nums">{reviewCount}</Badge>
+                  </h2>
+                  {rating && rating.average !== null ? (
+                    <p className="flex items-center gap-2">
+                      <span className="font-heading font-semibold text-2xl tabular-nums" aria-hidden="true">{rating.average.toFixed(1)}</span>
+                      <Stars rating={Number(rating.average.toFixed(1))} />
+                    </p>
+                  ) : null}
+                </div>
+                <Card>
+                  <CardPanel className="divide-y p-4 sm:p-6">
+                    {reviews.slice(0, reviewsShown).map((review) => (
+                      <ReviewItem key={review.id} review={review} locale={clinic.locale} services={services} practitioners={[]} showPerson={false} />
+                    ))}
+                  </CardPanel>
+                </Card>
+                {reviews.length > reviewsShown ? (
+                  <Button variant="outline" className="self-start" onClick={() => setReviewsShown((count) => count + REVIEWS_PER_PAGE)}>
+                    Show more reviews
+                  </Button>
+                ) : null}
+              </>
+            ) : (
+              <p className="text-muted-foreground text-sm">No reviews yet. Reviews come from {t.customers} after their {t.appointment}.</p>
+            )}
+          </TabsPanel>
+
+          <TabsPanel value="availability" className="pt-4">
+            <Availability
+              clinic={clinic}
+              person={person}
+              services={services}
+              locations={personLocations}
+              pickedSlotId={picked?.slot.id}
+              onPick={(next) => {
+                setPicked(next);
+                if (next) setConfirmOpen(true);
+              }}
+            />
+          </TabsPanel>
+        </Tabs>
+      </div>
 
       <div className="fixed inset-x-0 bottom-0 z-10 border-t bg-background/95 px-3 pt-3 pb-[max(--spacing(3),env(safe-area-inset-bottom))] backdrop-blur md:hidden">
         {bookButton("w-full")}
@@ -353,7 +387,7 @@ function Availability({
   const t = useTerms();
   const [serviceId, setServiceId] = useState(services[0]?.id ?? "");
   const service = services.find((entry) => entry.id === serviceId);
-  const location = locations.find((entry) => service?.locationIds.includes(entry.id));
+  const location = service ? locations.find((entry) => offeredAt(service, entry.id)) : undefined;
   const [state, setState] = useState<{ key: string; slots: TimeSlot[]; failed: boolean } | null>(null);
   const requestKey = service && location ? `${service.id}:${location.id}` : "";
 

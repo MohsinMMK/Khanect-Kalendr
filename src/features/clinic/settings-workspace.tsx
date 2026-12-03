@@ -2,6 +2,7 @@
 
 import { WorkspacePage } from "@/components/workspace-page";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, CalendarDays, CircleCheck, LockKeyhole } from "lucide-react";
 
@@ -34,12 +35,12 @@ import { PatientPageSettings } from "./patient-page-settings";
 import { PrivacySettings } from "./privacy-settings";
 import { DataProtectionSettings } from "./data-protection-settings";
 import { DevelopersSettings } from "./developers-settings";
-import { AppsSettings } from "./apps-settings";
 import { ImportSettingsEntry } from "./import-settings-entry";
 import { ReplyToSettings } from "./reply-to-settings";
+import { SocialLinksSettings } from "./social-links-settings";
 import { TemplatesSettings } from "./templates-settings";
 import { TeamLimitsSettings } from "./team-limits-settings";
-import { pickSettingsSection, settingsHref, useSettingsSections, type SettingsItem, type SettingsSection } from "./settings-sections";
+import { isSettingsPageLink, pickSettingsSection, settingsHref, useSettingsSections, type SettingsEntry, type SettingsItem, type SettingsSection } from "./settings-sections";
 import { previewSettingsKey } from "./website-connection";
 import { WorkflowSettings } from "./workflow-settings";
 import { WebsiteInstallGuide } from "./website-install-guide";
@@ -77,7 +78,7 @@ export function SettingsWorkspace() {
   const catalog = useCatalogLookups();
   const t = useTerms();
   const channels = channelDetails(t);
-  const sections = useSettingsSections().all;
+  const entries = useSettingsSections().groups.flatMap((group) => group.items);
   const { current, open: openAddress } = useSettingsSection();
   const section = current?.id;
   const [reminderStage, setReminderStage] = useState<"edit" | "review" | "result">("edit");
@@ -149,12 +150,13 @@ export function SettingsWorkspace() {
       {/* Phones have no room for the settings sidebar, so the sections sit in one row that scrolls sideways. A CSS
           breakpoint, not a media-query hook, hides it on wider screens, so the first paint never shows both navs. */}
       <nav aria-label="Settings sections" className="-mx-4 flex shrink-0 gap-1 overflow-x-auto px-4 [scrollbar-width:none] min-[768px]:hidden">
-        {sections.map((item) => <SettingsNavButton key={item.id} item={item} selected={section === item.id} onSelect={() => openSection(item.id)} />)}
+        {entries.map((item) => <SettingsNavButton key={item.id} item={item} selected={!isSettingsPageLink(item) && section === item.id} onSelect={openSection} />)}
       </nav>
           <div className="flex min-w-0 flex-col gap-4">
             {section === "business" ? <BusinessProfileSettings /> : null}
             {section === "sidebar" ? <SidebarEditor /> : null}
             {section === "brand" ? <BrandSettingsPanel /> : null}
+            {section === "social" ? <SocialLinksSettings /> : null}
             {section === "domain" ? <DomainSettingsPanel /> : null}
             {section === "discovery" ? <DiscoverySettings /> : null}
             {section === "forms" ? <BookingFormsSettings /> : null}
@@ -182,7 +184,6 @@ export function SettingsWorkspace() {
             {section === "billing" ? <BillingSettings /> : null}
             {section === "import" ? <ImportSettingsEntry /> : null}
             {section === "developers" ? <DevelopersSettings /> : null}
-            {section === "apps" ? <AppsSettings /> : null}
             {section === "website" ? (database ? <WebsiteInstallGuide clinic={catalog.clinic} /> : <WebsiteConnectionWorkspace onBack={() => openSection("patient")} />) : null}
             {section === "reminders" ? (
               reminderStage === "edit" ? (
@@ -263,15 +264,17 @@ function SettingsNavButton({
   selected,
   onSelect,
 }: {
-  item: SettingsItem;
+  item: SettingsEntry;
   selected: boolean;
-  onSelect: () => void;
+  onSelect: (section: SettingsSection) => void;
 }) {
   const Icon = item.icon;
+  const link = isSettingsPageLink(item) ? item.href : null;
   return (
     <Button
       variant={selected ? "secondary" : "ghost"}
-      onClick={onSelect}
+      // A page of its own is a link; a section changes the address in place.
+      {...(link ? { render: <Link href={link} /> } : { onClick: () => { if (!isSettingsPageLink(item)) onSelect(item.id); } })}
       aria-current={selected ? "page" : undefined}
       className="shrink-0 justify-start md:w-full"
     >

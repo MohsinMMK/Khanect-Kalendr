@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import type { MeetingApp } from "./conferencing";
+
 /**
  * Video visits (feature 19): the words shared by the server, the call screens and the settings screen.
  * Nothing here touches the database or the network.
@@ -26,7 +28,20 @@ export type CustomerStage = "none" | "waiting" | "admitted";
 /** `test` is local test mode: only your own camera is shown. */
 export type VideoProviderMode = "daily" | "test";
 
+/**
+ * Set when the call is not a Kalendr room: Google Meet or Teams, or none (the business sends its own link). Meet and
+ * Teams open on their own sites, so there is no waiting room or camera check here.
+ */
+export interface ExternalMeetingView {
+  app: MeetingApp | "none";
+  /** Null while the link is being made, while a request waits for approval, and when there is none. */
+  joinUrl: string | null;
+  /** The customer is not given the link until the booking is confirmed. */
+  awaitingApproval: boolean;
+}
+
 export interface VisitStatusView {
+  meeting?: ExternalMeetingView;
   state: VisitState;
   startsAt: string;
   endsAt: string;
@@ -63,6 +78,7 @@ export const visitActionSchema = z.discriminatedUnion("action", [
 export type VisitAction = z.infer<typeof visitActionSchema>;
 
 export interface StaffVideoView {
+  meeting?: ExternalMeetingView;
   state: VisitState;
   startsAt: string;
   endsAt: string;

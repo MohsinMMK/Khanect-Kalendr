@@ -37,6 +37,7 @@ export async function GET(request: Request): Promise<Response> {
 <label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="off">
 <label for="name">Name</label><input id="name" name="name" type="text" value="Dev Person">
 <label><input type="checkbox" name="verified" value="yes" checked> The provider says this email is verified</label>
+<label><input type="checkbox" name="picture" value="yes" checked> This account has a profile photo</label>
 <button type="submit">Continue</button></form></main></body></html>`;
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
@@ -47,7 +48,7 @@ export async function POST(request: Request): Promise<Response> {
   const redirect = safeRedirect(request, typeof form.get("redirect_uri") === "string" ? String(form.get("redirect_uri")) : null);
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   if (!redirect || !email.includes("@")) return new Response("Bad request", { status: 400 });
-  const code = issueDevGrant({ email, name: String(form.get("name") ?? "Dev Person").slice(0, 80) || "Dev Person", verified: form.get("verified") === "yes" });
+  const code = issueDevGrant({ email, name: String(form.get("name") ?? "Dev Person").slice(0, 80) || "Dev Person", verified: form.get("verified") === "yes", picture: form.get("picture") === "yes" });
   redirect.searchParams.set("code", code);
   redirect.searchParams.set("state", String(form.get("state") ?? ""));
   return new Response(null, { status: 303, headers: { location: redirect.toString(), "cache-control": "no-store" } });

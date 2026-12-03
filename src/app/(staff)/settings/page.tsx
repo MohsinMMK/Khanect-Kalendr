@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
 import { SettingsWorkspace } from "@/features/clinic/settings-workspace";
+import { movedSettingsAddress } from "@/lib/moved-settings";
 import { currentStaffWords } from "@/server/business-profile";
 import { requirePageAccess } from "@/server/staff-page-guard";
 import { currentStaffNavLabels } from "@/server/sidebar-labels";
@@ -14,7 +16,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function SettingsPage() {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  // A section that is now a page of its own: old links go there, and that page checks who may open it.
+  const moved = movedSettingsAddress((await searchParams).section);
+  if (moved) redirect(moved);
   await requirePageAccess("settings");
   // A full page with its own sidebar (the staff frame swaps it in under /settings); the section is in the address.
   return <SettingsWorkspace />;

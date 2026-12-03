@@ -84,6 +84,17 @@ export function formatClock(value: string, locale: string, zone: string, hour12?
   return formatter.format(new Date(value));
 }
 
+/** "10:00 – 10:15 am": start and end in a zone, the shared am/pm written once where the locale does that. */
+export function formatClockRange(start: string, end: string, locale: string, zone: string, hour12?: boolean): string {
+  const formatter = new Intl.DateTimeFormat(locale, {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: zone,
+    ...(hour12 === undefined ? {} : { hourCycle: hour12 ? "h12" : "h23" }),
+  });
+  return formatter.formatRange(new Date(start), new Date(end));
+}
+
 /** "Tuesday 3 December" for a day key, written the way the locale writes it. */
 export function formatDayKey(key: string, locale: string, options: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long" }): string {
   const [year, month, day] = keyParts(key);

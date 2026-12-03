@@ -172,8 +172,7 @@ describe("connecting an account", () => {
     }, { stepUp: true });
     await user.click(await screen.findByRole("button", { name: "Use the built-in test account" }));
     expect(await screen.findByRole("dialog", { name: "Confirm it's you" })).toBeInTheDocument();
-    await user.type(screen.getByLabelText("Authenticator code"), "123456");
-    await user.click(screen.getByRole("button", { name: "Confirm" }));
+    await user.type(screen.getByRole("textbox", { name: "Authenticator code" }), "123456");
     expect(await screen.findByText("rzp_test_••••GhIj")).toBeInTheDocument();
     expect(requests.filter((request) => request.method === "PUT")).toHaveLength(2);
   });

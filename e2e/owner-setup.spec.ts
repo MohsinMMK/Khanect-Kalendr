@@ -36,7 +36,18 @@ test("an owner registers in four short steps and the public page is live with th
   await page.goto(`/b/${slug}`);
   await expect(page.getByRole("heading", { level: 1, name: business })).toBeVisible();
   const services = page.getByRole("region", { name: "Services" });
-  for (const name of [/General visit/, /Haircut/, /Hair colour/, /Hair spa/, /Styling/]) await expect(services.getByRole("link", { name })).toBeVisible();
+  // A phone shows four of the five here and links to the rest; wider screens show up to six.
+  const names = [/General visit/, /Haircut/, /Hair colour/, /Hair spa/, /Styling/];
+  const anyTemplateService = /General visit|Haircut|Hair colour|Hair spa|Styling/;
+  if (testInfo.project.name === "phone") {
+    await expect(services.getByRole("link", { name: anyTemplateService })).toHaveCount(4);
+    await page.getByRole("link", { name: /See all 5/ }).click();
+    await expect(page).toHaveURL(new RegExp(`/b/${slug}/services`));
+    for (const name of names) await expect(page.getByRole("link", { name }).first()).toBeVisible();
+    await page.goto(`/b/${slug}`);
+  } else {
+    for (const name of names) await expect(services.getByRole("link", { name })).toBeVisible();
+  }
   await expect(page.getByRole("link", { name: "Book now" }).first()).toBeVisible();
   await expectAccessible(page, testInfo, "new public page");
 });

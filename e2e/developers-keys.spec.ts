@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { signIn, unique, withOwnerDatabase } from "./support/journey";
+import { signIn, unique, withOwnerDatabase, typeCode } from "./support/journey";
 import { freshCode, recallSecret } from "./support/second-factor";
 
 /**
@@ -29,8 +29,7 @@ test("an owner makes an API key, sees it once, finds it by prefix and revokes it
   const reveal = page.getByRole("dialog", { name: "Copy your new key" });
   await expect(stepUp.or(reveal)).toBeVisible({ timeout: 15_000 });
   if (await stepUp.isVisible()) {
-    await stepUp.getByLabel("Authenticator code").fill(await freshCode(recallSecret(owner)!));
-    await stepUp.getByRole("button", { name: "Confirm" }).click();
+    await typeCode(stepUp, "Authenticator code", await freshCode(recallSecret(owner)!));
   }
 
   await expect(reveal).toBeVisible();

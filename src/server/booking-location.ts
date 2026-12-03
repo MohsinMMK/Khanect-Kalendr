@@ -1,4 +1,6 @@
 import { videoMode } from "./video";
+import { meetingServiceIds } from "./video/conferencing";
+import { drizzleRunner } from "./workflows/runner";
 import { sql } from "drizzle-orm";
 
 import type { KalendrTransaction } from "@/db/client";
@@ -34,10 +36,12 @@ export async function resolveLocationChoice(
   `);
   // A service saved before options existed is offered in person at the branch being booked.
   const offered = options.length > 0 ? options : [{ kind: "in_person" as const, location_id: locationId }];
+  // Video also works without Kalendr video when this service can use Google Meet, Teams or its own link.
+  const video = videoMode() !== "off" || (await meetingServiceIds(drizzleRunner(transaction), tenantId)).has(serviceId);
   const usable = offered
     .filter((option) => option.kind !== "in_person" || option.location_id === locationId)
     // Video is not offered when this server has no video provider.
-    .filter((option) => option.kind !== "video" || videoMode() !== "off");
+    .filter((option) => option.kind !== "video" || video);
   if (usable.length === 0) throw new ApiError(409, "slot_unavailable", "This service is not offered in that way here. Please choose another option.");
 
   const fallback = behaviour.defaultWhenUnasked ? usable.find((option) => option.kind === "in_person") ?? usable[0] : undefined;

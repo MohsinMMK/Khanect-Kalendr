@@ -83,10 +83,10 @@ function PanelRow({ idPrefix, line, onChange, onChangeChosen }: {
   const valueMotion = hydrated ? valueEntrance : { initial: false as const };
   const editable = line.changeable && line.choices && line.choices.length > 1 && line.onChoose;
   return (
-    <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-x-2">
+    <div className="col-span-2 grid grid-cols-subgrid items-start">
       <p id={labelId} className="flex min-h-9 items-center gap-2 text-muted-foreground text-sm">
         <line.icon className="size-4 shrink-0" aria-hidden="true" />
-        <span className="truncate">{line.label}</span>
+        <span className="whitespace-nowrap">{line.label}</span>
       </p>
       <div className="min-w-0">
         {editable ? (
@@ -97,9 +97,10 @@ function PanelRow({ idPrefix, line, onChange, onChangeChosen }: {
               if (next) line.onChoose?.(next);
             }}
           >
-            <SelectTrigger aria-labelledby={labelId} className="w-full border-transparent bg-transparent shadow-none hover:bg-accent">
+            <SelectTrigger aria-labelledby={labelId} className="h-auto min-h-9 w-full border-transparent bg-transparent py-1.5 text-start shadow-none hover:bg-accent">
               {line.person ? <PersonAvatar name={line.person.name} image={line.person.photoUrl} className="size-6 text-[0.625rem]" /> : null}
-              <SelectValue />
+              {/* The whole choice stays readable: a long name wraps instead of being cut off. */}
+              <SelectValue className="whitespace-normal wrap-break-word" />
             </SelectTrigger>
             <SelectPopup>
               {line.choices?.map((choice) => (
@@ -218,25 +219,26 @@ function PanelBody({ idPrefix, onChangeChosen, business, lines, upcoming, imageU
         </div>
       ) : null}
       {showBusiness ? <BusinessLine name={business.name} phone={business.phone} /> : null}
-      <div className="flex flex-col gap-1">
+      {/* One shared label column, as wide as the longest label, so every row reads on one line. */}
+      <div className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-2 gap-y-1">
         {lines.map((line) => (
           <PanelRow key={line.id} idPrefix={idPrefix} line={line} onChange={onChange} onChangeChosen={onChangeChosen} />
         ))}
         {upcoming.map((item) => (
-          <div key={item.id} className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-x-2 text-muted-foreground text-sm">
+          <div key={item.id} className="col-span-2 grid grid-cols-subgrid items-center text-muted-foreground text-sm">
             <p className="flex min-h-9 items-center gap-2">
               <item.icon className="size-4 shrink-0" aria-hidden="true" />
-              <span className="truncate">{item.label}</span>
+              <span className="whitespace-nowrap">{item.label}</span>
             </p>
             <p className="px-2.5 text-muted-foreground italic">Not chosen yet</p>
           </div>
         ))}
         {display ? (
           // The time zone is one more row of the booking details, not a block of its own.
-          <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-x-2">
+          <div className="col-span-2 grid grid-cols-subgrid items-start">
             <p className="flex min-h-9 items-center gap-2 text-muted-foreground text-sm">
               <Globe aria-hidden="true" className="size-4 shrink-0" />
-              <span className="truncate">Time zone</span>
+              <span className="whitespace-nowrap">Time zone</span>
             </p>
             {display.zoneLocked ? (
               <p className="flex min-h-9 items-center px-2.5 text-sm">{zoneCity(display.businessZone)} time</p>

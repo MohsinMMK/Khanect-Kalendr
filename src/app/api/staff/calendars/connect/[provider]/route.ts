@@ -3,7 +3,7 @@ import { ApiError } from "@/server/api-error";
 import { beginConnect, connectApple, oauthProviderSchema } from "@/server/calendar-connect";
 import { OAUTH_STATE_COOKIE, OAUTH_STATE_MAX_AGE_SECONDS } from "@/server/calendar-oauth-state";
 import { appOrigin } from "@/server/env";
-import { dataResponse, parseJsonBody, routeErrorResponse } from "@/server/http";
+import { dataResponse, enforceLimit, parseJsonBody, routeErrorResponse } from "@/server/http";
 import { assertNotImpersonating, assertNotReadOnlyImpersonation, getStaffContext } from "@/server/staff-context";
 
 export const runtime = "nodejs";
@@ -41,7 +41,7 @@ export async function GET(request: Request, { params }: Params): Promise<Respons
   }
 }
 
-/** Apple: an Apple ID and an app-specific password. Saved as pending; the worker checks it. */
+/** Apple: an Apple ID and an app-specific password, checked with iCloud, then saved with the chosen calendars. */
 export async function POST(request: Request, { params }: Params): Promise<Response> {
   const requestId = crypto.randomUUID();
   try {
@@ -50,7 +50,9 @@ export async function POST(request: Request, { params }: Params): Promise<Respon
     const context = await getStaffContext(request.headers);
     assertNotReadOnlyImpersonation(context);
     assertNotImpersonating(context);
-    const input = await parseJsonBody(request, appleConnectInputSchema, { maxBytes: 2_000 });
+    await enforceLimit(request, "calendar_apple.member", `${context.tenantId}:${context.userId}`);
+    // Room for a long list of calendar addresses.
+    const input = await parseJsonBody(request, appleConnectInputSchema, { maxBytes: 50_000 });
     return dataResponse(await connectApple(context, input), 201);
   } catch (error: unknown) {
     return routeErrorResponse(error, "staff.calendars.connect_apple", requestId);

@@ -25,6 +25,7 @@ import { toastManager } from "@/components/ui/toast";
 import { useTerms } from "@/features/terms/business-profile-context";
 import { demoAppointments } from "@/lib/demo-data";
 import type { SearchHit, SearchKind } from "@/lib/search";
+import { isSidebarOffByDefault } from "@/lib/sidebar";
 
 import { appointmentTime } from "./clinic-format";
 import { matchesQuery, parseDateQuery } from "./command-search";
@@ -36,7 +37,7 @@ import { patientSearchMinLength } from "./queries/patient-search";
 import { useStaffSearch } from "./queries/staff-search";
 import { dayLabel } from "./schedule-model";
 import { useShortcutHelp } from "./shortcuts";
-import { useEntryAvailable, useNavLabels, useNavSections } from "./sidebar-nav";
+import { entryActions, useEntryAvailable, useNavLabels, useSidebarSettings } from "./sidebar-nav";
 import { useStaffAccess } from "./staff-access";
 import { useOptionalStaffSnapshot } from "./staff-snapshot-provider";
 
@@ -52,10 +53,12 @@ interface CommandEntryGroup {
   items: CommandEntry[];
 }
 
-export function ClinicCommand({ open, onOpenChange, clinicSlug, onOpenSettings, onOpenHelp }: {
+export function ClinicCommand({ open, onOpenChange, clinicSlug, preview = false, onOpenSettings, onOpenHelp }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   clinicSlug: string;
+  /** The preview has no saved business, so no public page of its own to open. */
+  preview?: boolean;
   onOpenSettings: () => void;
   onOpenHelp: () => void;
 }) {
@@ -64,8 +67,9 @@ export function ClinicCommand({ open, onOpenChange, clinicSlug, onOpenSettings, 
   const staff = useOptionalStaffSnapshot();
   const t = useTerms();
   const { openNewVisit } = useNewVisit();
-  const sections = useNavSections();
-  const settingsAvailable = useEntryAvailable()("settings");
+  const { resolved } = useSidebarSettings();
+  const available = useEntryAvailable();
+  const settingsAvailable = available("settings");
   const canBook = useStaffAccess().can("appointments.book");
   const labels = useNavLabels();
   // Renaming Settings renames this action too; otherwise it keeps the business word ("Salon settings").
@@ -101,19 +105,21 @@ export function ClinicCommand({ open, onOpenChange, clinicSlug, onOpenSettings, 
       }
     }
     const bookingPath = `/book/${clinicSlug}`;
-    // The pages in the business's own names and order. A hidden entry stays out, as it does in the sidebar, and so does
-    // anything this person has no access to; Settings, Help and the business's page are in Actions.
-    const navigate: CommandEntry[] = sections
+    // The pages in the business's own names and order. An entry the business hid stays out, and so does anything this
+    // person has no access to. Pages that are off the sidebar by default stay findable here. Settings and Help are in
+    // Actions.
+    const navigate: CommandEntry[] = resolved.sections
       .flatMap((section) => section.entries)
-      .filter((entry) => entry.href && entry.id !== "your-page")
-      .map((entry) => ({ value: `go-${entry.id}`, label: entry.label, run: () => router.push(entry.href ?? "/dashboard") }));
+      .filter((entry) => entryActions[entry.id].href && available(entry.id) && (!entry.hidden || isSidebarOffByDefault(entry.id)))
+      .map((entry) => ({ value: `go-${entry.id}`, label: entry.label, run: () => router.push(entryActions[entry.id].href ?? "/dashboard") }));
     const actions: CommandEntry[] = [
       ...(canBook ? [{ value: "new-appointment", label: `New ${t.appointment}`, shortcut: "N", run: () => openNewVisit() }] : []),
       ...(settingsAvailable ? [{ value: "open-settings", label: settingsLabel, run: onOpenSettings }] : []),
       { value: "print-day", label: "Print today's day sheet", run: () => window.open(`/print/day?date=${todayKey}`, "_blank", "noopener") },
       ...(openShortcuts ? [{ value: "open-shortcuts", label: "Keyboard shortcuts", shortcut: "?", run: openShortcuts }] : []),
       { value: "open-help", label: labels.help, run: onOpenHelp },
-      { value: "open-page", label: `Open ${labels["your-page"].toLowerCase()}`, run: () => router.push(`/b/${clinicSlug}`) },
+      // The public page is the customers' view, so it opens beside the app rather than replacing it.
+      ...(preview ? [] : [{ value: "open-page", label: "Open your page", run: () => { window.open(`/b/${clinicSlug}`, "_blank", "noopener"); } }]),
       { value: "open-booking", label: `Open ${t.customer} booking page`, run: () => router.push(bookingPath) },
       {
         value: "copy-booking",
@@ -166,7 +172,7 @@ export function ClinicCommand({ open, onOpenChange, clinicSlug, onOpenSettings, 
       { value: "Go to", items: keep(navigate) },
       { value: `Today's ${t.visits}`, items: visits },
     ].filter((group) => group.items.length > 0);
-  }, [appointments, canBook, clinicSlug, database, labels, sections, settingsAvailable, settingsLabel, onOpenHelp, onOpenSettings, openNewVisit, openShortcuts, origin, pathname, patients, router, search.hits, staff, t, text, todayKey]);
+  }, [appointments, canBook, clinicSlug, database, labels, resolved, available, preview, settingsAvailable, settingsLabel, onOpenHelp, onOpenSettings, openNewVisit, openShortcuts, origin, pathname, patients, router, search.hits, staff, t, text, todayKey]);
 
   function select(entry: CommandEntry) {
     onOpenChange(false);

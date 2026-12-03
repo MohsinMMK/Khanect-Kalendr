@@ -1,37 +1,34 @@
 "use client";
 
 import { Ellipsis, KeyRound, PauseCircle, PlayCircle, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { RichMenu, RichMenuContent, RichMenuItem, RichMenuTrigger } from "@/components/rich-menu";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertDialog, AlertDialogClose, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogPopup, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { ResponsiveDrawer, ResponsiveDrawerPopup } from "@/components/responsive-drawer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Drawer, DrawerDescription, DrawerFooter, DrawerHeader, DrawerPanel, DrawerPopup, DrawerTitle } from "@/components/ui/drawer";
+import { DrawerDescription, DrawerFooter, DrawerHeader, DrawerPanel, DrawerTitle } from "@/components/ui/drawer";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { toastManager } from "@/components/ui/toast";
-import { appErrorMessages, type AppDetail } from "@/lib/apps/catalog";
+import { appErrorMessages, type AppCard, type AppDetail } from "@/lib/apps/catalog";
 
 import { errorText, formatStamp, serverFieldErrors } from "../developers/shared";
 import {
   useAppDetail, useCheckApp, useInstallApp, useReplaceCredentials, useSaveAppSettings, useSetAppStatus, useUninstallApp,
 } from "./api";
+import { AppLogo } from "./app-logo";
+import { AppStateBadge } from "./app-state";
+import { CalendarPanel } from "./calendar-panel";
 import { SettingFieldInput } from "./setting-fields";
 
 interface FormValues { credentials: Record<string, string>; settings: Record<string, unknown> }
-
-function StateBadge({ detail }: { detail: AppDetail }) {
-  if (detail.state === "active") return <Badge variant="success" size="lg">Connected</Badge>;
-  if (detail.state === "paused") return <Badge variant="secondary" size="lg">Paused</Badge>;
-  if (detail.state === "failing") return <Badge variant="error" size="lg">Switched off</Badge>;
-  if (detail.state === "uninstalling") return <Badge variant="warning" size="lg">Removing</Badge>;
-  return null;
-}
 
 function Activity({ detail }: { detail: AppDetail }) {
   if (detail.events.length === 0) {
@@ -77,7 +74,54 @@ function CredentialInputs({ detail, register, errors }: { detail: AppDetail; reg
   );
 }
 
-function DrawerBody({ appKey, onClose }: { appKey: string; onClose: () => void }) {
+function Header({ app, description }: { app: Pick<AppCard, "key" | "name" | "state">; description: string }) {
+  return (
+    <DrawerHeader>
+      <div className="flex items-center gap-3 pe-8">
+        <AppLogo appKey={app.key} />
+        <div className="flex min-w-0 flex-wrap items-center gap-2"><DrawerTitle>{app.name}</DrawerTitle><AppStateBadge state={app.state} size="lg" /></div>
+      </div>
+      <DrawerDescription>{description}</DrawerDescription>
+    </DrawerHeader>
+  );
+}
+
+/** What the app can see and do, in plain words, before anyone connects it. */
+function DataSent({ lines }: { lines: string[] }) {
+  return (
+    <section aria-labelledby="sends-title" className="flex flex-col gap-2 rounded-lg border bg-muted/40 p-3">
+      <h3 id="sends-title" className="flex items-center gap-2 font-medium text-sm"><ShieldCheck aria-hidden="true" className="size-4" /> What it can see and do</h3>
+      <ul className="flex list-disc flex-col gap-1 ps-5 text-sm">{lines.map((line) => <li key={line}>{line}</li>)}</ul>
+    </section>
+  );
+}
+
+/**
+ * The panel for an app that does not install here: a calendar each person connects in place, or a feature with its own
+ * settings screen. Also what someone who cannot install apps sees for the rest.
+ */
+function InfoBody({ app, onClose }: { app: AppCard; onClose: () => void }) {
+  const manage = app.manage;
+  const href = manage?.href ?? (manage?.section ? `/settings?section=${manage.section}` : null);
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <Header app={app} description={app.description} />
+      <DrawerPanel className="flex flex-col gap-5">
+        {app.statusText ? <p className="text-sm">{app.statusText}</p> : null}
+        {app.needsUpgrade ? <Alert variant="warning"><AlertTitle>Part of the Growth plan</AlertTitle><AlertDescription>Upgrade your plan to use this.</AlertDescription></Alert> : null}
+        {app.kind === "native" ? <Alert role="note"><AlertDescription>Installing and removing apps needs permission. Ask the owner.</AlertDescription></Alert> : null}
+        {app.calendar ? <CalendarPanel calendar={app.calendar} /> : null}
+        <DataSent lines={app.dataSent} />
+      </DrawerPanel>
+      <DrawerFooter className="flex-row items-center justify-between gap-2">
+        <Button type="button" variant="ghost" size="lg" onClick={onClose}>Close</Button>
+        {manage && href ? <Button size="lg" render={<Link href={href} />}>{manage.label}</Button> : null}
+      </DrawerFooter>
+    </div>
+  );
+}
+
+function DrawerBody({ appKey, database, onClose }: { appKey: string; database: boolean; onClose: () => void }) {
   const query = useAppDetail(appKey);
   const install = useInstallApp(appKey);
   const save = useSaveAppSettings(appKey);
@@ -144,10 +188,7 @@ function DrawerBody({ appKey, onClose }: { appKey: string; onClose: () => void }
 
   return (
     <form onSubmit={(event) => void submit(event)} noValidate className="flex min-h-0 flex-1 flex-col">
-      <DrawerHeader>
-        <div className="flex items-center gap-2"><DrawerTitle>{detail.name}</DrawerTitle><StateBadge detail={detail} /></div>
-        <DrawerDescription>{detail.description}</DrawerDescription>
-      </DrawerHeader>
+      <Header app={detail} description={detail.description} />
       <DrawerPanel className="flex flex-col gap-5">
         {detail.state === "failing" ? (
           <Alert variant="error">
@@ -157,10 +198,8 @@ function DrawerBody({ appKey, onClose }: { appKey: string; onClose: () => void }
         ) : null}
         {detail.needsUpgrade && !installed ? <Alert variant="warning"><AlertTitle>Part of the Growth plan</AlertTitle><AlertDescription>Upgrade your plan to connect apps.</AlertDescription></Alert> : null}
 
-        <section aria-labelledby="sends-title" className="flex flex-col gap-2 rounded-lg border bg-muted/40 p-3">
-          <h3 id="sends-title" className="flex items-center gap-2 font-medium text-sm"><ShieldCheck aria-hidden="true" className="size-4" /> What this app receives</h3>
-          <ul className="flex list-disc flex-col gap-1 ps-5 text-sm">{detail.dataSent.map((line) => <li key={line}>{line}</li>)}</ul>
-        </section>
+        {!database ? <Alert role="note"><AlertDescription>This is the preview, so apps can&apos;t be connected here.</AlertDescription></Alert> : null}
+        <DataSent lines={detail.dataSent} />
 
         {(!installed || replacing) ? <CredentialInputs detail={detail} register={register} errors={serverErrors} /> : null}
         {!replacing ? detail.settingFields.map((field) => (
@@ -191,7 +230,7 @@ function DrawerBody({ appKey, onClose }: { appKey: string; onClose: () => void }
             </RichMenu>
           ) : null}
           {detail.state !== "uninstalling" ? (
-            <Button type="submit" size="lg" disabled={busy || (detail.needsUpgrade && !installed)}>
+            <Button type="submit" size="lg" disabled={busy || !database || (detail.needsUpgrade && !installed)}>
               {busy ? <Spinner aria-hidden="true" /> : null}{!installed ? (busy ? "Connecting…" : "Connect") : replacing ? "Save new key" : busy ? "Saving…" : "Save changes"}
             </Button>
           ) : null}
@@ -213,11 +252,26 @@ function DrawerBody({ appKey, onClose }: { appKey: string; onClose: () => void }
   );
 }
 
-/** The install and settings panel for one app: a side drawer on wide screens, a bottom sheet on phones. */
-export function AppDrawer({ appKey, onClose }: { appKey: string | null; onClose: () => void }) {
+/** One app's panel, a side drawer on wide screens and a bottom sheet on phones: what it does, connect, settings, remove. */
+export function AppDrawer({ app, canInstall, database, onClose }: {
+  /** The app to show, or null when the panel is closed. */
+  app: AppCard | null;
+  canInstall: boolean;
+  /** False in the preview, where nothing is saved. */
+  database: boolean;
+  onClose: () => void;
+}) {
+  // The last app stays drawn while the panel slides away, so it does not empty first.
+  const [last, setLast] = useState(app);
+  if (app !== null && app !== last) setLast(app);
+  const shown = app ?? last;
   return (
-    <Drawer open={appKey !== null} onOpenChange={(open) => { if (!open) onClose(); }} position="right">
-      <DrawerPopup showBar>{appKey ? <DrawerBody appKey={appKey} onClose={onClose} /> : null}</DrawerPopup>
-    </Drawer>
+    <ResponsiveDrawer open={app !== null} onOpenChange={(open) => { if (!open) onClose(); }}>
+      <ResponsiveDrawerPopup>
+        {shown === null ? null : shown.kind === "native" && canInstall
+          ? <DrawerBody key={shown.key} appKey={shown.key} database={database} onClose={onClose} />
+          : <InfoBody key={shown.key} app={shown} onClose={onClose} />}
+      </ResponsiveDrawerPopup>
+    </ResponsiveDrawer>
   );
 }

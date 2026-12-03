@@ -2,9 +2,9 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 
-export type ClinicRoute = "dashboard" | "schedule" | "bookings" | "patients" | "follow-ups" | "classes" | "messages" | "doctors" | "records" | "billing" | "offers" | "campaigns" | "routing-forms" | "services" | "reports" | "reviews" | "spam" | "activity" | "profile";
+export type ClinicRoute = "dashboard" | "schedule" | "bookings" | "patients" | "follow-ups" | "classes" | "messages" | "doctors" | "records" | "billing" | "offers" | "campaigns" | "routing-forms" | "services" | "reports" | "apps" | "reviews" | "spam" | "activity" | "profile";
 
-const routes: ReadonlySet<string> = new Set<ClinicRoute>(["dashboard", "schedule", "bookings", "patients", "follow-ups", "classes", "messages", "doctors", "records", "billing", "offers", "campaigns", "routing-forms", "services", "reports", "reviews", "spam", "activity", "profile"]);
+const routes: ReadonlySet<string> = new Set<ClinicRoute>(["dashboard", "schedule", "bookings", "patients", "follow-ups", "classes", "messages", "doctors", "records", "billing", "offers", "campaigns", "routing-forms", "services", "reports", "apps", "reviews", "spam", "activity", "profile"]);
 
 /**
  * Which sidebar entry a staff address belongs to. An appointment screen belongs to the page it was

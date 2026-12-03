@@ -11,8 +11,8 @@ const memberPages: StaffPageId[] = ["dashboard", "schedule", "patients", "doctor
 const opens: Record<StaffRole, StaffPageId[]> = {
   owner: [...staffPageIds],
   admin: [...staffPageIds],
-  receptionist: [...memberPages, "bookings", "appointment-series", "appointment-new", "follow-ups", "classes", "messages", "offers", "billing", "billing-invoice", "reports"],
-  practitioner: [...memberPages, "bookings", "appointment-series", "classes", "offers", "reports", "records"],
+  receptionist: [...memberPages, "bookings", "appointment-series", "appointment-new", "follow-ups", "classes", "messages", "offers", "billing", "billing-invoice", "reports", "apps"],
+  practitioner: [...memberPages, "bookings", "appointment-series", "classes", "offers", "reports", "records", "apps"],
   billing: [...memberPages, "billing", "billing-invoice", "reports"],
   read_only: [...memberPages],
 };
@@ -44,6 +44,12 @@ describe("which staff pages each role may open", () => {
     expect(canOpenPage(resolvePermissions("receptionist", { "privacy.manage": true }), "settings")).toBe(true);
     expect(canOpenPage(resolvePermissions("receptionist", {}), "settings")).toBe(false);
     expect(canOpenPage(resolvePermissions("billing", {}), "settings")).toBe(false);
+  });
+
+  it("Apps opens for whoever installs apps or may connect their own calendar, and not otherwise", () => {
+    expect(canOpenPage(resolvePermissions("read_only", { "apps.manage": true }), "apps")).toBe(true);
+    expect(canOpenPage(resolvePermissions("receptionist", { "calendars.own": false }), "apps")).toBe(false);
+    expect(canOpenPage(resolvePermissions("billing", {}), "apps")).toBe(false);
   });
 
   it("holdsAny is true only when one of the wanted permissions is held", () => {

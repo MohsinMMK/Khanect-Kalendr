@@ -11,6 +11,8 @@ import { ApiError } from "./api-error";
 import { emailIsConfigured, sendAccountEmail } from "./auth-email";
 import { sha256 } from "./crypto";
 import { env } from "./env";
+import { providerPhotoUrl } from "./provider-photo";
+import type { SignUpProfile } from "./sign-up-oauth";
 
 /**
  * Proof that a new owner controls their email, before their business exists (/start).
@@ -30,11 +32,10 @@ const CODE_MINUTES = 10;
 const CODE_ATTEMPTS = 5;
 
 export type SignUpMethod = "email" | "google" | "microsoft";
-export interface SignUpProof {
+/** The profile parts are what the provider gave: the name fills "Your name", the picture becomes the owner's photo. */
+export interface SignUpProof extends SignUpProfile {
   email: string;
   method: SignUpMethod;
-  /** The name the provider gave, used to fill "Your name". */
-  name?: string;
   expiresAt: number;
 }
 
@@ -118,13 +119,18 @@ export async function verifySignUpCode(email: string, code: string): Promise<Sig
   return { email: normalise(email), method: "email", expiresAt: Date.now() + SIGN_UP_PROOF_MINUTES * 60_000 };
 }
 
-/** A proof for an email a provider has verified (Google or Microsoft sign-up). */
-export async function providerProof(input: { email: string; name?: string; method: Exclude<SignUpMethod, "email"> }): Promise<SignUpProof> {
+/** A proof for an email a provider has verified (Google or Microsoft sign-up). The profile is cut to fit a cookie. */
+export async function providerProof(input: SignUpProfile & { email: string; method: Exclude<SignUpMethod, "email"> }): Promise<SignUpProof> {
   await assertNoAccount(input.email);
+  const picture = providerPhotoUrl(input.picture);
   return {
     email: normalise(input.email),
     method: input.method,
     ...(input.name ? { name: input.name.slice(0, 160) } : {}),
+    ...(input.givenName ? { givenName: input.givenName.slice(0, 80) } : {}),
+    ...(input.familyName ? { familyName: input.familyName.slice(0, 80) } : {}),
+    ...(input.locale ? { locale: input.locale.slice(0, 35) } : {}),
+    ...(picture ? { picture } : {}),
     expiresAt: Date.now() + SIGN_UP_PROOF_MINUTES * 60_000,
   };
 }

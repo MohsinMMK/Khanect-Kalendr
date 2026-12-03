@@ -1,7 +1,7 @@
 /**
  * Apple iCloud (and any CalDAV server) adapter.
  *
- * Sign-in is an app-specific password the person creates at appleid.apple.com; their
+ * Sign-in is an app-specific password the person creates at account.apple.com; their
  * Apple ID password is never asked for or stored. CalDAV has no push, so the worker
  * polls every few minutes: `syncChanges` compares the calendar's change tag (sync-token,
  * else ctag) with the stored one and only re-reads events when it moved.
@@ -121,6 +121,11 @@ export function createCalDavProvider(deps: CalDavDeps = {}): CalendarProvider {
 
     async deleteEvent(credentials, calendarId, eventId, options: WriteOptions = {}) {
       await apiFor(credentials).deleteObject({ url: objectUrl(calendarId, eventId), etag: options.etag ?? null });
+    },
+
+    // CalDAV calendars cannot hold a meeting; a booking written here uses another video link.
+    readMeeting: async () => {
+      throw new CalendarProviderError("unsupported", "CalDAV calendars cannot hold video meetings");
     },
 
     watch: async () => unsupported(),

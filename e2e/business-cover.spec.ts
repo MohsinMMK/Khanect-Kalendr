@@ -39,7 +39,7 @@ test.afterAll(async () => {
 
 test("the business page leads with its cover photo, the logo resting on its bottom edge", async ({ page }, testInfo) => {
   await page.goto(`/b/${slug}`);
-  const header = page.locator("[data-slot='card']").first();
+  const header = page.locator("[data-slot='business-header']");
   const cover = header.locator("img").first();
   await expect(cover).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name: "Lotus Dental" })).toBeVisible();

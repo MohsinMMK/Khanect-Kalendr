@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
 import { Check, CircleAlert, Copy, Download, Fingerprint, KeyRound } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -8,9 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Form } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { OTPField } from "@/components/ui/otp-field";
 import { toastManager } from "@/components/ui/toast";
+import { OTPSlots, useFirstSlotRefocus } from "@/components/otp-slots";
 import { authClient } from "@/lib/auth-client";
 import { qrCodePath } from "@/lib/check-in";
 import { deviceLabel } from "@/lib/device-label";
@@ -29,9 +30,13 @@ export function authFailureText(error: AuthFailure | null | undefined, fallback:
   return error.message?.trim() ? error.message : fallback;
 }
 
-/** Keeps digits only, so "123 456" pasted from an app still works. */
-function cleanCode(value: string, backup: boolean): string {
-  return backup ? value.trim() : value.replace(/\D/g, "").slice(0, 6);
+const totpLength = 6;
+/** better-auth writes a backup code as `xxxxx-xxxxx`. The slots hold the ten characters; the dash is the separator. */
+const backupLength = 10;
+
+/** Backup codes are checked exactly as written, so the case stays and the dash goes back in. */
+function writtenBackupCode(slots: string): string {
+  return `${slots.slice(0, backupLength / 2)}-${slots.slice(backupLength / 2)}`;
 }
 
 /**
@@ -54,26 +59,35 @@ export function SecondFactorForm({
   const [pending, setPending] = useState(false);
   const [passkeyPending, setPasskeyPending] = useState(false);
   const [error, setError] = useState("");
+  const [rejected, setRejected] = useState(false);
+  const checking = useRef(false);
+  const { firstSlotRef, refocus } = useFirstSlotRefocus(pending);
   const label = backup ? "Backup code" : "Authenticator code";
+  const length = backup ? backupLength : totpLength;
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const value = cleanCode(code, backup);
-    if (!value) return;
+  async function verify(value: string) {
+    if (checking.current || value.length !== length) return;
+    checking.current = true;
     setPending(true);
     setError("");
+    setRejected(false);
     try {
       const result = backup
-        ? await authClient.twoFactor.verifyBackupCode({ code: value })
+        ? await authClient.twoFactor.verifyBackupCode({ code: writtenBackupCode(value) })
         : await authClient.twoFactor.verifyTotp({ code: value });
       if (result.error) {
         setError(result.error.status === 429 ? authFailureText(result.error, "") : backup ? "That backup code did not work. Each code works once." : "That code did not work. Check the code in your app and try again.");
+        setCode("");
+        setRejected(true);
+        refocus();
         return;
       }
       await onVerified();
     } catch {
       setError("This is unavailable right now. Check your connection and try again.");
+      refocus();
     } finally {
+      checking.current = false;
       setPending(false);
     }
   }
@@ -104,23 +118,41 @@ export function SecondFactorForm({
         </Alert>
       ) : null}
       {hasAuthenticator ? (
-        <Form onSubmit={(event) => void submit(event)} className="flex flex-col gap-4" aria-label="Second step code">
-          <Field name="code" className="w-full">
+        <Form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void verify(code);
+          }}
+          className="flex flex-col gap-4"
+          aria-label="Second step code"
+        >
+          <Field key={label} name="code" className="w-full items-center" invalid={rejected}>
             <FieldLabel>{label}</FieldLabel>
-            <Input
-              key={label}
-              size="lg"
-              value={code}
-              onChange={(event) => setCode(event.target.value)}
+            <OTPField
+              // Ten slots fit a 360px phone at 24px or wider only when they are the smaller size and sit close together.
+              className={backup ? "w-full justify-center gap-0.5 sm:gap-1" : "w-full justify-center"}
+              size={backup ? "default" : "lg"}
+              length={length}
+              validationType={backup ? "alphanumeric" : "numeric"}
               required
-              autoFocus
-              inputMode={backup ? "text" : "numeric"}
-              autoComplete="one-time-code"
-              spellCheck={false}
-              placeholder={backup ? "Enter a backup code" : "6-digit code"}
-            />
-            <FieldDescription>{backup ? "Each backup code works once." : "Open your authenticator app and enter the current code."}</FieldDescription>
-            <FieldError match="valueMissing">{backup ? "Enter a backup code." : "Enter the 6-digit code."}</FieldError>
+              value={code}
+              onValueChange={(value) => {
+                setCode(value);
+                setRejected(false);
+              }}
+              onValueComplete={(value) => void verify(value)}
+              disabled={pending}
+            >
+              <OTPSlots length={length} autoFocus autoCapitalize={backup ? "none" : undefined} firstSlotRef={firstSlotRef} />
+            </OTPField>
+            <FieldDescription className="text-center">{backup ? "Each backup code works once." : "Open your authenticator app and enter the current code."}</FieldDescription>
+            {/* After a refused code the message above says what happened; these are for a button pressed too early. */}
+            {rejected ? null : (
+              <>
+                <FieldError match="valueMissing">{backup ? "Enter a backup code." : "Enter the 6-digit code."}</FieldError>
+                <FieldError match="patternMismatch">{backup ? "Enter all 10 characters." : "Enter all 6 digits."}</FieldError>
+              </>
+            )}
           </Field>
           <Button size="lg" type="submit" loading={pending} aria-busy={pending} className="w-full">
             {submitLabel}
@@ -134,6 +166,7 @@ export function SecondFactorForm({
               setBackup((value) => !value);
               setCode("");
               setError("");
+              setRejected(false);
             }}
           >
             {backup ? "Use my authenticator app" : "Use a backup code"}
@@ -174,6 +207,9 @@ export function AuthenticatorEnrol({
   const [code, setCode] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [rejected, setRejected] = useState(false);
+  const checking = useRef(false);
+  const { firstSlotRef, refocus } = useFirstSlotRefocus(pending);
   const qr = useMemo(() => (setup ? qrCodePath(setup.uri) : null), [setup]);
   const secret = setup ? secretFromUri(setup.uri) : "";
 
@@ -200,21 +236,27 @@ export function AuthenticatorEnrol({
     }
   }
 
-  async function verify(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!setup) return;
+  async function verify(value: string) {
+    if (!setup || checking.current || value.length !== totpLength) return;
+    checking.current = true;
     setPending(true);
     setError("");
+    setRejected(false);
     try {
-      const result = await authClient.twoFactor.verifyTotp({ code: cleanCode(code, false) });
+      const result = await authClient.twoFactor.verifyTotp({ code: value });
       if (result.error) {
-        setError("That code did not work. Check the code in your app and try again.");
+        setError(result.error.status === 429 ? authFailureText(result.error, "") : "That code did not work. Check the code in your app and try again.");
+        setCode("");
+        setRejected(true);
+        refocus();
         return;
       }
       onEnrolled(setup.codes);
     } catch {
       setError("This is unavailable right now. Check your connection and try again.");
+      refocus();
     } finally {
+      checking.current = false;
       setPending(false);
     }
   }
@@ -262,7 +304,16 @@ export function AuthenticatorEnrol({
   }
 
   return (
-    <Form onSubmit={(event) => void verify(event)} className="flex flex-col gap-4" aria-label="Check your authenticator app">
+    <Form
+      // A new key: the password form above must not hand its field state to this one.
+      key="code"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void verify(code);
+      }}
+      className="flex flex-col gap-4"
+      aria-label="Check your authenticator app"
+    >
       {errorAlert}
       <ol className="flex list-decimal flex-col gap-1 ps-5 text-sm text-muted-foreground">
         <li>Open your authenticator app and add an account.</li>
@@ -281,19 +332,29 @@ export function AuthenticatorEnrol({
           Can&apos;t scan? Type this key: <code data-testid="totp-secret" className="rounded bg-muted px-1.5 py-0.5 font-mono text-foreground break-all select-all">{secret}</code>
         </p>
       ) : null}
-      <Field name="code" className="w-full">
+      <Field name="code" className="w-full items-center" invalid={rejected}>
         <FieldLabel>Authenticator code</FieldLabel>
-        <Input
+        <OTPField
+          className="w-full justify-center"
           size="lg"
-          value={code}
-          onChange={(event) => setCode(event.target.value)}
+          length={totpLength}
           required
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          spellCheck={false}
-          placeholder="6-digit code"
-        />
-        <FieldError match="valueMissing">Enter the 6-digit code.</FieldError>
+          value={code}
+          onValueChange={(value) => {
+            setCode(value);
+            setRejected(false);
+          }}
+          onValueComplete={(value) => void verify(value)}
+          disabled={pending}
+        >
+          <OTPSlots length={totpLength} firstSlotRef={firstSlotRef} />
+        </OTPField>
+        {rejected ? null : (
+          <>
+            <FieldError match="valueMissing">Enter the 6-digit code.</FieldError>
+            <FieldError match="patternMismatch">Enter all 6 digits.</FieldError>
+          </>
+        )}
       </Field>
       <Button size="lg" type="submit" loading={pending} aria-busy={pending} className="w-full">
         Verify

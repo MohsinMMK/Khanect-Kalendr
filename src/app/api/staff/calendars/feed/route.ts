@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { createFeed, revokeFeed } from "@/server/calendar-sync";
+import { feedSettingsInputSchema } from "@/lib/calendar-sync";
+import { createFeed, revokeFeed, setFeedHideNames } from "@/server/calendar-sync";
 import { dataResponse, parseJsonBody, routeErrorResponse } from "@/server/http";
 import { assertNotImpersonating, assertNotReadOnlyImpersonation, getStaffContext } from "@/server/staff-context";
 
@@ -31,5 +32,19 @@ export async function DELETE(request: Request): Promise<Response> {
     return dataResponse(await revokeFeed(context));
   } catch (error: unknown) {
     return routeErrorResponse(error, "staff.calendars.feed.revoke", requestId);
+  }
+}
+
+/** "Hide customer names" for the signed-in person's own feed. */
+export async function PATCH(request: Request): Promise<Response> {
+  const requestId = crypto.randomUUID();
+  try {
+    const context = await getStaffContext(request.headers);
+    assertNotReadOnlyImpersonation(context);
+    assertNotImpersonating(context);
+    const input = await parseJsonBody(request, feedSettingsInputSchema, { maxBytes: 200 });
+    return dataResponse(await setFeedHideNames(context, input.hideNames));
+  } catch (error: unknown) {
+    return routeErrorResponse(error, "staff.calendars.feed.settings", requestId);
   }
 }

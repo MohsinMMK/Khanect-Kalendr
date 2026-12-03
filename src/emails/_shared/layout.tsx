@@ -1,4 +1,4 @@
-import { Body, Button, Container, Head, Heading, Hr, Html, Img, Preview, Section, Text } from "react-email";
+import { Body, Button, Container, Head, Heading, Hr, Html, Img, Link, Preview, Section, Text } from "react-email";
 import type { ReactNode } from "react";
 
 import { readAccent } from "../../lib/brand-theme";
@@ -83,6 +83,14 @@ export function AppointmentDetails({ brand, appointment, previousWhen }: { brand
         <>
           <Text style={styles.detailLabel}>Where</Text>
           <Text style={{ ...styles.detailValue, margin: 0 }}>{appointment.place}</Text>
+        </>
+      ) : null}
+      {appointment.joinUrl ? (
+        <>
+          <Text style={{ ...styles.detailLabel, marginTop: appointment.place ? "10px" : 0 }}>Video call</Text>
+          <Text style={{ ...styles.detailValue, margin: 0, wordBreak: "break-all" }}>
+            <Link href={appointment.joinUrl} style={{ color: "#18181b", textDecoration: "underline" }}>{appointment.joinUrl}</Link>
+          </Text>
         </>
       ) : null}
     </Section>

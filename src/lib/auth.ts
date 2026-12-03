@@ -11,6 +11,7 @@ import { eq } from "drizzle-orm";
 import { sendEmailChangeConfirmation, sendMagicLinkEmail, sendPasswordResetEmail, sendVerificationEmail } from "@/server/auth-email";
 import { ApiError } from "@/server/api-error";
 import { devOAuthEnabled } from "@/server/dev-oauth";
+import { providerImage } from "@/server/provider-photo";
 import { companySignIn } from "@/server/enterprise/sso-plugin";
 import { companySignInRequiredFor, mustRefuseNewSession } from "@/server/enterprise/sso-guard";
 import { env } from "@/server/env";
@@ -23,6 +24,7 @@ import {
   type PendingEmailChange,
 } from "@/server/staff-email-change";
 import {
+  adoptProviderPhoto,
   dropPlaceholderPassword,
   recordSignInTime,
   hasActiveMembership,
@@ -42,6 +44,9 @@ import {
   authUsers,
   authVerifications,
 } from "@/db/schema";
+
+/** The picture a provider offered, by request, until that request's sign-in has succeeded. */
+const offeredPhotos = new WeakMap<object, unknown>();
 
 const database = getDatabase();
 const settings = env();
@@ -111,7 +116,14 @@ export const auth = betterAuth({
   // `sendChangeEmailConfirmation` is left off on purpose (it would mail an approval link to the OLD address, which an intruder
   // with the mailbox could click) and so is `updateEmailWithoutVerification`. The old address gets a heads-up instead, from the
   // hooks below. The email stays verified, because opening the link proves the new address.
-  user: { changeEmail: { enabled: true } },
+  user: {
+    changeEmail: { enabled: true },
+    // Used only to see the picture a provider offered during this request: it refuses nobody. Better Auth copies a
+    // provider's profile onto an existing person only by overwriting their name and email too, which stays off.
+    validateUserInfo: ({ user, source }, context) => {
+      if (source.method === "oauth") offeredPhotos.set(context.context, user.image);
+    },
+  },
   // Google and Microsoft only ever link to a person who already exists (an invite creates them).
   // They are not "trusted providers", so the provider must say the email is verified, and an
   // invited person's own email is not yet verified, which is why the local check is off.
@@ -280,6 +292,7 @@ export const auth = betterAuth({
           if (!context.context.newSession || !userId) return;
           // The first time an invited person signs in this way, the placeholder password that came with the invite goes.
           await dropPlaceholderPassword(userId);
+          await adoptProviderPhoto(userId, offeredPhotos.get(context.context));
           return;
         }
         default:
@@ -299,7 +312,6 @@ export const auth = betterAuth({
     useSecureCookies: settings.NODE_ENV === "production",
   },
   plugins: [
-    nextCookies(),
     companySignIn(),
     twoFactor({
       issuer: "Kalendr",
@@ -326,6 +338,8 @@ export const auth = betterAuth({
       },
     }),
     ...(devOAuthEnabled() ? [genericOAuth({ config: devOAuthProviders() })] : []),
+    // Last, so the cookies set by every plugin's after-hooks reach Next's cookie store.
+    nextCookies(),
   ],
 });
 
@@ -376,10 +390,11 @@ function socialProviders() {
   if (devOAuthEnabled()) return {};
   return {
     ...(settings.GOOGLE_CLIENT_ID && settings.GOOGLE_CLIENT_SECRET
-      ? { google: { clientId: settings.GOOGLE_CLIENT_ID, clientSecret: settings.GOOGLE_CLIENT_SECRET, disableImplicitSignUp: true, prompt: "select_account" as const } }
+      ? { google: { clientId: settings.GOOGLE_CLIENT_ID, clientSecret: settings.GOOGLE_CLIENT_SECRET, disableImplicitSignUp: true, prompt: "select_account" as const, mapProfileToUser: (profile: object) => providerImage("google", profile) } }
       : {}),
     ...(settings.MICROSOFT_CLIENT_ID && settings.MICROSOFT_CLIENT_SECRET
-      ? { microsoft: { clientId: settings.MICROSOFT_CLIENT_ID, clientSecret: settings.MICROSOFT_CLIENT_SECRET, tenantId: settings.MICROSOFT_TENANT_ID ?? "common", disableImplicitSignUp: true, prompt: "select_account" as const } }
+      // The worker reads the Microsoft photo from Graph, so Better Auth does not fetch it during the sign-in.
+      ? { microsoft: { clientId: settings.MICROSOFT_CLIENT_ID, clientSecret: settings.MICROSOFT_CLIENT_SECRET, tenantId: settings.MICROSOFT_TENANT_ID ?? "common", disableImplicitSignUp: true, prompt: "select_account" as const, disableProfilePhoto: true, mapProfileToUser: (profile: object) => providerImage("microsoft", profile) } }
       : {}),
   };
 }
@@ -397,6 +412,7 @@ function devOAuthProviders() {
     scopes: ["openid", "email", "profile"],
     pkce: false,
     disableImplicitSignUp: true,
+    mapProfileToUser: (profile: object) => providerImage(providerId, profile),
   }));
 }
 

@@ -209,7 +209,7 @@ function SectionEditor({ section, available, disabled }: {
 export function SidebarEditor() {
   const { settings, resolved, canEdit, save } = useSidebarSettings();
   const available = useEntryAvailable();
-  const profile = resolved.entries.profile;
+  const accountEntries = [resolved.entries.help, resolved.entries.profile];
   return (
     <div className="flex flex-col gap-4">
       {canEdit ? null : (
@@ -224,13 +224,16 @@ export function SidebarEditor() {
         <FrameHeader className="px-3 py-2">
           <h3 className="text-sm font-medium">In the account menu</h3>
         </FrameHeader>
-        <FramePanel className="p-0">
-          <EntryRow entry={profile} disabled={!canEdit} handle={false} onRename={(name) => save(renameEntry(settings, "profile", name))} onHidden={() => {}} />
+        <FramePanel className="divide-y p-0">
+          {accountEntries.map((entry) => (
+            <EntryRow key={entry.id} entry={entry} disabled={!canEdit} handle={false} onRename={(name) => save(renameEntry(settings, entry.id, name))} onHidden={() => {}} />
+          ))}
         </FramePanel>
       </Frame>
       <p className="text-xs text-muted-foreground">
-        Drag the handle to move an entry, or press Alt with the up or down arrow while you are in its name. Hiding an entry only
-        removes it from the sidebar: what each person can open does not change.
+        Drag the handle to move an entry, or press Alt with the up or down arrow while you are in its name. Entries that are
+        switched off are listed in Settings. Hiding an entry only removes it from the sidebar: what each person can open does
+        not change.
       </p>
       <Button
         variant="ghost"

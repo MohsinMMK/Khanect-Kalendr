@@ -10,6 +10,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 
+import type { MeetingApp } from "../../lib/conferencing";
 import type { FailureClass } from "./errors";
 
 export const providerIdSchema = z.enum(["google", "microsoft", "apple"]);
@@ -124,12 +125,34 @@ export interface EventInput {
    * Same key on a retry returns the same event instead of a duplicate. Use the outbox row id.
    */
   idempotencyKey?: string;
+  /**
+   * Asks the provider to attach a video meeting (Google Meet, Teams). Only send it while the booking has no link:
+   * `requestId` stays the same on every retry, so a repeat never makes a second meeting.
+   */
+  conference?: { app: MeetingApp; requestId: string };
+  /**
+   * The event holds a Teams meeting. Outlook turns the meeting off if its body is replaced, so the Microsoft adapter
+   * leaves the body alone on an update.
+   */
+  keepBody?: boolean;
 }
+
+/**
+ * `absent`: the event has no meeting. `pending`: asked for, not ready yet (read it again). `failed`: this account
+ * cannot have one. `ready`: here is the address. It lets someone into a call, so it is never logged.
+ */
+export type MeetingState =
+  | { status: "ready"; joinUrl: string }
+  | { status: "pending" }
+  | { status: "failed" }
+  | { status: "absent" };
 
 export interface EventWriteResult {
   eventId: string;
   /** For If-Match on the next change. Null if the provider did not return one. */
   etag: string | null;
+  /** Set by adapters that can attach meetings. */
+  meeting?: MeetingState;
 }
 
 export interface WriteOptions {
@@ -170,6 +193,8 @@ export interface CalendarProvider {
     input: EventInput,
     options?: WriteOptions,
   ): Promise<EventWriteResult>;
+  /** The meeting of an event Kalendr wrote, with its current etag. Throws `unsupported` where meetings do not exist. */
+  readMeeting(credentials: ProviderCredentials, calendarId: string, eventId: string): Promise<EventWriteResult & { meeting: MeetingState }>;
   /** A missing event counts as deleted. */
   deleteEvent(credentials: ProviderCredentials, calendarId: string, eventId: string, options?: WriteOptions): Promise<void>;
 

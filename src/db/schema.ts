@@ -339,6 +339,8 @@ export const tenants = pgTable("tenants", {
   pausedAt: timestamp("paused_at", { withTimezone: true, mode: "date" }),
   /** The business's look on public pages and emails (feature 13): accent colour, corner style, hide-badge flag. Checked on read by parseBrand; the logo and cover are media_assets rows. */
   brand: jsonb("brand").$type<Record<string, unknown>>().notNull().default({}),
+  /** The business's own social and web links, shown on its public pages. Checked on read by parseSocialLinks. */
+  socialLinks: jsonb("social_links").$type<unknown[]>().notNull().default([]),
   /** Set when the business registered through the guided flow (feature 11). Only these businesses get the setup checklist, the tour and the onboarding emails. */
   onboardingStartedAt: timestamp("onboarding_started_at", { withTimezone: true, mode: "date" }),
   /** Search and discovery (feature 29). Off until the owner switches it on: only then do search engines and the /explore directory see the business. */
@@ -433,6 +435,8 @@ export const memberships = pgTable("memberships", {
   summaryFrequency: varchar("summary_frequency", { length: 8 }),
   /** The first day of the last period a summary went out for, so a period is never sent twice. */
   summarySentFor: date("summary_sent_for", { mode: "string" }),
+  /** This person's default video app: google_meet, microsoft_teams, kalendr_video or none. Empty means Kalendr video. */
+  defaultConferencing: varchar("default_conferencing", { length: 20 }),
   invitedAt: timestamp("invited_at", { withTimezone: true, mode: "date" }),
   isActive: boolean("is_active").notNull().default(true),
   /** A custom role (feature 53) replaces the role's preset permissions; `role` stays the built-in base for second-factor and owner rules. */
@@ -453,6 +457,7 @@ export const memberships = pgTable("memberships", {
   check("memberships_quiet_hours_valid", sql`(${table.quietStartMinute} is null and ${table.quietEndMinute} is null) or (${table.quietStartMinute} between 0 and 1439 and ${table.quietEndMinute} between 0 and 1439 and ${table.quietStartMinute} <> ${table.quietEndMinute})`),
   check("memberships_digest_minute_valid", sql`${table.digestMinute} is null or ${table.digestMinute} between 0 and 1439`),
   check("memberships_summary_frequency_valid", sql`${table.summaryFrequency} is null or ${table.summaryFrequency} in ('off', 'weekly', 'monthly')`),
+  check("memberships_default_conferencing_valid", sql`${table.defaultConferencing} is null or ${table.defaultConferencing} in ('google_meet', 'microsoft_teams', 'kalendr_video', 'none')`),
 ]);
 
 /**
@@ -666,6 +671,8 @@ export const services = pgTable("services", {
   rescheduleRequestDays: smallint("reschedule_request_days").notNull().default(7),
   /** Who is given a booking (feature 20): `customer_chooses`, `any_available` (priority, then fair share) or `round_robin` (fair share only). */
   assignment: varchar("assignment", { length: 16 }).notNull().default("customer_chooses"),
+  /** Where a video visit of this service happens. Empty means each person's own default. */
+  conferencing: varchar("conferencing", { length: 20 }),
   /** When the customer has seen someone before and that person is free, give them the booking. */
   preferReturningPerson: boolean("prefer_returning_person").notNull().default(false),
   /** `appointment` is one person at a time; `class` is a group with seats (feature 18). */
@@ -703,6 +710,7 @@ export const services = pgTable("services", {
   check("services_kind_valid", sql`${table.kind} in ('appointment', 'class')`),
   check("services_class_capacity", sql`(${table.kind} = 'class' and ${table.capacity} between 1 and 500) or (${table.kind} = 'appointment' and ${table.capacity} is null)`),
   check("services_assignment_valid", sql`${table.assignment} in ('customer_chooses', 'any_available', 'round_robin')`),
+  check("services_conferencing_valid", sql`${table.conferencing} is null or ${table.conferencing} in ('google_meet', 'microsoft_teams', 'kalendr_video', 'none')`),
   check("services_after_booking_valid", sql`${table.afterBooking} in ('kalendr_page', 'redirect') and (${table.afterBooking} <> 'redirect' or ${table.redirectUrl} is not null)`),
   index("services_tenant_idx").on(table.tenantId),
 ]);
@@ -726,6 +734,8 @@ export const practitioners = pgTable("practitioners", {
   experienceYears: smallint("experience_years"),
   languages: varchar("languages", { length: 200 }),
   phone: varchar("phone", { length: 30 }),
+  /** Instagram, WhatsApp, a website and the like, shown on the person's public card. Checked on read by parseSocialLinks. */
+  socialLinks: jsonb("social_links").$type<unknown[]>().notNull().default([]),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
@@ -1134,6 +1144,10 @@ export const appointments = pgTable("appointments", {
   priceMinor: integer("price_minor"),
   /** How this visit happens, worked out from the chosen way of meeting: in_person, video (a call room) or phone. */
   deliveryMode: varchar("delivery_mode", { length: 10 }).notNull().default("in_person"),
+  /** Where a video visit happens: google_meet, microsoft_teams, kalendr_video or none. Chosen once, when first planned. */
+  meetingProvider: varchar("meeting_provider", { length: 20 }),
+  /** The Google Meet or Teams join address, once the staff calendar made it. One meeting per booking, kept for its life. */
+  meetingUrl: text("meeting_url"),
   /** How the visit happens: in_person, we_call, they_call, video or their_address. Empty on older bookings. */
   locationKind: varchar("location_kind", { length: 16 }),
   /** The customer's address when they chose their_address. Sealed with the record key. */
@@ -1192,6 +1206,7 @@ export const appointments = pgTable("appointments", {
   check("appointments_series_pair_ck", sql`(${table.seriesId} is null) = (${table.seriesIndex} is null)`),
   uniqueIndex("appointments_series_index_uq").on(table.tenantId, table.seriesId, table.seriesIndex).where(sql`${table.seriesId} is not null`),
   check("appointments_delivery_mode_valid", sql`${table.deliveryMode} in ('in_person', 'video', 'phone')`),
+  check("appointments_meeting_provider_valid", sql`${table.meetingProvider} is null or ${table.meetingProvider} in ('google_meet', 'microsoft_teams', 'kalendr_video', 'none')`),
   // The rebooked-from foreign key is checked against this on every delete, so it needs its own index.
   index("appointments_rebooked_from_idx").on(table.tenantId, table.rebookedFromId).where(sql`${table.rebookedFromId} is not null`),
   check("appointments_cancelled_by_valid", sql`${table.cancelledBy} is null or ${table.cancelledBy} in ('customer', 'staff', 'system')`),
@@ -2936,6 +2951,8 @@ export const calendarFeedTokens = pgTable("calendar_feed_tokens", {
     .references(() => tenants.id, { onDelete: "cascade" }),
   membershipId: text("membership_id").notNull(),
   tokenHash: varchar("token_hash", { length: 64 }).notNull(),
+  /** Leave customer names out of this person's feed, whatever the business's event text setting says. */
+  hideNames: boolean("hide_names").notNull().default(false),
   createdAt: createdAt(),
 }, (table) => [
   foreignKey({

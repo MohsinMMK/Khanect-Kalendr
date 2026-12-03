@@ -19,12 +19,13 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 
-import { pickSettingsSection, settingsHref, useSettingsSections, type SettingsSection } from "./settings-sections";
+import { isSettingsPageLink, pickSettingsSection, settingsHref, useSettingsSections, type SettingsEntry, type SettingsSection } from "./settings-sections";
 import { useNavLabel } from "./sidebar-nav";
 
 /**
- * The sidebar on the Settings page, in place of the app's own: a way back to the app on top, then the settings sections in
- * their four groups. Choosing a section changes the address, so the page and this list always agree.
+ * The sidebar on the Settings page, in place of the app's own: a way back to the app on top, then the settings entries in
+ * their groups. Choosing a section changes the address, so the page and this list always agree; an entry that is a page of
+ * its own is a link there.
  */
 export function SettingsSidebar({ backHref, clinicName }: { backHref: string; clinicName: string }) {
   const router = useRouter();
@@ -38,6 +39,12 @@ export function SettingsSidebar({ backHref, clinicName }: { backHref: string; cl
   function open(section: SettingsSection) {
     setOpenMobile(false);
     router.replace(settingsHref(section), { scroll: false });
+  }
+
+  /** A section opens in place. A page entry is already a link, so choosing it only closes the phone drawer. */
+  function choose(entry: SettingsEntry) {
+    if (isSettingsPageLink(entry)) setOpenMobile(false);
+    else open(entry.id);
   }
 
   return (
@@ -72,20 +79,24 @@ export function SettingsSidebar({ backHref, clinicName }: { backHref: string; cl
                   <HookSidebar
                     aria-label={group.title}
                     className="pt-1"
-                    items={group.items.map((item) => ({ id: `settings-${item.id}`, label: item.title, icon: item.icon }))}
-                    value={group.items.findIndex((item) => item.id === current)}
-                    onChange={(index) => { const item = group.items[index]; if (item) open(item.id); }}
+                    items={group.items.map((item) => ({ id: `settings-${item.id}`, label: item.title, icon: item.icon, href: isSettingsPageLink(item) ? item.href : undefined }))}
+                    value={group.items.findIndex((item) => !isSettingsPageLink(item) && item.id === current)}
+                    onChange={(index) => { const item = group.items[index]; if (item) choose(item); }}
                   />
                 ) : (
                   <SidebarMenu>
-                    {group.items.map((item) => (
-                      <SidebarMenuItem key={item.id}>
-                        <SidebarMenuButton tooltip={item.title} isActive={item.id === current} aria-current={item.id === current ? "page" : undefined} onClick={() => open(item.id)}>
-                          <item.icon aria-hidden="true" />
-                          <span>{item.title}</span>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    ))}
+                    {group.items.map((item) => {
+                      const link = isSettingsPageLink(item) ? item.href : null;
+                      const active = !link && item.id === current;
+                      return (
+                        <SidebarMenuItem key={item.id}>
+                          <SidebarMenuButton tooltip={item.title} isActive={active} aria-current={active ? "page" : undefined} render={link ? <Link href={link} /> : undefined} onClick={() => choose(item)}>
+                            <item.icon aria-hidden="true" />
+                            <span>{item.title}</span>
+                          </SidebarMenuButton>
+                        </SidebarMenuItem>
+                      );
+                    })}
                   </SidebarMenu>
                 )}
               </SidebarGroupContent>

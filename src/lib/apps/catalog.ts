@@ -1,24 +1,27 @@
 import { z } from "zod";
 
 import type { WebhookEventType } from "../api-scopes";
+import type { CalendarProviderName } from "../calendar-sync";
 
 /**
  * The Apps page's shapes (feature 55). Browser-safe: nothing here reaches a database or a secret. The server builds
  * these from the registry in code; the page only draws them.
  */
 
-export const appCategories = ["messaging", "crm", "analytics", "website", "calendar", "video", "payments", "developer"] as const;
+/** In the order the App store shows them. */
+export const appCategories = ["calendar", "video", "payments", "messaging", "analytics", "crm", "automation", "website", "developer"] as const;
 export type AppCategory = (typeof appCategories)[number];
 
 export const appCategoryLabels: Record<AppCategory, string> = {
-  messaging: "Messaging",
-  crm: "Customer records",
-  analytics: "Analytics",
-  website: "Website",
   calendar: "Calendars",
   video: "Video",
   payments: "Payments",
-  developer: "For developers",
+  messaging: "Messaging",
+  analytics: "Analytics",
+  crm: "CRM",
+  automation: "Automation",
+  website: "Website",
+  developer: "Developer",
 };
 
 /** One input the owner fills in when an app is installed or its settings change. */
@@ -37,13 +40,24 @@ export interface CredentialField {
   placeholder: string;
 }
 
-export type AppState = "available" | "active" | "paused" | "failing" | "uninstalling" | "connected" | "not_connected" | "unavailable";
+/**
+ * `default`: comes with Kalendr and is on without installing. `needs_keys`: the people who run this Kalendr have not added
+ * the other service's keys yet. `unavailable`: it cannot be used for another reason, said in the status line.
+ */
+export type AppState = "available" | "active" | "paused" | "failing" | "uninstalling" | "connected" | "not_connected" | "unavailable" | "default" | "needs_keys";
+
+/** Whether the business has this app now, so it belongs under Installed. */
+export function isAppInstalled(state: AppState): boolean {
+  return state === "active" || state === "connected" || state === "paused" || state === "failing" || state === "uninstalling" || state === "default";
+}
 
 /** An app that installs from this page, or an existing connection that is managed in its own settings. */
 export interface AppCard {
   key: string;
   name: string;
   tagline: string;
+  /** A few sentences for the app's own panel. */
+  description: string;
   category: AppCategory;
   /** `native` apps install here; `connected` ones are the integrations built earlier, listed so they are found in one place. */
   kind: "native" | "connected";
@@ -52,8 +66,10 @@ export interface AppCard {
   statusText: string | null;
   /** What it sends or reads, in plain words. Shown before install. */
   dataSent: string[];
-  /** For a connected integration: the settings section that manages it, and what the button says. */
+  /** For a connected integration: the settings section or page that manages it, and what the button says. */
   manage: { section?: string; href?: string; label: string } | null;
+  /** Set for the calendar entries, which each person connects from the app's own panel. */
+  calendar?: CalendarProviderName | "feed";
   /** True when the plan does not include it. */
   needsUpgrade: boolean;
 }
@@ -67,7 +83,6 @@ export interface AppEventView {
 }
 
 export interface AppDetail extends AppCard {
-  description: string;
   credentialFields: CredentialField[];
   settingFields: SettingField[];
   /** Saved choices. Never a secret. */

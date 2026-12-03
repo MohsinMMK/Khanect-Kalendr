@@ -24,6 +24,8 @@ const grantSchema = z.object({
   email: z.string(),
   name: z.string(),
   verified: z.boolean(),
+  /** Whether this pretend account has a profile photo. */
+  picture: z.boolean().optional(),
   exp: z.number(),
 });
 export type DevGrant = z.infer<typeof grantSchema>;
@@ -37,7 +39,7 @@ function sign(payload: string): string {
 }
 
 /** One value that serves as both the authorization code and the access token. Lives 10 minutes. */
-export function issueDevGrant(input: { email: string; name: string; verified: boolean }, now: number = Date.now()): string {
+export function issueDevGrant(input: Omit<DevGrant, "exp">, now: number = Date.now()): string {
   const payload = Buffer.from(JSON.stringify({ ...input, exp: now + 10 * 60_000 })).toString("base64url");
   return `${payload}.${sign(payload)}`;
 }

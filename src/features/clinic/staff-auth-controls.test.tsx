@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -114,10 +114,9 @@ describe("staff sign-in options", () => {
     await user.type(screen.getByLabelText("Password"), "a-long-example-password");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
     expect(mocks.replace).not.toHaveBeenCalled();
-    await user.type(await screen.findByLabelText("Authenticator code"), "123456");
-    await user.click(screen.getByRole("button", { name: "Verify" }));
+    await user.type(await screen.findByRole("textbox", { name: "Authenticator code" }), "123456");
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/dashboard"));
     expect(mocks.verifyTotp).toHaveBeenCalledWith({ code: "123456" });
-    expect(mocks.replace).toHaveBeenCalledWith("/dashboard");
   });
 
   it("accepts a backup code instead and keeps the person on the code step after a wrong one", async () => {
@@ -129,12 +128,19 @@ describe("staff sign-in options", () => {
     await user.type(screen.getByLabelText("Password"), "a-long-example-password");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
     await user.click(await screen.findByRole("button", { name: "Use a backup code" }));
-    await user.type(screen.getByLabelText("Backup code"), "abcd-1234");
-    await user.click(screen.getByRole("button", { name: "Verify" }));
+    const first = screen.getByRole("textbox", { name: "Backup code" });
+    expect(first).toHaveAttribute("autocapitalize", "none");
+    // Pasted as it was saved, dash and all. The case is kept: the code is checked exactly as written.
+    await user.click(first);
+    await user.paste("aB3dE-f6Gh9");
     expect(await screen.findByRole("alert")).toHaveTextContent("That backup code did not work");
+    expect(mocks.verifyBackupCode).toHaveBeenCalledWith({ code: "aB3dE-f6Gh9" });
     expect(mocks.replace).not.toHaveBeenCalled();
-    await user.click(screen.getByRole("button", { name: "Verify" }));
-    expect(mocks.replace).toHaveBeenCalledWith("/dashboard");
+    await waitFor(() => expect(first).toHaveFocus());
+    expect(first).toHaveValue("");
+    await user.keyboard("Zz9yX8wW7v");
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/dashboard"));
+    expect(mocks.verifyBackupCode).toHaveBeenLastCalledWith({ code: "Zz9yX-8wW7v" });
   });
 
   it("explains an error the provider sent back", () => {

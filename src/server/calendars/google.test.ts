@@ -309,3 +309,62 @@ describe("webhook token check", () => {
     expect(webhookTokenMatches("anything", "")).toBe(false);
   });
 });
+
+describe("google adapter: Google Meet", () => {
+  const input = { title: "Busy", start: "2026-11-20T04:30:00Z", end: "2026-11-20T05:30:00Z", timezone: "Asia/Kolkata", idempotencyKey: "kalendr:appt-1:sel-1" };
+  const conference = { app: "google_meet" as const, requestId: "request-for-appt-1" };
+  const ready = {
+    id: "evt-1", etag: '"2"', hangoutLink: "https://meet.google.com/abc-defg-hij",
+    conferenceData: { entryPoints: [{ entryPointType: "video", uri: "https://meet.google.com/abc-defg-hij" }], createRequest: { status: { statusCode: "success" } } },
+  };
+
+  it("asks for a Meet room with conferenceDataVersion=1 and reads the link back", async () => {
+    const { provider, requests } = setup(() => json(200, ready));
+    const result = await provider.createEvent(credentials, "primary", { ...input, conference });
+    const sent = requests[0] as HttpRequest;
+    expect(query(sent).get("conferenceDataVersion")).toBe("1");
+    expect(query(sent).get("fields")).toContain("hangoutLink");
+    expect(query(sent).get("fields")).toContain("conferenceData");
+    expect(sent.json).toMatchObject({ conferenceData: { createRequest: { requestId: "request-for-appt-1", conferenceSolutionKey: { type: "hangoutsMeet" } } } });
+    expect(result).toEqual({ eventId: "evt-1", etag: '"2"', meeting: { status: "ready", joinUrl: "https://meet.google.com/abc-defg-hij" } });
+  });
+
+  it("writes an ordinary event with no conference fields at all", async () => {
+    const { provider, requests } = setup(() => json(200, eventWritten));
+    const result = await provider.createEvent(credentials, "primary", input);
+    expect(query(requests[0] as HttpRequest).has("conferenceDataVersion")).toBe(false);
+    expect(requests[0]?.json).not.toHaveProperty("conferenceData");
+    expect(result.meeting).toBeUndefined();
+  });
+
+  it("repeats the same event id and request id on a retry, and reads the first event's meeting on a 409", async () => {
+    const responses = [json(409, {}), json(200, ready), json(409, {}), json(200, ready)];
+    const { provider, requests } = setup(() => responses.shift() ?? json(500));
+    const first = await provider.createEvent(credentials, "primary", { ...input, conference });
+    const second = await provider.createEvent(credentials, "primary", { ...input, conference });
+    const posts = requests.filter((request) => request.method === "POST").map((request) => request.json as { id: string; conferenceData: { createRequest: { requestId: string } } });
+    expect(posts).toHaveLength(2);
+    expect(posts[1]!.id).toBe(posts[0]!.id);
+    expect(posts[1]!.conferenceData.createRequest.requestId).toBe(posts[0]!.conferenceData.createRequest.requestId);
+    expect(second).toEqual(first);
+    expect(query(requests[1] as HttpRequest).get("fields")).toContain("conferenceData");
+  });
+
+  it.each([
+    ["pending", { id: "e", conferenceData: { createRequest: { status: { statusCode: "pending" } } } }, { status: "pending" }],
+    ["failure", { id: "e", conferenceData: { createRequest: { status: { statusCode: "failure" } } } }, { status: "failed" }],
+    ["no meeting", { id: "e" }, { status: "absent" }],
+  ])("reads a %s createRequest", async (_name, body, meeting) => {
+    const { provider, requests } = setup(() => json(200, body));
+    await expect(provider.readMeeting(credentials, "primary", "e")).resolves.toMatchObject({ meeting });
+    expect(requests[0]?.method).toBe("GET");
+    expect(query(requests[0] as HttpRequest).get("fields")).not.toMatch(/summary|description|attendees/);
+  });
+
+  it("leaves the meeting alone on an update that does not ask for one", async () => {
+    const { provider, requests } = setup(() => json(200, eventWritten));
+    await provider.updateEvent(credentials, "primary", "evt-1", input);
+    expect(query(requests[0] as HttpRequest).has("conferenceDataVersion")).toBe(false);
+    expect(requests[0]?.json).not.toHaveProperty("conferenceData");
+  });
+});

@@ -21,6 +21,8 @@ import { demoAppointments } from "@/lib/demo-data";
 import type { Appointment, Patient, TimeSlot } from "@/lib/domain";
 import type { TermWords } from "@/lib/terminology";
 import type { CustomFieldValue, CustomFieldValues } from "@/lib/visit-fields";
+import type { LocationOptionKind } from "@/lib/service-setup";
+import { deskDefaultWay, meetLabel, waysOfferedAt } from "@/features/booking/booking-options";
 
 import { clinicDayBounds, useCatalogLookups } from "./clinic-catalog";
 import { appointmentDay, appointmentTime } from "./clinic-format";
@@ -98,10 +100,11 @@ export function NewVisitProvider({ children }: { children: ReactNode }) {
   );
 }
 
-function bookingProperties(t: TermWords, manyLocations: boolean): BuiltInProperty[] {
+function bookingProperties(t: TermWords, manyLocations: boolean, askHow: boolean): BuiltInProperty[] {
   return [
     { id: "service", label: "Service", icon: "layers", required: true },
     ...(manyLocations ? [{ id: "location", label: "Location", icon: "map-pin", required: true } as BuiltInProperty] : []),
+    ...(askHow ? [{ id: "how", label: "How", icon: "phone", required: true } as BuiltInProperty] : []),
     { id: "practitioner", label: t.Practitioner, icon: "stethoscope" },
     { id: "date", label: "Date", icon: "calendar", required: true },
     { id: "time", label: "Time", icon: "clock", required: true },
@@ -131,6 +134,8 @@ function NewVisitForm({ prefill, onDone }: { prefill: NewVisitPrefill; onDone: (
   const [source, setSource] = useState<DeskSource>(prefill.source ?? "desk");
   const [locationId, setLocationId] = useState(catalog.locations.some((item) => item.id === prefill.locationId) ? prefill.locationId! : catalog.locations[0]?.id ?? "");
   const [serviceId, setServiceId] = useState(prefill.serviceId ?? "");
+  const [wayKind, setWayKind] = useState<LocationOptionKind | "">("");
+  const [address, setAddress] = useState("");
   const [practitionerId, setPractitionerId] = useState(prefill.practitionerId ?? "");
   const [date, setDate] = useState(firstDate);
   const [slotKey, setSlotKey] = useState(prefill.startsAt ? `${prefill.startsAt}|${prefill.practitionerId ?? ""}|${prefill.resourceId ?? ""}` : "");
@@ -144,11 +149,21 @@ function NewVisitForm({ prefill, onDone }: { prefill: NewVisitPrefill; onDone: (
   const upgrade = useUpgradePrompt();
   const discount = useBookingDiscount();
 
-  const properties = useVisitProperties(bookingProperties(t, catalog.locations.length > 1));
   const patient = patients.find((item) => item.id === patientId);
   const patientType = newCustomer || !patient || !appointments.some((item) => item.patientId === patient.id) ? "new" : "returning";
-  const services = catalog.services.filter((item) => item.patientTypes.includes(patientType) && (!item.locationIds.length || item.locationIds.includes(locationId)));
+  // Only services that can really be booked somewhere; picking one moves to a branch that offers it.
+  const services = catalog.services.filter((item) => item.patientTypes.includes(patientType) && catalog.locations.some((place) => waysOfferedAt(item, place.id).length > 0));
   const service = services.find((item) => item.id === serviceId);
+  const offeringLocations = service ? catalog.locations.filter((place) => waysOfferedAt(service, place.id).length > 0) : catalog.locations;
+  const ways = service ? waysOfferedAt(service, locationId) : [];
+  const way = ways.find((item) => item.kind === wayKind) ?? deskDefaultWay(ways);
+  // A service this branch doesn't offer (just picked, or opened from elsewhere) moves to the first branch that does.
+  if (service && ways.length === 0 && offeringLocations[0] && offeringLocations[0].id !== locationId) {
+    setLocationId(offeringLocations[0].id);
+    setSlotKey("");
+  }
+  const askHow = ways.length > 1 || way?.kind === "their_address";
+  const properties = useVisitProperties(bookingProperties(t, catalog.locations.length > 1, askHow));
   const people = catalog.practitioners.filter((item) => (!service || service.practitionerIds.includes(item.id)) && (!item.locationIds.length || item.locationIds.includes(locationId)) && item.isActive !== false);
   const walkIn = source === "walk_in";
   const openingsDate = walkIn ? todayKey : date;
@@ -192,6 +207,8 @@ function NewVisitForm({ prefill, onDone }: { prefill: NewVisitPrefill; onDone: (
       if (database && !walkIn && !person.email.includes("@")) return "Enter an email address.";
     }
     if (!service) return "Choose a service.";
+    if (!way) return `This service is not offered at this location.`;
+    if (way.kind === "their_address" && address.trim().length < 5) return "Enter the address to visit.";
     if (!slot) return "Choose a time.";
     return "";
   }
@@ -229,6 +246,8 @@ function NewVisitForm({ prefill, onDone }: { prefill: NewVisitPrefill; onDone: (
             practitionerId: slot.practitionerId,
             startsAt: slot.startsAt,
             source,
+            // Services set up with ways of meeting send the one chosen here; older services book as before.
+            ...(service.locationOptions?.length && way ? { locationChoice: { kind: way.kind, ...(way.kind === "their_address" ? { detail: address.trim() } : {}) } } : {}),
             ...limitOverride.takeBody(),
             ...discount.body(),
             ...(reason.trim() ? { reasonForVisit: reason.trim() } : {}),
@@ -319,7 +338,7 @@ function NewVisitForm({ prefill, onDone }: { prefill: NewVisitPrefill; onDone: (
             empty={`No services for ${patientType === "new" ? `a new ${t.customer}` : `a returning ${t.customer}`}`}
             value={service ? { id: service.id, label: service.name, detail: `${service.durationMinutes} min` } : undefined}
             choices={services.map((item) => ({ id: item.id, label: item.name, detail: [`${item.durationMinutes} min`, item.priceLabel].filter(Boolean).join(" · ") }))}
-            onPick={(id) => { setServiceId(id); setSlotKey(""); }}
+            onPick={(id) => { setServiceId(id); setSlotKey(""); setWayKind(""); }}
           />
         );
       case "location": {
@@ -328,13 +347,29 @@ function NewVisitForm({ prefill, onDone }: { prefill: NewVisitPrefill; onDone: (
           <ChoiceField
             label={property.label}
             placeholder="Choose a location"
-            empty="No locations"
+            empty="No locations offer this service"
             value={location ? { id: location.id, label: location.name } : undefined}
-            choices={catalog.locations.map((item) => ({ id: item.id, label: item.name, detail: item.city }))}
-            onPick={(id) => { setLocationId(id); setSlotKey(""); }}
+            choices={offeringLocations.map((item) => ({ id: item.id, label: item.name, detail: item.city }))}
+            onPick={(id) => { setLocationId(id); setSlotKey(""); setWayKind(""); }}
           />
         );
       }
+      case "how":
+        return (
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <ChoiceField
+              label={property.label}
+              placeholder="Choose how"
+              empty="Not offered here"
+              value={way ? { id: way.kind, label: meetLabel(way.kind) } : undefined}
+              choices={ways.map((item) => ({ id: item.kind, label: meetLabel(item.kind) }))}
+              onPick={(id) => setWayKind(id as LocationOptionKind)}
+            />
+            {way?.kind === "their_address" ? (
+              <Input size="sm" aria-label="Address to visit" className={inlineInputClass} placeholder="Address to visit" maxLength={300} value={address} onChange={(event) => setAddress(event.target.value)} />
+            ) : null}
+          </div>
+        );
       case "practitioner":
         return (
           <ChoiceField

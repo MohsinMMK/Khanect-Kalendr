@@ -8,6 +8,7 @@ import { TextareaField, TextField } from "@/components/form-fields";
 import { WorkspaceFrame, WorkspacePage } from "@/components/workspace-page";
 import { PersonAvatar } from "@/components/person-avatar";
 import { PersonPhotoField } from "@/components/person-photo-field";
+import { draftsFromLinks, linksFromDrafts, SocialLinksEditor, type SocialLinkDraft } from "@/components/social/social-links-editor";
 import { RowButton } from "@/components/row-button";
 import { ExpandingSearch } from "@/components/expanding-search";
 import { StatusBadge } from "@/components/status-badge";
@@ -38,6 +39,7 @@ import { useBusinessProfile, useTerms } from "@/features/terms/business-profile-
 import { isClinicalBusinessType } from "@/lib/business-types";
 import { practitionerInitials } from "@/lib/clinic-slug";
 import type { Practitioner } from "@/lib/domain";
+import type { SocialLink } from "@/lib/social-links";
 import { savePreviewDoctor } from "@/lib/preview-doctors";
 import { timingSummary, type TimingResult } from "@/lib/timing-automation";
 import { draftFromRules, draftToHoursBody, draftToRules, formatHoursSummary, type AvailabilityRuleSlice, type HoursDraft } from "@/lib/working-hours";
@@ -229,6 +231,7 @@ function DoctorForm({ doctor, savedRules, onClose, onInvite }: {
   const [languages, setLanguages] = useState(doctor?.languages ?? "");
   const [bio, setBio] = useState(doctor?.bio ?? "");
   const [phone, setPhone] = useState(doctor?.phone ?? "");
+  const [links, setLinks] = useState<SocialLinkDraft[]>(() => draftsFromLinks(doctor?.socialLinks));
   const [email, setEmail] = useState("");
   const [attach, setAttach] = useState(false);
   const [locationIds, setLocationIds] = useState(doctor?.locationIds ?? catalog.locations.map((location) => location.id));
@@ -247,7 +250,7 @@ function DoctorForm({ doctor, savedRules, onClose, onInvite }: {
   const loginEmail = doctor ? catalog.snapshot?.team.find((member) => member.practitionerId === doctor.id)?.email : undefined;
   const canInvite = catalog.database && !isNew && !loginEmail && doctor?.isActive !== false;
 
-  function savePreview() {
+  function savePreview(socialLinks: SocialLink[]) {
     const id = doctor?.id ?? `practitioner_${crypto.randomUUID().slice(0, 8)}`;
     const stored = savePreviewDoctor({
       id,
@@ -264,6 +267,7 @@ function DoctorForm({ doctor, savedRules, onClose, onInvite }: {
       experienceYears,
       languages: languages.trim() || null,
       phone: phone.trim() || null,
+      socialLinks,
       locationIds,
       serviceIds,
     });
@@ -274,7 +278,7 @@ function DoctorForm({ doctor, savedRules, onClose, onInvite }: {
     return timing;
   }
 
-  async function saveToDatabase() {
+  async function saveToDatabase(socialLinks: SocialLink[]) {
     const profile = {
       name: name.trim(),
       title: title.trim(),
@@ -285,6 +289,7 @@ function DoctorForm({ doctor, savedRules, onClose, onInvite }: {
       experienceYears,
       languages,
       phone,
+      socialLinks,
       locationIds,
       serviceIds,
       ...(photo !== (doctor?.photoUrl ?? null) ? { photoDataUrl: photo } : {}),
@@ -316,10 +321,12 @@ function DoctorForm({ doctor, savedRules, onClose, onInvite }: {
     if (locationIds.length === 0) { setError(`Choose at least one ${t.location}.`); return; }
     if (serviceIds.length === 0) { setError("Choose at least one service."); return; }
     if (hours.days.length === 0) { setError("Choose at least one working day."); return; }
+    const checkedLinks = linksFromDrafts(links);
+    if (!checkedLinks.ok) { setLinks(checkedLinks.drafts); setError("Check the links under Social links."); return; }
     setPending(true);
     setError("");
     try {
-      const timing = catalog.database ? await saveToDatabase() : savePreview();
+      const timing = catalog.database ? await saveToDatabase(checkedLinks.links) : savePreview(checkedLinks.links);
       if (catalog.database) await staff?.refresh();
       toastManager.add({ title: `${name.trim()} saved`, description: hoursChanged && !isNew ? timingSummary(timing) : undefined, type: "success" });
       onClose();
@@ -385,6 +392,12 @@ function DoctorForm({ doctor, savedRules, onClose, onInvite }: {
             <TextField label="Languages" optional placeholder="English, Hindi" value={languages} onChange={(event) => setLanguages(event.target.value)} maxLength={200} />
           </div>
           <TextareaField label="Short bio" optional value={bio} onChange={(event) => setBio(event.target.value)} maxLength={600} />
+        </FormSection>
+
+        <Separator />
+
+        <FormSection title="Social links">
+          <SocialLinksEditor value={links} onChange={setLinks} disabled={pending} />
         </FormSection>
 
         <Separator />

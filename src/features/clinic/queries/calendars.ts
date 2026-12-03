@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
+  appleCalendarsSchema,
   calendarOverviewSchema,
   feedCreatedSchema,
   type AppleConnectInput,
+  type AppleLoginInput,
   type CalendarOverview,
   type ConflictAction,
   type EventTextSetting,
@@ -58,6 +60,17 @@ export function isVersionConflict(error: unknown): boolean {
   return error instanceof StaffApiError && error.code === "version_conflict";
 }
 
+/** Signs in to iCloud and lists the calendars. Nothing is saved. */
+export function useCheckApple() {
+  return useMutation({
+    mutationFn: async (input: AppleLoginInput) => {
+      const parsed = appleCalendarsSchema.safeParse(await staffMutation<unknown>("/api/staff/calendars/connect/apple/check", "POST", input));
+      if (!parsed.success) throw new StaffApiError(unreadable);
+      return parsed.data;
+    },
+  });
+}
+
 export function useConnectApple() {
   const client = useQueryClient();
   return useMutation({
@@ -86,6 +99,10 @@ export function useSaveEventText() {
 export function useResolveConflict() {
   return useOverviewMutation(({ id, action }: { id: string; action: ConflictAction["action"] }) =>
     staffMutation<unknown>(`/api/staff/calendars/conflicts/${id}`, "POST", { action }));
+}
+
+export function useSetFeedHideNames() {
+  return useOverviewMutation((hideNames: boolean) => staffMutation<unknown>("/api/staff/calendars/feed", "PATCH", { hideNames }));
 }
 
 /** Makes (or replaces) the private feed address. The address is in the answer once; the cache only learns the feed is on. */

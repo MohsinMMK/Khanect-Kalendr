@@ -49,6 +49,7 @@ import { DevicesPanel } from "./devices-panel";
 import { PortalOffers } from "./portal-offers";
 import { PortalShell } from "./portal-shell";
 import { SavedPeopleList } from "./saved-people";
+import { PortalMeetingLink } from "../video/portal-meeting-link";
 
 const previewTimezone = "Asia/Kolkata";
 
@@ -310,6 +311,7 @@ function VisitList({ title, empty, visits, nameOf }: {
                     <p className="text-xs text-muted-foreground">{visit.practitionerName} · {visit.clinicName}{visit.locationName ? `, ${visit.locationName}` : ""}</p>
                   </div>
                   <StatusBadge tone={appointmentStatusTone(status)}>{status === "requested" ? `Waiting for ${t.business}` : statusLabel(status)}</StatusBadge>
+                  <PortalMeetingLink clinicSlug={visit.clinicSlug} visitId={visit.id} status={visit.status} />
                   {visit.href ? <Button variant="outline" size="sm" render={<Link href={visit.href} />}>Manage</Button> : null}
                 </li>
               );

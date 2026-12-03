@@ -263,3 +263,46 @@ describe("microsoft adapter: subscriptions", () => {
     await expect(provider.watch(fresh, "c", { ...watchRequest, callbackUrl: "http://x.test" })).rejects.toMatchObject({ kind: "invalid" });
   });
 });
+
+describe("microsoft adapter: Teams meetings", () => {
+  const input = { title: "Busy", description: "Open in Kalendr", start: "2026-11-20T04:30:00Z", end: "2026-11-20T05:30:00Z", timezone: "Asia/Kolkata", idempotencyKey: "kalendr:appt-1:sel-1" };
+  const conference = { app: "microsoft_teams" as const, requestId: "request-for-appt-1" };
+  const online = { id: "AAMkEvt1", changeKey: "k1", isOnlineMeeting: true, onlineMeeting: { joinUrl: "https://teams.microsoft.com/l/meetup-join/abc" } };
+
+  it("asks for a Teams meeting and reads the join address, with the same transaction id on a retry", async () => {
+    const { provider, requests } = build(undefined, () => json(201, online));
+    const result = await provider.createEvent(fresh, "AAMkCal1", { ...input, conference });
+    await provider.createEvent(fresh, "AAMkCal1", { ...input, conference });
+    expect(requests[0]?.json).toMatchObject({ isOnlineMeeting: true, onlineMeetingProvider: "teamsForBusiness" });
+    const ids = requests.map((request) => (request.json as { transactionId: string }).transactionId);
+    expect(ids[1]).toBe(ids[0]);
+    expect(result.meeting).toEqual({ status: "ready", joinUrl: "https://teams.microsoft.com/l/meetup-join/abc" });
+  });
+
+  it("writes an ordinary event without the online meeting fields", async () => {
+    const { provider, requests } = build(undefined, () => json(201, eventCreated));
+    const result = await provider.createEvent(fresh, "AAMkCal1", input);
+    expect(requests[0]?.json).not.toHaveProperty("isOnlineMeeting");
+    expect(result.meeting).toBeUndefined();
+  });
+
+  it("never replaces the body of a meeting on update, which would turn the meeting off", async () => {
+    const { provider, requests } = build(undefined, () => json(200, online));
+    await provider.updateEvent(fresh, "AAMkCal1", "AAMkEvt1", { ...input, keepBody: true });
+    await provider.updateEvent(fresh, "AAMkCal1", "AAMkEvt1", { ...input, conference });
+    await provider.updateEvent(fresh, "AAMkCal1", "AAMkEvt1", input);
+    expect(requests[0]?.json).not.toHaveProperty("body");
+    expect(requests[1]?.json).not.toHaveProperty("body");
+    expect(requests[2]?.json).toHaveProperty("body");
+  });
+
+  it.each([
+    ["still being made", { id: "e", isOnlineMeeting: true, onlineMeeting: null }, { status: "pending" }],
+    ["refused by a personal account", { id: "e", isOnlineMeeting: false, onlineMeeting: null }, { status: "failed" }],
+    ["ready", online, { status: "ready" }],
+  ])("reads a meeting that is %s", async (_name, body, meeting) => {
+    const { provider, requests } = build(undefined, () => json(200, body));
+    await expect(provider.readMeeting(fresh, "AAMkCal1", "e")).resolves.toMatchObject({ meeting });
+    expect(requests[0]?.url).toBe("https://graph.microsoft.com/v1.0/me/events/e?$select=id,changeKey,isOnlineMeeting,onlineMeeting");
+  });
+});

@@ -20,7 +20,7 @@ export async function GET(request: Request, context: { params: Promise<{ provide
     back.searchParams.set("error", result.reason === "unverified" ? "provider_unverified" : "provider_failed");
   } else {
     try {
-      headers.append("set-cookie", proofSetCookie(await providerProof({ email: result.email, name: result.name, method: provider as SignUpProvider })));
+      headers.append("set-cookie", proofSetCookie(await providerProof({ ...result, method: provider })));
     } catch (error: unknown) {
       back.searchParams.set("error", error instanceof ApiError && error.code === "email_taken" ? "email_taken" : "provider_failed");
     }

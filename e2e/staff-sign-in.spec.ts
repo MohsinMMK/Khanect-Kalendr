@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { hashPassword } from "better-auth/crypto";
 
-import { linkFromEmail, signIn, unique, withOwnerDatabase } from "./support/journey";
+import { linkFromEmail, signIn, unique, withOwnerDatabase, typeCode } from "./support/journey";
 import { freshCode, recallSecret } from "./support/second-factor";
 
 /**
@@ -48,7 +48,7 @@ async function continueWith(page: Page, provider: "Google" | "Microsoft", email:
   await page.getByRole("button", { name: `Continue with ${provider}` }).click();
   await page.waitForURL(/\/api\/dev-oauth\/authorize/);
   await page.getByRole("textbox", { name: "Email" }).fill(email);
-  if (!verified) await page.getByRole("checkbox").uncheck();
+  if (!verified) await page.getByRole("checkbox", { name: "The provider says this email is verified" }).uncheck();
   await page.getByRole("button", { name: "Continue" }).click();
 }
 
@@ -76,6 +76,11 @@ test("a receptionist who types the address of a page their role doesn't include 
   // Their role opens the front desk's pages and not the business's marketing, settings or activity log.
   await page.goto("/messages");
   await expect(page).toHaveURL(/\/messages/);
+  // Apps opens so they can connect their own calendar, without the controls that install or remove apps.
+  await page.goto("/apps");
+  await expect(page.getByText(/Installing and removing apps needs permission/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Install Slack" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Details Slack" })).toBeVisible();
   for (const path of ["/campaigns", "/settings", "/activity", "/spam", "/records"]) {
     await page.goto(path);
     await expect(page, path).toHaveURL(/\/access-denied\?reason=permission/);
@@ -202,8 +207,7 @@ test("the security policy asks for a fresh code after ten minutes", async ({ pag
   await toggle.click();
   const dialog = page.getByRole("dialog", { name: "Confirm it's you" });
   await expect(dialog).toBeVisible();
-  await dialog.getByLabel("Authenticator code").fill(await freshCode(recallSecret(email)!));
-  await dialog.getByRole("button", { name: "Confirm" }).click();
+  await typeCode(dialog, "Authenticator code", await freshCode(recallSecret(email)!));
   await expect(dialog).toBeHidden();
   await expect(toggle).toBeChecked();
   // Put it back so later journeys are unaffected.

@@ -85,6 +85,13 @@ describe("staff video visit", () => {
     expect(sent.headers["Idempotency-Key"]).toBeTruthy();
   });
 
+  it("gives staff the Google Meet link instead of a room to start", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ data: { ...waitingView, meeting: { app: "google_meet", joinUrl: "https://meet.google.com/abc-defg-hij", awaitingApproval: false } } }) }) as Response));
+    render(<StaffVisit appointmentId="a1" />);
+    expect(await screen.findByRole("link", { name: /Join Google Meet/ })).toHaveAttribute("href", "https://meet.google.com/abc-defg-hij");
+    expect(screen.queryByRole("button", { name: "Start the call" })).not.toBeInTheDocument();
+  });
+
   it("shows an error with a way to retry", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("offline"); }));
     render(<StaffVisit appointmentId="a1" />);

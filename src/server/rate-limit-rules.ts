@@ -342,6 +342,12 @@ export const rateLimitRules = {
     windowSeconds: minute,
     message: "Too many attempts with an app secret. Wait a moment and try again.",
   },
+  // Each try signs in to iCloud with whatever was typed, so one person cannot use this server to guess passwords.
+  "calendar_apple.member": {
+    limit: 10,
+    windowSeconds: 10 * minute,
+    message: "Too many tries at connecting Apple Calendar. Wait a few minutes and try again.",
+  },
   "calendar_feed.ip": {
     limit: 60,
     windowSeconds: minute,

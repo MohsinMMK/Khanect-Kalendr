@@ -10,7 +10,7 @@ import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/c
 import { Switch } from "@/components/ui/switch";
 import { toastManager } from "@/components/ui/toast";
 import { useTerms } from "@/features/terms/business-profile-context";
-import { calendarProviderLabels, type CalendarConnectionView, type CalendarSelectionView, type ConnectionStatus, type SelectionPatch } from "@/lib/calendar-sync";
+import { CALENDAR_POLL_MINUTES, calendarProviderLabels, type CalendarConnectionView, type CalendarSelectionView, type ConnectionStatus, type SelectionPatch } from "@/lib/calendar-sync";
 
 import { ConfirmDialog, touchTarget } from "./calendar-confirm";
 import { connectPath, isVersionConflict, useChangeSelection, useDisconnectCalendar } from "./queries/calendars";
@@ -53,6 +53,15 @@ function CalendarRow({ calendar, editable, busy, onChange }: {
         onCheckedChange={(blocksAvailability) => onChange({ blocksAvailability, version: calendar.version })} />
     </li>
   );
+}
+
+/** Why a calendar needs signing in again, in words the person can act on. */
+function reconnectHint(connection: CalendarConnectionView, appointments: string): string {
+  if (connection.provider !== "apple") return `Sign in again so ${appointments} keep syncing.`;
+  if (connection.lastErrorCode === "bad_login") {
+    return "Apple refused the password. Make a new app-specific password (two-factor authentication must be on) and reconnect.";
+  }
+  return "Apple stopped accepting the app-specific password. It was removed, or your Apple password changed, which cancels all of them. Make a new one and reconnect.";
 }
 
 /** One connected account: who and how it is doing, which calendars block time, where new bookings go, and disconnecting. */
@@ -105,9 +114,11 @@ export function ConnectionCard({ connection, onReconnectApple }: { connection: C
           {connection.accountEmail ?? "Account"}{connection.mine ? "" : ` · ${connection.ownerName}'s calendar. Only they can change it.`}
         </p>
         {connection.status === "needs_reconnect" ? (
-          <p className="text-xs">Sign in again so {t.appointments} keep syncing.</p>
+          <p className="text-xs">{reconnectHint(connection, t.appointments)}</p>
         ) : connection.status === "pending" ? (
           <p className="text-xs text-muted-foreground">Checking the login. This takes a few seconds.</p>
+        ) : connection.provider === "apple" ? (
+          <p className="text-xs text-muted-foreground">New {t.appointments} are written within moments. Your own events are read every {CALENDAR_POLL_MINUTES} minutes.</p>
         ) : null}
       </div>
 

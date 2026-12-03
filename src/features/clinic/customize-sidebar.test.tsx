@@ -58,7 +58,9 @@ describe("the sidebar editor", () => {
 
   it("only offers an entry's switch when it can be hidden", () => {
     renderEditor();
-    expect(screen.getByRole("switch", { name: "Show Offers in the sidebar" })).toBeChecked();
+    expect(screen.getByRole("switch", { name: "Show Billing in the sidebar" })).toBeChecked();
+    // Pages that Settings lists are off until the business puts them back.
+    expect(screen.getByRole("switch", { name: "Show Offers in the sidebar" })).not.toBeChecked();
     for (const locked of ["Settings", "Help"]) {
       expect(screen.queryByRole("switch", { name: `Show ${locked} in the sidebar` })).not.toBeInTheDocument();
       expect(screen.getByRole("img", { name: `${locked} is always shown` })).toBeInTheDocument();
@@ -99,10 +101,21 @@ describe("the sidebar editor", () => {
   it("hides and shows an entry", async () => {
     renderEditor();
     const user = userEvent.setup();
+    const billing = screen.getByRole("switch", { name: "Show Billing in the sidebar" });
+    await user.click(billing);
+    await waitFor(() => expect(lastSaved()?.lists?.entries?.hidden).toEqual(["billing"]));
+    expect(billing).not.toBeChecked();
+    await user.click(billing);
+    await waitFor(() => expect(lastSaved()).toEqual({}));
+  });
+
+  it("puts a page back in the sidebar, and takes it out again", async () => {
+    renderEditor();
+    const user = userEvent.setup();
     const offers = screen.getByRole("switch", { name: "Show Offers in the sidebar" });
     await user.click(offers);
-    await waitFor(() => expect(lastSaved()?.lists?.entries?.hidden).toEqual(["offers"]));
-    expect(offers).not.toBeChecked();
+    await waitFor(() => expect(lastSaved()?.options).toEqual({ "show-offers": true }));
+    expect(offers).toBeChecked();
     await user.click(offers);
     await waitFor(() => expect(lastSaved()).toEqual({}));
   });

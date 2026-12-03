@@ -29,6 +29,8 @@ export interface EmailAppointment {
   /** The customer's private link to view, move or cancel, or null when there isn't one. */
   manageUrl: string | null;
   businessPhone: string | null;
+  /** The way into a video call: the meeting itself, or the booking's join page. Left out for other visits. */
+  joinUrl?: string | null;
 }
 
 export const DEFAULT_ACCENT = "#0f766e";

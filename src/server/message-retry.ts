@@ -66,6 +66,7 @@ export async function listUndeliveredMessages(context: StaffContext, filter: Und
        and appointment.id = case when event.aggregate_type = 'appointment' then event.aggregate_id else record.appointment_id end
       where event.tenant_id = ${context.tenantId} and event.status in ${statuses}
         and event.event_type <> 'push.send' -- an alert that did not reach a phone is not a customer message
+        and event.event_type <> 'profile.photo.import' -- nor is copying a teammate's sign-in photo
       order by event.updated_at desc, event.id
       limit ${pageSize}
     `);

@@ -4,27 +4,37 @@ import { Check, Lock, TriangleAlert } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
+import { OTPSlots, useFirstSlotRefocus } from "@/components/otp-slots";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardFooter, CardHeader, CardPanel, CardTitle } from "@/components/ui/card";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { OTPField } from "@/components/ui/otp-field";
 import { Spinner } from "@/components/ui/spinner";
-import type { ConsentView } from "@/lib/oauth";
+import { formatUserCode, type ConsentView } from "@/lib/oauth";
 
 import { StaffApiError, staffMutation } from "@/features/clinic/queries/http";
 
 type Step = { name: "enter" } | { name: "review"; consent: ConsentView } | { name: "done"; approved: boolean };
+
+const codeLength = 8;
+
+/** The extension shows capitals; a person may type or paste them in any case, with or without the dash. */
+function capitals(value: string): string {
+  return value.toUpperCase();
+}
 
 /**
  * Where a person types the code the browser extension shows (feature 57). It looks the code up, shows what the extension
  * would be allowed to do, and only a press of Allow connects it.
  */
 export function DeviceScreen({ businessName, personName }: { businessName: string; personName: string }) {
-  const [code, setCode] = useState(useSearchParams().get("code") ?? "");
+  const prefill = useSearchParams().get("code") ?? "";
+  const [code, setCode] = useState(() => capitals(prefill).replace(/[^A-Z]/g, "").slice(0, codeLength));
   const [step, setStep] = useState<Step>({ name: "enter" });
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const { firstSlotRef, refocus } = useFirstSlotRefocus(pending);
 
   async function send(body: { code: string; approve?: boolean }) {
     setPending(true);
@@ -33,20 +43,25 @@ export function DeviceScreen({ businessName, personName }: { businessName: strin
       return await staffMutation<{ consent: ConsentView } | { approved: boolean }>("/api/staff/oauth/device", "POST", body);
     } catch (cause: unknown) {
       setError(cause instanceof StaffApiError && cause.message ? cause.message : "Something went wrong. Try again.");
+      // A code nobody has is cleared for the next try. On the Allow step it stays, because that screen still shows it.
+      if (body.approve === undefined && cause instanceof StaffApiError && cause.code === "code_not_found") {
+        setCode("");
+        refocus();
+      }
       return null;
     } finally {
       setPending(false);
     }
   }
 
-  async function lookUp(event: { preventDefault(): void }) {
-    event.preventDefault();
-    const result = await send({ code });
+  async function lookUp(value: string) {
+    if (pending || value.length !== codeLength) return;
+    const result = await send({ code: formatUserCode(value) });
     if (result && "consent" in result) setStep({ name: "review", consent: result.consent });
   }
 
   async function decide(approve: boolean) {
-    const result = await send({ code, approve });
+    const result = await send({ code: formatUserCode(code), approve });
     if (result && "approved" in result) setStep({ name: "done", approved: result.approved });
   }
 
@@ -58,16 +73,18 @@ export function DeviceScreen({ businessName, personName }: { businessName: strin
           <CardDescription>You are signed in as {personName} at {businessName}.</CardDescription>
         </CardHeader>
         {step.name === "enter" ? (
-          <form onSubmit={(event) => void lookUp(event)} noValidate>
+          <form onSubmit={(event) => { event.preventDefault(); void lookUp(code); }} noValidate>
             <CardPanel className="flex flex-col gap-4">
-              <Field invalid={Boolean(error)}>
+              <Field className="items-center" invalid={Boolean(error)}>
                 <FieldLabel>Code from the extension</FieldLabel>
-                <Input size="lg" autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="ABCD-EFGH" className="font-mono uppercase tracking-widest"
-                  value={code} onChange={(event) => setCode(event.target.value)} />
-                {error ? <FieldError match>{error}</FieldError> : <FieldDescription>Open the extension in your browser and choose Connect. It shows eight letters.</FieldDescription>}
+                <OTPField className="w-full justify-center gap-1 font-mono sm:gap-2" size="lg" length={codeLength} validationType="alpha" normalizeValue={capitals} autoComplete="off" disabled={pending}
+                  value={code} onValueChange={(value) => { setCode(value); setError(""); }} onValueComplete={(value) => void lookUp(value)}>
+                  <OTPSlots length={codeLength} autoCapitalize="characters" firstSlotRef={firstSlotRef} />
+                </OTPField>
+                {error ? <FieldError match>{error}</FieldError> : <FieldDescription className="text-center">Open the extension in your browser and choose Connect. It shows eight letters.</FieldDescription>}
               </Field>
             </CardPanel>
-            <CardFooter className="justify-end"><Button type="submit" size="lg" disabled={pending || code.trim() === ""}>{pending ? <Spinner aria-hidden="true" /> : null}Continue</Button></CardFooter>
+            <CardFooter className="justify-end"><Button type="submit" size="lg" disabled={pending || code.length < codeLength}>{pending ? <Spinner aria-hidden="true" /> : null}Continue</Button></CardFooter>
           </form>
         ) : null}
         {step.name === "review" ? (
@@ -85,7 +102,7 @@ export function DeviceScreen({ businessName, personName }: { businessName: strin
                   ))}
                 </ul>
               </section>
-              <Alert variant="warning"><TriangleAlert aria-hidden="true" /><AlertTitle>Only continue if you started this</AlertTitle><AlertDescription>The code <span className="font-mono">{code.toUpperCase()}</span> must be the one in your own extension. You can disconnect it any time under Settings, Apps, Signed in.</AlertDescription></Alert>
+              <Alert variant="warning"><TriangleAlert aria-hidden="true" /><AlertTitle>Only continue if you started this</AlertTitle><AlertDescription>The code <span className="font-mono">{formatUserCode(code)}</span> must be the one in your own extension. You can disconnect it any time under Apps, Signed in.</AlertDescription></Alert>
               {error ? <Alert variant="error" role="alert"><AlertDescription>{error}</AlertDescription></Alert> : null}
             </CardPanel>
             <CardFooter className="justify-end gap-2">

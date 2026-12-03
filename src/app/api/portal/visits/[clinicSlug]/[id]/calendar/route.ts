@@ -2,7 +2,7 @@ import { profileWords } from "@/lib/terminology";
 import { getPortalManageSnapshot } from "@/server/appointment-repository";
 import { loadBusinessProfile } from "@/server/business-profile";
 import { routeErrorResponse } from "@/server/http";
-import { customerInviteEntry } from "@/server/calendar-invite";
+import { customerInviteEntry, customerInviteJoinUrl } from "@/server/calendar-invite";
 import { createAppointmentCalendar } from "@/server/icalendar";
 import { requirePatientAccount } from "@/server/patient-auth";
 import { resolvePortalVisit } from "@/server/patient-portal";
@@ -17,7 +17,9 @@ export async function GET(request: Request, context: { params: Promise<{ clinicS
     const visit = await resolvePortalVisit(await requirePatientAccount(request.headers), clinicSlug, id);
     const snapshot = await getPortalManageSnapshot(visit.tenantId, visit.appointmentId);
     const entry = await customerInviteEntry(visit.tenantId, visit.appointmentId, { hidePlace: !snapshot.location.name });
+    const joinUrl = await customerInviteJoinUrl(visit.tenantId, visit.appointmentId);
     const calendar = createAppointmentCalendar({
+      joinUrl,
       appointmentId: snapshot.appointment.id,
       version: snapshot.appointment.version,
       status: snapshot.appointment.status,

@@ -58,7 +58,7 @@ export function ProfileDetails({ person }: { person: PersonProfile }) {
 }
 
 /** "About {name}": a bottom drawer on phones and a dialog from 768px (the coss `p-drawer-12` pattern). */
-function AboutPerson({ person }: { person: PersonProfile }) {
+export function AboutPerson({ person }: { person: PersonProfile }) {
   const isPhone = useMediaQuery("(max-width: 767px)");
   const trigger = (
     <Button variant="link" size="sm" className="relative z-10 h-auto min-h-8 px-1 text-xs">

@@ -5,6 +5,7 @@ import { sql } from "drizzle-orm";
 import { withTenant, type KalendrTransaction } from "@/db/client";
 import type {
   CustomerStage,
+  ExternalMeetingView,
   StaffVideoHostView,
   StaffVideoView,
   VideoProviderMode,
@@ -18,6 +19,8 @@ import { resolveManageToken } from "../appointment-repository";
 import { can, type StaffContext } from "../staff-context";
 import { planAppointment } from "../workflows/engine";
 import { drizzleRunner } from "../workflows/runner";
+import { isMeetingApp } from "@/lib/conferencing";
+
 import { getVideoProvider, videoMode } from "./index";
 import type { VideoProvider } from "./provider";
 import { customerStage, isPresent, visitState, visitWindow } from "./rules";
@@ -46,6 +49,8 @@ interface VisitRow extends Record<string, unknown> {
   room_status: string | null;
   room_url: string | null;
   room_name: string | null;
+  meeting_provider: string | null;
+  meeting_url: string | null;
   staff_seen_at: Date | null;
   customer_seen_at: Date | null;
   customer_waiting_at: Date | null;
@@ -58,7 +63,8 @@ async function loadVisit(transaction: KalendrTransaction, tenantId: string, appo
       patient.first_name as customer_first_name, practitioner.name as staff_name, service.name as service_name,
       tenant.name as business_name, tenant.phone as business_phone,
       room.id as room_id, room.status as room_status, room.room_url, room.provider_room_name as room_name,
-      room.staff_seen_at, room.customer_seen_at, room.customer_waiting_at, room.customer_admitted_at
+      room.staff_seen_at, room.customer_seen_at, room.customer_waiting_at, room.customer_admitted_at,
+      appointment.meeting_provider, appointment.meeting_url
     from appointments as appointment
     join patients as patient on patient.tenant_id = appointment.tenant_id and patient.id = appointment.patient_id
     join practitioners as practitioner on practitioner.tenant_id = appointment.tenant_id and practitioner.id = appointment.practitioner_id
@@ -89,15 +95,31 @@ function derive(row: VisitRow, now: Date) {
       staffSeenAt: dateOf(row.staff_seen_at), customerSeenAt: dateOf(row.customer_seen_at),
     }
     : null;
+  const meeting = externalMeeting(row);
+  // A Meet or Teams link can be followed at any time, so it has no "not open yet" or "preparing" stage.
+  if (meeting) {
+    const state = ["cancelled", "declined", "expired", "entered_in_error"].includes(row.status) ? "cancelled" as const
+      : now >= window.closesAt ? "ended" as const : "open" as const;
+    return { startsAt, endsAt, window, room: null, state, meeting };
+  }
   const state = videoMode() === "off" && row.delivery_mode === "video" ? "ended" as const : visitState({
     deliveryMode: row.delivery_mode, status: row.status, window, roomActive: room !== null, now,
   });
-  return { startsAt, endsAt, window, room, state };
+  return { startsAt, endsAt, window, room, state, meeting: undefined };
+}
+
+/** Where the call is when it is not a Kalendr room. */
+function externalMeeting(row: VisitRow): ExternalMeetingView | undefined {
+  const app = row.meeting_provider;
+  if (row.delivery_mode !== "video" || (app !== "none" && !isMeetingApp(app))) return undefined;
+  const awaitingApproval = row.status === "requested";
+  return { app, joinUrl: app === "none" || awaitingApproval ? null : row.meeting_url, awaitingApproval };
 }
 
 function customerView(row: VisitRow, now: Date): VisitStatusView {
-  const { startsAt, endsAt, window, room, state } = derive(row, now);
+  const { startsAt, endsAt, window, room, state, meeting } = derive(row, now);
   return {
+    ...(meeting ? { meeting: state === "open" ? meeting : { ...meeting, joinUrl: null } } : {}),
     state,
     startsAt: startsAt.toISOString(),
     endsAt: endsAt.toISOString(),
@@ -115,8 +137,10 @@ function customerView(row: VisitRow, now: Date): VisitStatusView {
 }
 
 function staffView(row: VisitRow, now: Date): StaffVideoView {
-  const { startsAt, endsAt, window, room, state } = derive(row, now);
+  const { startsAt, endsAt, window, room, state, meeting } = derive(row, now);
+  // Staff may hand the link over before the request is approved.
   return {
+    ...(meeting ? { meeting: { ...meeting, joinUrl: state === "open" && meeting.app !== "none" ? row.meeting_url : null } } : {}),
     state,
     startsAt: startsAt.toISOString(),
     endsAt: endsAt.toISOString(),
@@ -135,6 +159,11 @@ async function resolveToken(token: string): Promise<{ tenantId: string; appointm
   const resolved = await resolveManageToken(token);
   if (!resolved) throw new ApiError(404, "appointment_not_found", "That link isn't valid. Check the message you were sent, or phone the business.");
   return { tenantId: resolved.tenant_id, appointmentId: resolved.appointment_id };
+}
+
+/** Waiting rooms and tokens belong to Kalendr rooms only. */
+function requireRoomVisit(row: VisitRow): void {
+  if (externalMeeting(row)) throw new ApiError(409, "external_meeting", "This call isn't held on this page. Use its meeting link.");
 }
 
 function requireOpen(state: string): void {
@@ -172,6 +201,7 @@ export async function customerWait(token: string, now: Date = new Date()): Promi
   const { tenantId, appointmentId } = await resolveToken(token);
   return withTenant(tenantId, async (transaction) => {
     const row = await loadVisit(transaction, tenantId, appointmentId, true);
+    requireRoomVisit(row);
     requireOpen(derive(row, now).state);
     await transaction.execute(sql`
       update video_rooms set customer_waiting_at = coalesce(customer_waiting_at, ${now.toISOString()}::timestamptz), customer_seen_at = ${now.toISOString()}::timestamptz, updated_at = now()
@@ -221,6 +251,7 @@ export async function customerEnter(token: string, now: Date = new Date()): Prom
   const provider = providerOrThrow();
   const prepared = await withTenant(tenantId, async (transaction) => {
     const row = await loadVisit(transaction, tenantId, appointmentId, true);
+    requireRoomVisit(row);
     const { state, window, room } = derive(row, now);
     requireOpen(state);
     if (!room?.customerAdmittedAt) throw new ApiError(409, "not_admitted", "Waiting for staff to let you in.");
@@ -274,6 +305,7 @@ export async function staffHost(context: StaffContext, appointmentId: string, no
   const prepared = await withTenant(context.tenantId, async (transaction) => {
     await requireOwnVisit(transaction, context, appointmentId);
     const row = await loadVisit(transaction, context.tenantId, appointmentId, true);
+    requireRoomVisit(row);
     const { state, window } = derive(row, now);
     requireOpen(state);
     await transaction.execute(sql`
@@ -298,6 +330,7 @@ export async function staffAdmit(context: StaffContext, appointmentId: string, n
   return withTenant(context.tenantId, async (transaction) => {
     await requireOwnVisit(transaction, context, appointmentId);
     const row = await loadVisit(transaction, context.tenantId, appointmentId, true);
+    requireRoomVisit(row);
     requireOpen(derive(row, now).state);
     const [admitted] = await transaction.execute<{ id: string }>(sql`
       update video_rooms set customer_admitted_at = coalesce(customer_admitted_at, ${now.toISOString()}::timestamptz), staff_seen_at = ${now.toISOString()}::timestamptz, updated_at = now()

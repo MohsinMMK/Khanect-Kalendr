@@ -7,6 +7,7 @@ import { Camera, Check, CircleAlert, ImagePlus, Lock, SlidersHorizontal, Trash2 
 import { TextareaField, TextField } from "@/components/form-fields";
 import { usePictureUpload } from "@/components/image-upload";
 import { PersonPhotoField } from "@/components/person-photo-field";
+import { draftsFromLinks, linksFromDrafts, SocialLinksEditor, type SocialLinkDraft } from "@/components/social/social-links-editor";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +23,7 @@ import { toastManager } from "@/components/ui/toast";
 import type { Practitioner } from "@/lib/domain";
 import { practitionerInitials } from "@/lib/clinic-slug";
 import { useBusinessProfile, useTerms } from "@/features/terms/business-profile-context";
+import { ConferencingDefault } from "@/features/video/conferencing-default";
 import { isClinicalBusinessType } from "@/lib/business-types";
 import { permissionGroupsFor, roleDescriptionsFor, roleLabelsFor, type Permission } from "@/lib/permissions";
 import { timingSummary, type TimingResult } from "@/lib/timing-automation";
@@ -260,6 +262,41 @@ function PublicProfileCard({ doctor, canEdit }: { doctor: Practitioner; canEdit:
   );
 }
 
+function SocialLinksCard({ doctor, canEdit }: { doctor: Practitioner; canEdit: boolean }) {
+  const t = useTerms();
+  const [drafts, setDrafts] = useState<SocialLinkDraft[]>(() => draftsFromLinks(doctor.socialLinks));
+  const { save, pending, error } = useSaveOwn();
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    const checked = linksFromDrafts(drafts);
+    if (!checked.ok) {
+      setDrafts(checked.drafts);
+      return;
+    }
+    void save({ profile: { socialLinks: checked.links } }, () => ({ title: "Links saved", description: `${t.Customers} see them on your profile card.` }));
+  }
+
+  return (
+    <Card render={<form onSubmit={submit} noValidate />}>
+      <CardHeader>
+        <CardTitle render={<h2 />}>Social links</CardTitle>
+        <CardDescription>Instagram, WhatsApp, a website and more, shown as icons on your public profile card.</CardDescription>
+      </CardHeader>
+      <CardPanel className="flex flex-col gap-4">
+        {error ? <ErrorAlert message={error} /> : null}
+        <SocialLinksEditor value={drafts} onChange={setDrafts} disabled={!canEdit} />
+        {!canEdit ? <LockedNote>Ask your {t.business} owner to update your links, or to let you edit your profile yourself.</LockedNote> : null}
+      </CardPanel>
+      {canEdit ? (
+        <CardFooter className="justify-end">
+          <Button type="submit" loading={pending}>Save links</Button>
+        </CardFooter>
+      ) : null}
+    </Card>
+  );
+}
+
 function HoursCard({ doctor, rules, canEdit }: { doctor: Practitioner; rules: AvailabilityRuleSlice[]; canEdit: boolean }) {
   const { appointments, operations } = usePreviewAppointments();
   const saved = draftFromRules(rules);
@@ -351,11 +388,13 @@ export function ProfileWorkspace({ name, jobTitle = null, email, practitionerId,
   const t = useTerms();
 
   const showPassword = !preview;
+  const showVideo = preview || access.can("calendars.own");
   const sections = [
     { id: "account", label: "Name and email" },
     ...(doctor ? [{ id: "booking-profile", label: "Booking profile" }, { id: "hours", label: "Working hours" }] : []),
     ...(showPassword ? [{ id: "password", label: "Password" }, { id: "notifications", label: "Notifications" }] : []),
     { id: "calendars", label: "Calendars" },
+    ...(showVideo ? [{ id: "video", label: "Video calls" }] : []),
     ...(showPassword ? [{ id: "security", label: "Security" }] : []),
     { id: "access", label: "Your access" },
   ];
@@ -383,10 +422,11 @@ export function ProfileWorkspace({ name, jobTitle = null, email, practitionerId,
           </ul>
         </nav>
         <div className="flex min-w-0 flex-col gap-4 *:scroll-mt-20">
-          <div id="account"><AccountCard key={`${name}|${jobTitle ?? ""}`} name={name} jobTitle={jobTitle} email={email} canEdit={!preview && access.can("profile.own")} ownPhoto={practitionerId || preview ? null : { url: ownPhotoUrl, saves: true }} /></div>
+          <div id="account"><AccountCard key={`${name}|${jobTitle ?? ""}`} name={name} jobTitle={jobTitle} email={email} canEdit={!preview && access.can("profile.own")} ownPhoto={preview || (practitionerId && !ownPhotoUrl) ? null : { url: ownPhotoUrl, saves: true }} /></div>
           {doctor ? (
             <>
               <div id="booking-profile"><PublicProfileCard key={`${doctor.id}-${doctor.photoUrl ?? ""}`} doctor={doctor} canEdit={access.can("profile.own")} /></div>
+              <div id="social-links"><SocialLinksCard key={`${doctor.id}-${JSON.stringify(doctor.socialLinks ?? [])}`} doctor={doctor} canEdit={access.can("profile.own")} /></div>
               {/* Keyed by the saved hours so the editor starts from them once the schedule has loaded. */}
               <div id="hours"><HoursCard key={formatHoursSummary(rules)} doctor={doctor} rules={rules} canEdit={access.can("hours.own")} /></div>
             </>
@@ -414,6 +454,17 @@ export function ProfileWorkspace({ name, jobTitle = null, email, practitionerId,
             </Card>
           ) : null}
           <div id="calendars"><MyCalendars preview={preview} /></div>
+          {showVideo ? (
+            <Card id="video">
+              <CardHeader>
+                <CardTitle render={<h2 />}>Video calls</CardTitle>
+                <CardDescription>Where your video {t.appointments} happen.</CardDescription>
+              </CardHeader>
+              <CardPanel>
+                <ConferencingDefault preview={preview} />
+              </CardPanel>
+            </Card>
+          ) : null}
           {showPassword ? <div id="security"><SecurityPanel /></div> : null}
           <div id="access"><AccessCard /></div>
         </div>

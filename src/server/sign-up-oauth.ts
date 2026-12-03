@@ -2,13 +2,16 @@ import "server-only";
 
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
+import { z } from "zod";
+
 import { devOAuthEnabled } from "./dev-oauth";
 import { env, publicAppUrl } from "./env";
+import { providerPhotoUrl } from "./provider-photo";
 
 /**
  * Google or Microsoft as the first step of sign-up (/start). This is its own small OAuth leg, separate from Better
- * Auth's: it only reads the provider's verified email and turns it into the same sign-up proof the email code gives
- * (`sign-up-check.ts`). It never makes a user or a session, so Better Auth's rule that only invited people sign in
+ * Auth's: it reads the provider's verified email (and the profile that comes with it) and turns it into the same
+ * sign-up proof the email code gives (`sign-up-check.ts`). It never makes a user or a session, so Better Auth's rule that only invited people sign in
  * with a provider stays as it is. After the business is created, the owner signs in through Better Auth's normal
  * Google or Microsoft sign-in, which links the provider to the account that now exists.
  *
@@ -125,11 +128,48 @@ function readState(request: Request): OAuthState | null {
   return null;
 }
 
+/** What the provider says about the person. Only the email is relied on; the rest fills in their profile. */
+export interface SignUpProfile {
+  name?: string;
+  givenName?: string;
+  familyName?: string;
+  locale?: string;
+  /** Google only: this leg asks for no Microsoft permission that could read a photo. */
+  picture?: string;
+}
+
 export type SignUpOAuthResult =
-  | { ok: true; email: string; name?: string }
+  | ({ ok: true; email: string } & SignUpProfile)
   | { ok: false; reason: "state" | "exchange" | "unverified" };
 
-/** Checks the provider's answer against this browser's cookie, then reads the verified email. */
+/** An optional claim that is missing, empty or of the wrong shape is simply left out. */
+const claim = z.string().trim().min(1).optional().catch(undefined);
+
+/** The standard OpenID Connect claims, as the userinfo endpoint returns them. */
+const claimsSchema = z.object({
+  email: claim,
+  email_verified: z.union([z.boolean(), z.string()]).optional().catch(undefined),
+  name: claim,
+  given_name: claim,
+  family_name: claim,
+  locale: claim,
+  picture: claim,
+});
+
+function profileFrom(provider: SignUpProvider, claims: z.infer<typeof claimsSchema>): SignUpProfile {
+  const { given_name: givenName, family_name: familyName, locale } = claims;
+  const name = claims.name ?? ([givenName, familyName].filter(Boolean).join(" ") || undefined);
+  const picture = provider === "google" ? providerPhotoUrl(claims.picture) : null;
+  return {
+    ...(name ? { name } : {}),
+    ...(givenName ? { givenName } : {}),
+    ...(familyName ? { familyName } : {}),
+    ...(locale ? { locale } : {}),
+    ...(picture ? { picture } : {}),
+  };
+}
+
+/** Checks the provider's answer against this browser's cookie, then reads the verified email and the profile. */
 export async function finishSignUpOAuth(request: Request, provider: SignUpProvider, config: ProviderConfig, fetchImpl: typeof fetch = fetch): Promise<SignUpOAuthResult> {
   const query = new URL(request.url).searchParams;
   const saved = readState(request);
@@ -156,11 +196,11 @@ export async function finishSignUpOAuth(request: Request, provider: SignUpProvid
     if (!accessToken) return { ok: false, reason: "exchange" };
     const info = await fetchImpl(config.userInfoUrl, { headers: { authorization: `Bearer ${accessToken}`, accept: "application/json" } });
     if (!info.ok) return { ok: false, reason: "exchange" };
-    const person = (await info.json()) as { email?: string; email_verified?: boolean | string; name?: string };
+    const claims = claimsSchema.parse(await info.json());
     // Only an email the provider itself has verified counts. Microsoft often leaves this out; those owners use the code.
-    const verified = person.email_verified === true || person.email_verified === "true";
-    if (!person.email || !verified) return { ok: false, reason: "unverified" };
-    return { ok: true, email: person.email, ...(person.name ? { name: person.name } : {}) };
+    const verified = claims.email_verified === true || claims.email_verified === "true";
+    if (!claims.email || !verified) return { ok: false, reason: "unverified" };
+    return { ok: true, email: claims.email, ...profileFrom(provider, claims) };
   } catch {
     return { ok: false, reason: "exchange" };
   }

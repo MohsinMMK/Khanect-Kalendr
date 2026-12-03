@@ -50,6 +50,7 @@ import { SeriesScopeDialog } from "./series-scope";
 import { SeriesPanel } from "./series-view";
 import { VisitCustomProperties, VisitNotesField, VisitPractitionerField, VisitReasonField, VisitRoomField, VisitServiceField, VisitSourceField, VisitTimeField } from "./visit-editors";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { StaffMeetingLink } from "../video/staff-meeting-link";
 
 type Action = "reschedule" | "suggest" | "approve" | "checkin" | "start" | "complete" | "form_received" | "cancel" | "decline" | "no_show";
 type Stage = "overview" | "choose" | "review" | "result";
@@ -342,6 +343,7 @@ export function AppointmentTask({ appointmentId, returnTo = "schedule", returnDa
     {showOverview ? <>
       {database && stage === "overview" && appointment.status === "requested" ? <ApprovalCard appointment={appointment} version={appointmentVersion} refresh={async () => { await staff?.refresh(); }} /> : null}
       <RequestOutcomeBanner appointment={appointment} />
+      {database ? <StaffMeetingLink appointmentId={appointment.id} deliveryMode={appointment.deliveryMode} /> : null}
       <CancelReasonNotes appointment={appointment} />
       {database && appointment.status === "completed" ? <AppointmentRatingNote appointmentId={appointment.id} /> : null}
       {error && !destructiveReview ? <Alert variant="error"><TriangleAlert aria-hidden="true" /><AlertDescription>{error}</AlertDescription></Alert> : null}

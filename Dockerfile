@@ -7,12 +7,12 @@
 # No secret is baked in. Every value is read from the environment when a container starts,
 # and the web app refuses to start in production when a required secret is missing.
 
-ARG NODE_IMAGE=node:26.13.0-bookworm-slim
+ARG NODE_IMAGE=node:26.14.0-bookworm-slim
 
 # Node 25 and later no longer ship corepack, so install the pnpm that package.json pins.
 FROM ${NODE_IMAGE} AS pnpm
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH
-RUN npm install --global --no-fund --no-audit pnpm@11.23.0
+RUN npm install --global --no-fund --no-audit pnpm@11.29.0
 
 FROM pnpm AS deps
 WORKDIR /app

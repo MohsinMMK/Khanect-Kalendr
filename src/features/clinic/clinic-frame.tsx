@@ -4,6 +4,7 @@ import type { DehydratedState } from "@tanstack/react-query";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
+  Blocks,
   CalendarDays,
   LayoutDashboard,
   MessagesSquare,
@@ -59,6 +60,7 @@ import {
 import { Tooltip, TooltipPopup, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { isClinicalBusinessType } from "@/lib/business-types";
 import { demoAppointments } from "@/lib/demo-data";
+import { isSidebarOffByDefault } from "@/lib/sidebar";
 import { emptyWorkspaceLayout, type WorkspaceLayout } from "@/lib/workspace-layout";
 import { cn } from "@/lib/utils";
 import type { OwnBusiness } from "@/lib/active-business";
@@ -131,7 +133,7 @@ function useHighlightedRoute(): ClinicRoute | null {
   return usePathname() === "/appointments/new" ? null : route;
 }
 
-/** One sidebar entry: a page link, or a button for the panels (Settings, Help). Its id lets the tour find it whatever it is called. */
+/** One sidebar entry: a page link, or a button for a panel. Its id lets the tour find it whatever it is called. */
 function NavEntryButton({ item, href, active, onNavigate, onAction }: {
   item: NavItem;
   href: string | undefined;
@@ -293,7 +295,7 @@ function ClinicSidebar({ clinicName, clinicSlug, userName, userEmail, role, jobT
                       id: item.id,
                       label: item.label,
                       icon: item.icon,
-                      href: item.id === "your-page" ? `/b/${clinicSlug}` : item.href,
+                      href: item.href,
                       trailing: count ? <Badge variant="secondary" className="tabular-nums" aria-label={`${count} need action`}>{count}</Badge> : null,
                     };
                   })}
@@ -301,18 +303,16 @@ function ClinicSidebar({ clinicName, clinicSlug, userName, userEmail, role, jobT
                     const id = section.entries[index]?.id;
                     closeMobile();
                     if (id === "settings") onOpenSettings();
-                    else if (id === "help") onOpenHelp();
                   }}
                 />
               ) : (
               <SidebarMenu>
                 {section.entries.map((item) => {
                   const count = item.id === "dashboard" ? needsAction : item.id === "messages" ? needingPerson : null;
-                  const href = item.id === "your-page" ? `/b/${clinicSlug}` : item.href;
-                  const action = item.id === "settings" ? onOpenSettings : item.id === "help" ? onOpenHelp : null;
+                  const action = item.id === "settings" ? onOpenSettings : null;
                   return (
                     <SidebarMenuItem key={item.id}>
-                      <NavEntryButton item={item} href={href} active={item.id === activeRoute} onNavigate={closeMobile} onAction={action} />
+                      <NavEntryButton item={item} href={item.href} active={item.id === activeRoute} onNavigate={closeMobile} onAction={action} />
                       {count ? <SidebarMenuBadge aria-label={`${count} need action`}>{count}</SidebarMenuBadge> : null}
                     </SidebarMenuItem>
                   );
@@ -327,7 +327,7 @@ function ClinicSidebar({ clinicName, clinicSlug, userName, userEmail, role, jobT
         <BookingLinkPin slug={clinicSlug} preview={preview} />
         <SidebarMenu>
           <SidebarMenuItem>
-            <AccountMenu userName={userName} userEmail={userEmail} role={role} jobTitle={jobTitle} preview={preview} ownPractitionerId={ownPractitionerId} ownPhotoUrl={ownPhotoUrl} />
+            <AccountMenu userName={userName} userEmail={userEmail} role={role} jobTitle={jobTitle} preview={preview} ownPractitionerId={ownPractitionerId} ownPhotoUrl={ownPhotoUrl} onOpenHelp={() => { closeMobile(); onOpenHelp(); }} />
             {settingsAvailable ? (
               <RowIconAction label={settingsLabel} navId="settings" onClick={() => { closeMobile(); onOpenSettings(); }}>
                 <Settings aria-hidden="true" />
@@ -356,6 +356,7 @@ const phoneBarEntries = [
   { id: "schedule", icon: CalendarDays },
   { id: "patients", icon: UsersRound },
   { id: "messages", icon: MessagesSquare },
+  { id: "apps", icon: Blocks },
 ] as const;
 
 function PhoneBottomBar() {
@@ -402,10 +403,14 @@ function ClinicBreadcrumb() {
   const askedSection = useSearchParams().get("section");
   const settingsSections = useSettingsSections().all;
   const onSettings = pathname === "/settings" || pathname.startsWith("/settings/");
-  const section = onSettings
+  const entry = useSidebarSettings().resolved.entries[activeRoute];
+  const settingsAvailable = useEntryAvailable()("settings");
+  // A page that Settings lists, and the business has not put in the sidebar, shows the way back to Settings.
+  const fromSettings = !onSettings && entry.hidden && isSidebarOffByDefault(activeRoute) && settingsAvailable && pathname === entryActions[activeRoute].href;
+  const section = onSettings || fromSettings
     ? { href: "/settings", label: labels.settings }
     : { href: entryActions[activeRoute].href ?? "/dashboard", label: labels[activeRoute] };
-  const leaf = pathname === "/appointments/new"
+  const leaf = fromSettings ? labels[activeRoute] : pathname === "/appointments/new"
     ? `New ${t.appointment}`
     : pathname.startsWith("/appointments/")
       ? t.Appointment
@@ -632,6 +637,7 @@ export function ClinicFrame({
           open={commandOpen}
           onOpenChange={setCommandOpen}
           clinicSlug={clinicSlug}
+          preview={preview}
           onOpenSettings={showSettings}
           onOpenHelp={showHelp}
         />

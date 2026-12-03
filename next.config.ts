@@ -37,6 +37,9 @@ const nextConfig: NextConfig = {
   experimental: {
     // Root imports of these packages pull in every component unless Next rewrites them to the files used.
     optimizePackageImports: ["@base-ui/react", "react-email"],
+    // The proxy runs on every /api route and keeps only this much of a request body (10 MB by default). Record files
+    // may be 15 MB (src/lib/record-files.ts), plus the multipart framing the route allows for.
+    proxyClientMaxBodySize: "16mb",
   },
   deploymentId: process.env.DEPLOYMENT_VERSION,
   async headers() {

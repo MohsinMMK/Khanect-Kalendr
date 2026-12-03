@@ -91,6 +91,8 @@ export type CalendarConflictView = z.infer<typeof calendarConflictViewSchema>;
 export const calendarFeedViewSchema = z.object({
   active: z.boolean(),
   createdAt: z.string().nullable(),
+  /** Customer names are left out of this person's feed. */
+  hideNames: z.boolean().optional(),
 });
 export type CalendarFeedView = z.infer<typeof calendarFeedViewSchema>;
 
@@ -108,15 +110,49 @@ export const calendarOverviewSchema = z.object({
 });
 export type CalendarOverview = z.infer<typeof calendarOverviewSchema>;
 
-/** POST /api/staff/calendars/connect/apple: an Apple ID and an app-specific password, never the Apple ID password. */
-export const appleConnectInputSchema = z.object({
+/** Where Apple makes app-specific passwords: Sign-In and Security, then App-Specific Passwords. */
+export const APPLE_ACCOUNT_URL = "https://account.apple.com/account/manage";
+
+/** Apple shows the password as abcd-efgh-ijkl-mnop. Pasted with spaces, capitals or no dashes, it is the same password. */
+function tidyAppPassword(value: string): string {
+  const letters = value.toLowerCase().replace(/[\s-]/g, "");
+  return /^[a-z]{16}$/.test(letters) ? letters.match(/.{4}/g)!.join("-") : value.trim();
+}
+
+const appleLoginShape = {
   appleId: z.string().trim().email("Enter the email address of your Apple ID.").max(254),
   appPassword: z
     .string()
-    .trim()
-    .regex(/^[a-z]{4}-[a-z]{4}-[a-z]{4}-[a-z]{4}$/, "An app-specific password looks like abcd-efgh-ijkl-mnop."),
+    .max(64, "An app-specific password looks like abcd-efgh-ijkl-mnop.")
+    .transform(tidyAppPassword)
+    .pipe(z.string().regex(/^[a-z]{4}-[a-z]{4}-[a-z]{4}-[a-z]{4}$/, "An app-specific password looks like abcd-efgh-ijkl-mnop.")),
+};
+
+/** POST /api/staff/calendars/connect/apple/check: sign in and list the calendars. Nothing is saved. */
+export const appleLoginInputSchema = z.object(appleLoginShape);
+export type AppleLoginInput = z.infer<typeof appleLoginInputSchema>;
+
+const calendarIdText = z.string().min(1).max(400);
+
+/**
+ * POST /api/staff/calendars/connect/apple: an Apple ID and an app-specific password, never the Apple ID password,
+ * plus the calendar choices. Left out, the choices stay as they were (a reconnect) or follow the usual defaults.
+ */
+export const appleConnectInputSchema = z.object({
+  ...appleLoginShape,
+  /** Calendar id new bookings are written to; null writes nowhere. */
+  writeTo: calendarIdText.nullable().optional(),
+  /** Calendar ids whose events block availability. */
+  checkFor: z.array(calendarIdText).max(100).optional(),
 });
 export type AppleConnectInput = z.infer<typeof appleConnectInputSchema>;
+
+export const appleCalendarsSchema = z.object({
+  calendars: z.array(z.object({ id: z.string(), name: z.string(), primary: z.boolean(), canWrite: z.boolean() })),
+  /** What the second step starts with: the saved choices on a reconnect, and never taking over another calendar. */
+  suggested: z.object({ writeTo: z.string().nullable(), checkFor: z.array(z.string()), writesElsewhere: z.boolean() }),
+});
+export type AppleCalendars = z.infer<typeof appleCalendarsSchema>;
 
 /** PATCH /api/staff/calendars/selections/[id]: tick "blocks my availability" or choose where new bookings go. */
 export const selectionPatchSchema = z
@@ -128,6 +164,12 @@ export const selectionPatchSchema = z
   })
   .refine((value) => value.blocksAvailability !== undefined || value.writesHere !== undefined, "Nothing to change.");
 export type SelectionPatch = z.infer<typeof selectionPatchSchema>;
+
+/** PATCH /api/staff/calendars/feed: the signed-in person's own feed. */
+export const feedSettingsInputSchema = z.strictObject({ hideNames: z.boolean() });
+
+/** How often a calendar that cannot ping Kalendr (Apple) is read. The `calendar-poll` timed job runs this often. */
+export const CALENDAR_POLL_MINUTES = 5;
 
 /** PUT /api/staff/calendars/settings (owner or admin). */
 export const calendarSettingsInputSchema = z.object({ eventText: eventTextSchema });

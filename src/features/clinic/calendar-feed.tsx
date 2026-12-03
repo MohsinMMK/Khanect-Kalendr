@@ -1,16 +1,45 @@
 "use client";
 
-import { useState } from "react";
-import { Copy, Rss } from "lucide-react";
+import { useMemo, useState } from "react";
+import { CalendarPlus, Copy, Rss } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { toastManager } from "@/components/ui/toast";
 import { useTerms } from "@/features/terms/business-profile-context";
 import type { CalendarFeedView } from "@/lib/calendar-sync";
+import { qrCodePath } from "@/lib/check-in";
 
 import { ConfirmDialog, touchTarget } from "./calendar-confirm";
-import { useCreateFeed, useRevokeFeed } from "./queries/calendars";
+import { useCreateFeed, useRevokeFeed, useSetFeedHideNames } from "./queries/calendars";
+
+/** The same address under the scheme phones and Macs open straight into "Subscribe to this calendar?". */
+export function webcalAddress(address: string): string {
+  return address.replace(/^https?:\/\//i, "webcal://");
+}
+
+/** One tap on this device, or a scan with another phone's camera. Both subscribe, so the calendar keeps updating. */
+function Subscribe({ address }: { address: string }) {
+  const link = webcalAddress(address);
+  const qr = useMemo(() => qrCodePath(link), [link]);
+  return (
+    <div className="flex flex-col gap-3 rounded-xl border p-3 sm:flex-row sm:items-center">
+      <div className="self-center rounded-lg border bg-white p-1.5">
+        <svg viewBox={`0 0 ${qr.size} ${qr.size}`} role="img" aria-label="QR code that subscribes a phone to your calendar" className="size-36" shapeRendering="crispEdges">
+          <path d={qr.path} fill="#000" />
+        </svg>
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
+        <p className="text-sm font-medium">iPhone, iPad or Mac</p>
+        <p className="text-xs text-muted-foreground">Tap the button on the device you want it on, or scan the code with that phone&apos;s camera. Then choose Subscribe.</p>
+        <Button className={`${touchTarget} shrink-0`} render={<a href={link} />}><CalendarPlus aria-hidden="true" />Subscribe on this device</Button>
+        <p className="text-xs text-muted-foreground">In Google Calendar or Outlook, add a calendar from a link and paste the address below. Those two can take several hours to show a change.</p>
+      </div>
+    </div>
+  );
+}
 
 /**
  * A private address another calendar app can subscribe to. The server keeps only a hash of it, so the address
@@ -20,6 +49,7 @@ export function CalendarFeed({ feed }: { feed: CalendarFeedView }) {
   const t = useTerms();
   const create = useCreateFeed();
   const revoke = useRevokeFeed();
+  const hide = useSetFeedHideNames();
   const [address, setAddress] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<"replace" | "off" | null>(null);
 
@@ -53,6 +83,7 @@ export function CalendarFeed({ feed }: { feed: CalendarFeedView }) {
       <p className="text-xs text-muted-foreground">
         Add your {t.appointments} to any calendar app that can subscribe to a link. It only shows your {t.appointments} and updates by itself. Anyone with the link can see it, so keep it private.
       </p>
+      {address ? <Subscribe address={address} /> : null}
       {address ? (
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
@@ -62,7 +93,19 @@ export function CalendarFeed({ feed }: { feed: CalendarFeedView }) {
           <p className="text-xs text-muted-foreground">Copy it now. For your safety it cannot be shown again.</p>
         </div>
       ) : feed.active ? (
-        <p className="text-xs text-muted-foreground">Your link is on. It cannot be shown again, so make a new one if you need to copy it.</p>
+        <p className="text-xs text-muted-foreground">Your link is on. It cannot be shown again, so make a new one if you need the code or the address.</p>
+      ) : null}
+      {feed.active ? (
+        <div className="flex min-h-11 items-center justify-between gap-3">
+          <Label htmlFor="feed-hide-names" className="min-w-0 flex-1 flex-col items-start gap-0 text-sm">
+            <span className="font-medium">Hide {t.customer} names in this link</span>
+            <span className="text-xs font-normal text-muted-foreground">Entries show the {t.service} only. A calendar picks this up the next time it reads the link.</span>
+          </Label>
+          <Switch id="feed-hide-names" checked={feed.hideNames === true} disabled={hide.isPending}
+            onCheckedChange={(next) => hide.mutate(next, {
+              onError: (error) => toastManager.add({ title: "That could not be saved", description: error.message, type: "error" }),
+            })} />
+        </div>
       ) : null}
       <div className="flex flex-nowrap items-center gap-2">
         {feed.active ? (

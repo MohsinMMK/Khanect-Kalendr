@@ -51,7 +51,7 @@ export default async function PersonPage({ params }: PersonPageProps) {
   const services = catalog.services.filter((service) => service.practitionerIds.includes(person.id));
 
   return (
-    <BookingShell topBar={false} clinicName={catalog.clinic.name} clinicPhone={catalog.clinic.phone} logoUrl={catalog.clinic.logoUrl} brand={catalog.clinic.brand} profile={catalog.profile}>
+    <BookingShell topBar={false} fullWidth clinicName={catalog.clinic.name} clinicPhone={catalog.clinic.phone} logoUrl={catalog.clinic.logoUrl} brand={catalog.clinic.brand} profile={catalog.profile}>
       <PersonProfile
         clinic={catalog.clinic}
         person={person}

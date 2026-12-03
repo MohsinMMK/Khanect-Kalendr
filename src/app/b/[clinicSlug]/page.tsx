@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { BookingShell } from "@/features/booking/booking-shell";
 import { BusinessPage } from "@/features/business/business-page";
-import { dateKeyIn, weekdayIndexIn, type WeekHours } from "@/lib/business-page";
+import { dateKeyIn, orderedLocations, weekdayIndexIn, type WeekHours } from "@/lib/business-page";
 import { profileWords } from "@/lib/terminology";
 import { businessTitle } from "@/lib/seo";
 import { businessStructuredData, jsonLdScript } from "@/lib/structured-data";
@@ -52,7 +52,8 @@ export default async function BusinessPageRoute({ params }: BusinessPageRoutePro
   ]);
   const timeZone = catalog.locations[0]?.timezone ?? catalog.clinic.timezone;
   const state = await loadDiscoveryState(clinicSlug);
-  const firstLocation = catalog.locations.find((location) => location.isActive !== false);
+  // The same branch the page header leads with: active, and one with opening hours first.
+  const firstLocation = orderedLocations(catalog.locations, hours)[0];
   // Structured data is only for pages search engines may list.
   const markup = state?.indexable
     ? jsonLdScript(businessStructuredData({
@@ -75,7 +76,7 @@ export default async function BusinessPageRoute({ params }: BusinessPageRoutePro
   return (
     <>
     {markup ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: markup }} /> : null}
-    <BookingShell topBar={false} clinicName={catalog.clinic.name} clinicPhone={catalog.clinic.phone} logoUrl={catalog.clinic.logoUrl} brand={catalog.clinic.brand} profile={catalog.profile}>
+    <BookingShell topBar={false} fullWidth clinicName={catalog.clinic.name} clinicPhone={catalog.clinic.phone} logoUrl={catalog.clinic.logoUrl} brand={catalog.clinic.brand} profile={catalog.profile}>
       <BusinessPage
         clinic={catalog.clinic}
         locations={catalog.locations}

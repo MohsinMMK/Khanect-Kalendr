@@ -56,8 +56,12 @@ export const createTsdavApi: CalDavApiFactory = (credentials) => {
     } catch (cause) {
       if (cause instanceof CalendarProviderError) throw cause;
       const message = cause instanceof Error ? cause.message : "";
-      if (/401|unauthori[sz]ed|authentication/i.test(message)) {
+      // Matched as whole words: calendar addresses are long numbers that may contain "401".
+      if (/\b401\b|unauthori[sz]ed|authentication|invalid credentials/i.test(message)) {
         throw new CalendarProviderError("revoked", "caldav: sign-in was refused", { status: 401, cause });
+      }
+      if (/\b403\b|forbidden/i.test(message)) {
+        throw new CalendarProviderError("invalid", "caldav: access was refused", { status: 403, cause });
       }
       throw new CalendarProviderError("transient", "caldav: request failed", { cause });
     }

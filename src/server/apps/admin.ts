@@ -15,6 +15,7 @@ import { requireFeature } from "@/server/entitlements";
 import { sealSecret, secretKeyVersion } from "@/server/keys/secrets";
 import { loadRecordKeys } from "@/server/record-crypto";
 import { canUse } from "@/lib/entitlements";
+import { canOpenPage } from "@/lib/page-access";
 import { requirePermission, requireRecentStepUp, type StaffContext } from "@/server/staff-context";
 
 import { connectedCards } from "./connections";
@@ -49,13 +50,17 @@ const statusTexts: Record<string, string> = {
 
 function nativeCard(app: RegisteredApp, row: InstallRow | undefined, needsUpgrade: boolean): AppCard {
   return {
-    key: app.key, name: app.name, tagline: app.tagline, category: app.category, kind: "native", state: stateOf(row),
+    key: app.key, name: app.name, tagline: app.tagline, description: app.description, category: app.category, kind: "native", state: stateOf(row),
     statusText: row ? statusTexts[row.status] ?? null : null, dataSent: app.dataSent, manage: null, needsUpgrade,
   };
 }
 
+/**
+ * The catalogue and each app's state, with no keys or settings. Anyone who may open the Apps page reads it; installing,
+ * changing, removing and reading an app's own choices still need `apps.manage`.
+ */
 export async function listApps(context: StaffContext): Promise<{ apps: AppCard[] }> {
-  requirePermission(context, "apps.manage");
+  if (!canOpenPage(context.permissions, "apps")) requirePermission(context, "apps.manage");
   const entitled = !context.entitlements || canUse(context.entitlements, "api");
   const rows = context.preview ? [] : await withTenant(context.tenantId, (transaction) => transaction.select().from(appInstalls).where(eq(appInstalls.tenantId, context.tenantId)));
   const byKey = new Map(rows.map((row) => [row.appKey, row]));
@@ -83,7 +88,7 @@ export async function getAppDetail(context: StaffContext, key: string): Promise<
   const { row, events } = loaded;
   return {
     ...nativeCard(app, row, !entitled && !row),
-    description: app.description, credentialFields: app.credentialFields, settingFields: app.settingFields,
+    credentialFields: app.credentialFields, settingFields: app.settingFields,
     settings: row?.settings ?? app.defaultSettings, hasCredentials: Boolean(row?.credentialsCiphertext), version: row?.version ?? null,
     installedAt: row?.installedAt.toISOString() ?? null, disabledReason: row?.disabledReason ?? null, uninstallNote: app.uninstallNote,
     events: events.map(eventView),
