@@ -210,7 +210,7 @@ function EnrolBody({ session, clinicSlug, businessName, locale, zone, onClose, o
                     <CollapsiblePanel>
                       <p className="flex gap-2 pt-1 pb-1 text-muted-foreground text-sm">
                         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success-foreground" aria-hidden="true" />
-                        <span>{`Kalendr shares these details with ${businessName}. They are used to arrange and communicate about this ${t.service}. Avoid entering sensitive personal information here.`}</span>
+                        <span>{`Khanect Kalendr shares these details with ${businessName}. They are used to arrange and communicate about this ${t.service}. Avoid entering sensitive personal information here.`}</span>
                       </p>
                     </CollapsiblePanel>
                   </Collapsible>

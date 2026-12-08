@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Start taking bookings",
-  description: "Create a Kalendr booking page and the first owner account.",
+  description: "Create a Khanect Kalendr booking page and the first owner account.",
   robots: { index: false, follow: false },
 };
 

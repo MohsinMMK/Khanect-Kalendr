@@ -41,7 +41,7 @@ export function BookingShell({
   logoUrl?: string | null;
   /** The business's words and features for everything below. Without one the healthcare words are used. */
   profile?: BusinessProfile;
-  /** The business's accent colour, corners and badge setting (feature 13). Without one the page keeps Kalendr's own look. */
+  /** The business's accent colour, corners and badge setting (feature 13). Without one the page keeps Khanect Kalendr's own look. */
   brand?: BrandSettings | undefined;
   /** In the website widget, whose Close button sits over this header's top-right corner. */
   embedded?: boolean;
@@ -86,7 +86,7 @@ export function BookingShell({
               )}
               <div className="min-w-0">
                 <p className="truncate font-heading font-semibold text-sm">
-                  {clinicName ?? "Kalendr"}
+                  {clinicName ?? "Khanect Kalendr"}
                 </p>
                 {clinicName ? (
                   <p className="truncate text-muted-foreground text-xs">Online booking</p>
@@ -117,7 +117,7 @@ export function BookingShell({
         {/* Below 1024px the booking bar floats over the bottom of the screen, so the footer ends with room for it. */}
         <footer className="border-t max-lg:group-has-[[data-slot=booking-bar]:not([data-bar-action])]/shell:pb-24 max-lg:group-has-[[data-bar-action]]/shell:pb-44">
           <div className="mx-auto flex w-full max-w-6xl flex-col items-start gap-0.5 px-4 py-4 text-muted-foreground text-xs sm:px-6 lg:px-8">
-            <p>{brand?.hideBadge ? null : "Scheduling by Kalendr."}{clinical ? " Kalendr is not an emergency service." : null}</p>
+            <p>{brand?.hideBadge ? null : "Scheduling by Khanect Kalendr."}{clinical ? " Khanect Kalendr is not an emergency service." : null}</p>
             {clinical ? <p>For urgent or emergency care, contact local emergency services.</p> : null}
             {footerExtra}
           </div>

@@ -236,7 +236,7 @@ describeLocal("Google Meet and Teams links", () => {
     expect(await linkMessages(appointmentId)).toBe(1);
   });
 
-  it("moves to Kalendr video and tells the staff member when the account cannot make Teams meetings", async () => {
+  it("moves to Khanect Kalendr video and tells the staff member when the account cannot make Teams meetings", async () => {
     await writeTo("microsoft", "main");
     await serviceApp("microsoft_teams");
     outlook.meetingOutcome = "failed";
@@ -265,7 +265,7 @@ describeLocal("Google Meet and Teams links", () => {
     expect(await linkMessages(appointmentId)).toBe(0);
   });
 
-  it("uses the person's default, and Kalendr video when their calendar cannot host it", async () => {
+  it("uses the person's default, and Khanect Kalendr video when their calendar cannot host it", async () => {
     await serviceApp(null);
     await writeTo("google", "personal");
     await expect(setMyConferencing(asStaff, { app: "microsoft_teams", previous: null })).rejects.toMatchObject({ code: "conferencing_unavailable" });
@@ -274,7 +274,7 @@ describeLocal("Google Meet and Teams links", () => {
     const meet = await book(13);
     await drain();
     expect(await meetingOf(meet)).toMatchObject({ meeting_provider: "google_meet" });
-    // The calendar changes to one that cannot host Meet: new bookings use Kalendr video, the old one keeps its link.
+    // The calendar changes to one that cannot host Meet: new bookings use Khanect Kalendr video, the old one keeps its link.
     await writeTo("microsoft", "main");
     const daily = await book(14);
     await drain();
@@ -283,7 +283,7 @@ describeLocal("Google Meet and Teams links", () => {
     await expect(getMyConferencing(asStaff)).resolves.toMatchObject({ app: "google_meet" });
   });
 
-  it("offers video without Kalendr video only where somebody can host the meeting", async () => {
+  it("offers video without Khanect Kalendr video only where somebody can host the meeting", async () => {
     const offered = () => withTenant(tenantA, async (transaction) => (await meetingServiceIds(drizzleRunner(transaction), tenantA)).has(serviceId));
     await writeTo("microsoft", "main");
     await serviceApp("google_meet");

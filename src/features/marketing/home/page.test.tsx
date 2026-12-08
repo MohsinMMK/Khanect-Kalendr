@@ -29,7 +29,7 @@ describe("the home page", () => {
     expect(html).toContain("Doctors");
   });
 
-  it("says Kalendr is not a full medical records system and makes no forbidden claim", () => {
+  it("says Khanect Kalendr is not a full medical records system and makes no forbidden claim", () => {
     expect(html).toContain("not a full medical records system");
     expect(html).not.toMatch(/HIPAA|certified|compliant|testimonial|₹\s?\d+\s?\/\s?mo/i);
   });

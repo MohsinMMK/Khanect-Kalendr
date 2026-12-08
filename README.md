@@ -1,10 +1,10 @@
-# Kalendr by Khanect
+# Khanect Kalendr
 
-[![CI](https://github.com/MohsinMMK/kalendr/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MohsinMMK/kalendr/actions/workflows/ci.yml)
+[![CI](https://github.com/MohsinMMK/Khanect-Kalendr/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MohsinMMK/Khanect-Kalendr/actions/workflows/ci.yml)
 
 **Live at [kalendr.khanect.com](https://kalendr.khanect.com).** Businesses can sign up at [kalendr.khanect.com/start](https://kalendr.khanect.com/start).
 
-Kalendr is a production-shaped appointment web application for small appointment-led businesses of any kind: clinics and dental practices, salons, spas and gyms, estate agencies, consultants and other professional firms, shops, tutors and coaching centres, and anything else that runs on bookings. It gives customers a calm self-service booking and manage-booking experience, and gives the business team one responsive workspace for approvals, schedules, resources, waitlists, arrivals, follow-ups, and booking forms.
+Khanect Kalendr is a production-shaped appointment web application for small appointment-led businesses of any kind: clinics and dental practices, salons, spas and gyms, estate agencies, consultants and other professional firms, shops, tutors and coaching centres, and anything else that runs on bookings. It gives customers a calm self-service booking and manage-booking experience, and gives the business team one responsive workspace for approvals, schedules, resources, waitlists, arrivals, follow-ups, and booking forms.
 
 This repository is intentionally a scheduling system, not a point-of-sale, billing platform, marketplace, or CRM. For healthcare and dental businesses it can also keep and share visit documents, but it is still not an EHR, diagnostic system, prescription system, emergency channel, or telemedicine product.
 
@@ -36,8 +36,8 @@ Owners and admins can change the type, rename any word, and switch features in S
 
 - Next.js 16 App Router and React 19
 - TypeScript with strict checking
-- Tailwind CSS 4 with a documented Kalendr token system
-- Base UI accessible tab behavior composed with the existing Kalendr components
+- Tailwind CSS 4 with a documented Khanect Kalendr token system
+- Base UI accessible tab behavior composed with the existing Khanect Kalendr components
 - PostgreSQL and Drizzle ORM
 - Better Auth
 - Zod and React Hook Form
@@ -118,7 +118,7 @@ All secrets stay outside source control. See `.env.example` for the full contrac
 ## Documentation
 
 - [Product contract](./PRODUCT.md)
-- [Kalendr generalization plan](./docs/KALENDR_PLAN.md)
+- [Khanect Kalendr generalization plan](./docs/KALENDR_PLAN.md)
 - [Delivery phases](./docs/PHASE_PLAN.md)
 - [Research and decisions](./docs/PRODUCT_RESEARCH.md)
 - [Onboarding source review and decisions](./docs/ONBOARDING_RESEARCH.md)
@@ -135,4 +135,4 @@ A live business rollout additionally requires authorized hosting and DNS changes
 
 ## Contributing, security and licence
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md). Kalendr is source-available, not open source: all rights are reserved, as set out in [LICENSE](LICENSE).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md). Khanect Kalendr is source-available, not open source: all rights are reserved, as set out in [LICENSE](LICENSE).

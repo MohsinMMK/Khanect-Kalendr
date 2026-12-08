@@ -87,7 +87,7 @@ describe("My calendars", () => {
     const user = userEvent.setup();
     show();
     await user.click(await screen.findByRole("button", { name: "Disconnect" }));
-    expect(await screen.findByText("Your calendar stays as it is. Kalendr stops reading it and forgets the busy times it saved.")).toBeInTheDocument();
+    expect(await screen.findByText("Your calendar stays as it is. Khanect Kalendr stops reading it and forgets the busy times it saved.")).toBeInTheDocument();
     expect(mock).not.toHaveBeenCalledWith(expect.stringContaining("/connections/"), expect.anything());
     const dialog = screen.getByRole("alertdialog");
     await user.click(within(dialog).getByRole("button", { name: "Disconnect" }));

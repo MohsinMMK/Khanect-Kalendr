@@ -42,14 +42,14 @@ describe("plan lapse, matching the database function", () => {
 
 describe("canonical address", () => {
   const appUrl = "https://kalendr.example/";
-  it("uses Kalendr's address without a custom domain", () => expect(canonicalUrl({ appUrl, path: "/b/smile" })).toBe("https://kalendr.example/b/smile"));
+  it("uses Khanect Kalendr's address without a custom domain", () => expect(canonicalUrl({ appUrl, path: "/b/smile" })).toBe("https://kalendr.example/b/smile"));
   it("prefers a verified custom domain", () => expect(canonicalUrl({ appUrl, customHost: "Book.Smile.IN", path: "/" })).toBe("https://book.smile.in/"));
   it("ignores a stored host that is not a plain host name", () => {
     for (const host of ["evil.test/path", "a b.test", "https://x.test", "nodots", "x.test?y=1"]) {
       expect(canonicalUrl({ appUrl, customHost: host, path: "/b/smile" })).toBe("https://kalendr.example/b/smile");
     }
   });
-  it("builds page paths for Kalendr's address and for a custom domain", () => {
+  it("builds page paths for Khanect Kalendr's address and for a custom domain", () => {
     expect(pagePath("business", "smile")).toBe("/b/smile");
     expect(pagePath("business", "smile", "", true)).toBe("/");
     expect(pagePath("service", "smile", "check-up")).toBe("/book/smile/check-up");

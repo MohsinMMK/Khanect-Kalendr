@@ -4,7 +4,7 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/dashboard",
-    name: "Kalendr by Khanect",
+    name: "Khanect Kalendr",
     short_name: "Kalendr",
     description:
       "Online booking and team scheduling for any business that runs on appointments.",

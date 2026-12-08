@@ -24,7 +24,7 @@ export interface ActivityEntry {
   /** What changed, one line each: "Role: Receptionist → Admin", "Granted: Open client records". */
   changes: string[];
   appointmentId: string | null;
-  /** True for what Kalendr support did to this business (a session, a pause). The screen gives it its own badge. */
+  /** True for what Khanect Kalendr support did to this business (a session, a pause). The screen gives it its own badge. */
   support?: boolean;
 }
 
@@ -219,14 +219,14 @@ export function describeActivity(
   switch (action) {
     case "support.session.started": {
       const reason = text(metadata.supportReason);
-      return { summary: metadata.write === true ? "Kalendr support started a session (changes allowed)" : "Kalendr support started a session (read-only)", changes: reason ? [`Reason: ${reason}`] : [] };
+      return { summary: metadata.write === true ? "Khanect Kalendr support started a session (changes allowed)" : "Khanect Kalendr support started a session (read-only)", changes: reason ? [`Reason: ${reason}`] : [] };
     }
     case "support.session.ended":
-      return { summary: "Kalendr support ended a session", changes: [] };
+      return { summary: "Khanect Kalendr support ended a session", changes: [] };
     case "support.business.paused":
-      return { summary: "Kalendr support paused this business", changes: [] };
+      return { summary: "Khanect Kalendr support paused this business", changes: [] };
     case "support.business.resumed":
-      return { summary: "Kalendr support resumed this business", changes: [] };
+      return { summary: "Khanect Kalendr support resumed this business", changes: [] };
     case "staff.member.created": {
       const overrides = metadata.permissionOverrides && typeof metadata.permissionOverrides === "object" ? Object.keys(metadata.permissionOverrides) : [];
       return {
@@ -399,7 +399,7 @@ export async function listActivity(
         id: row.id,
         occurredAt: new Date(row.occurred_at).toISOString(),
         // An operator's own name is never shown to the business, whatever they changed while viewing as it.
-        actor: row.actor_type === "patient" ? t.Customer : row.actor_type === "platform_support" || row.by_operator ? "Kalendr support" : row.actor_type === "api_key" ? "API key" : row.actor_name ?? (row.actor_type === "system" ? "Kalendr" : "Staff"),
+        actor: row.actor_type === "patient" ? t.Customer : row.actor_type === "platform_support" || row.by_operator ? "Khanect Kalendr support" : row.actor_type === "api_key" ? "API key" : row.actor_name ?? (row.actor_type === "system" ? "Khanect Kalendr" : "Staff"),
         ...(row.actor_type === "platform_support" || row.by_operator || row.action.startsWith("support.") ? { support: true } : {}),
         outcome: row.outcome,
         appointmentId: row.appointment_id,

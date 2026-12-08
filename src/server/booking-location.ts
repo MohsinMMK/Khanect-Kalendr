@@ -36,7 +36,7 @@ export async function resolveLocationChoice(
   `);
   // A service saved before options existed is offered in person at the branch being booked.
   const offered = options.length > 0 ? options : [{ kind: "in_person" as const, location_id: locationId }];
-  // Video also works without Kalendr video when this service can use Google Meet, Teams or its own link.
+  // Video also works without Khanect Kalendr video when this service can use Google Meet, Teams or its own link.
   const video = videoMode() !== "off" || (await meetingServiceIds(drizzleRunner(transaction), tenantId)).has(serviceId);
   const usable = offered
     .filter((option) => option.kind !== "in_person" || option.location_id === locationId)

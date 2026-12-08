@@ -1,6 +1,6 @@
-# Kalendr end-to-end local delivery plan
+# Khanect Kalendr end-to-end local delivery plan
 
-> Kalendr now serves any appointment-led business, not only clinics. This plan was written for clinics and says "clinic" and "patient" throughout; read them as business and customer. Database tables keep those original names (`patients`, `practitioners`). `scripts/seed-local-db.mjs` now seeds a salon (`cedar-hair`) beside the dental (`lotus-dental`) and healthcare (`riverbend-care`) businesses (see [LOCAL_DATABASE.md](LOCAL_DATABASE.md)).
+> Khanect Kalendr now serves any appointment-led business, not only clinics. This plan was written for clinics and says "clinic" and "patient" throughout; read them as business and customer. Database tables keep those original names (`patients`, `practitioners`). `scripts/seed-local-db.mjs` now seeds a salon (`cedar-hair`) beside the dental (`lotus-dental`) and healthcare (`riverbend-care`) businesses (see [LOCAL_DATABASE.md](LOCAL_DATABASE.md)).
 
 Status: implementation in progress. This plan tracks a real local database flow separately from the existing browser preview. A checked box requires the acceptance evidence named below; the older `PHASE_PLAN.md` describes the preview build and is not a database-mode acceptance report.
 

@@ -1,12 +1,12 @@
-# Kalendr generalization plan
+# Khanect Kalendr generalization plan
 
-Turn this clinic-only appointment app (previously branded under an older product name) into **Kalendr by Khanect**: an end-to-end appointment system any appointment-led business can set up from one link. Healthcare and dental become two business types among several, not the product.
+Turn this clinic-only appointment app (previously branded under an older product name) into **Khanect Kalendr**: an end-to-end appointment system any appointment-led business can set up from one link. Healthcare and dental become two business types among several, not the product.
 
 This file is the source of truth for the work. Re-read it at the start of every phase, and tick the checklist in "Progress" at the end of every phase so the direction survives context summaries.
 
 ## Decisions already made by the owner (do not reopen)
 
-- Product name: **Kalendr**. Company / umbrella brand: **Khanect**. Use "Kalendr" in the UI and "Kalendr by Khanect" where a full attribution fits (footer, about, metadata). The old product name must disappear completely.
+- Product name: **Khanect Kalendr**. Company / umbrella brand: **Khanect**. Use the full name "Khanect Kalendr" everywhere the product is named (UI, emails, docs, metadata). Only the home-screen short label may say "Kalendr". Public API names (`window.Kalendr`, `X-Kalendr-*` headers) and registered SMS templates keep their existing spelling. The old product name must disappear completely.
 - Wording adapts per business: the owner picks a **business type** at setup, which sets the words, starter services and which features are on. The owner can then **rename any word** in Settings.
 - Work happens on branch `kalendr-generalization` (already created and checked out; `master` holds a checkpoint commit). Commit per phase. Never push, never merge to `master`, never switch branches.
 
@@ -25,7 +25,7 @@ This file is the source of truth for the work. Re-read it at the start of every 
 11. Subagents are welcome for wide sweeps (for example the wording replacement in Phase 3), but give each a disjoint set of files and review their diffs before committing.
 12. If something in this plan turns out to be wrong or impossible, write what you found under "Open questions" at the bottom and continue with the rest. Do not silently change scope.
 
-## Phase 1: Rebrand to Kalendr
+## Phase 1: Rebrand to Khanect Kalendr
 
 - Replace every use of the old product name, in any casing (about 660 occurrences in about 120 files): UI copy, page metadata, `src/app/manifest.ts`, emails, calendar files, `package.json` name, docs, `PRODUCT.md`, scripts, tests, storage keys, cookie names, custom event names, CSS class or variable prefixes.
 - Environment variables with the old prefix become `KALENDR_*` (`.env.example`, `.claude/launch.json`, all readers, docs, and the keys in any local `.env*` file).
@@ -75,7 +75,7 @@ This file is the source of truth for the work. Re-read it at the start of every 
 
 ## Phase 6: Landing, docs and final check
 
-- Landing page (`src/app/page.tsx`, `src/features/landing/platform-demo.tsx`), `embed-demo`, `sitemap`, `robots`, metadata: position Kalendr as the appointment system for any business. Show business types (healthcare and dental as one featured section among others). Follow the anti-references in `PRODUCT.md`: no gradients, no glass, no oversized metric cards.
+- Landing page (`src/app/page.tsx`, `src/features/landing/platform-demo.tsx`), `embed-demo`, `sitemap`, `robots`, metadata: position Khanect Kalendr as the appointment system for any business. Show business types (healthcare and dental as one featured section among others). Follow the anti-references in `PRODUCT.md`: no gradients, no glass, no oversized metric cards.
 - Rewrite `PRODUCT.md` for the wider audience (keep its structure, principles and accessibility bar). Update `docs/*` and `README` where they describe the product as clinic-only.
 - Seed scripts (`scripts/seed-local-db.mjs`, `scripts/seed-demo-bookings.mjs`) can seed at least one non-healthcare business.
 - Final: `pnpm check` (lint, typecheck, tests, build) passes. Walk the main journeys in the browser for one healthcare and one non-healthcare business: register, set up, share link, book with a form, manage booking, staff handles it. Record anything that does not work under "Open questions"; do not claim it works unless you saw it work.
@@ -102,7 +102,7 @@ Built 11 to 12 November 2026 on the same branch, following [the discovery and re
 ## Open questions
 
 - **Database checked on 11 November 2026 (resolved).** With PostgreSQL 17 from Homebrew: all 11 migrations apply from zero on a fresh database, and the 16 database integration tests pass there. The existing `.local-db` cluster (made before the rename, 4 migrations applied) was copied to `.local-db/backup-2026-11-11-before-kalendr`, then migrated to 11 with its 3 businesses intact. A salon was registered through `/start`, set up, given a booking form, and booked through `/book/kalendr-test-salon`; the answers were stored sealed and shown on the staff appointment screen. Three fixes came out of this: `scripts/local-db.sh` now grants `kalendr_portal_people` to the app role (missing before the rename too), finds Homebrew's keg-only PostgreSQL itself, and `scripts/seed-local-db.mjs` refuses to reseed a pre-rename cluster and runs a generic isolation check on it instead. Not checked: PostgreSQL 18 (the documented target), the patient portal and records screens in the browser, and `src/server/booking-forms.test.ts` fails when run with database environment variables set because it assumes preview mode.
-- **Local database made before the rename (resolved).** `scripts/local-db.sh` now recognises a `.local-db` with the old `nira-local-cluster` marker and keeps using that cluster's `nira_local_*` roles, `nira_local` database and `NIRA_*` env keys; new clusters get the Kalendr names. The seed script and the integration-test guards accept both. Checked with `scripts/local-db.sh status` against the existing folder (accepted; the old script refused it). Not checked against a running Postgres, which is not installed here.
+- **Local database made before the rename (resolved).** `scripts/local-db.sh` now recognises a `.local-db` with the old `nira-local-cluster` marker and keeps using that cluster's `nira_local_*` roles, `nira_local` database and `NIRA_*` env keys; new clusters get the Khanect Kalendr names. The seed script and the integration-test guards accept both. Checked with `scripts/local-db.sh status` against the existing folder (accepted; the old script refused it). Not checked against a running Postgres, which is not installed here.
 - **Ignored local folders** (`.next/`, `graphify-out/`, editor caches) may still hold the old name until they are rebuilt.
 - **Second words.** Healthcare and dental keep "visit", "practitioner" and "practice" as second words beside "appointment", "doctor" and "clinic". Other types use their base words. An owner who renames the base word also replaces the second word.
 - **Pages with no business.** These pages cannot know which business the visitor belongs to, so they now use neutral words for everyone, including healthcare:

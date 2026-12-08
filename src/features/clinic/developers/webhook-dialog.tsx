@@ -63,7 +63,7 @@ export function WebhookDialog({ open, endpoint, onOpenChange, onSaved }: {
         <form onSubmit={(event) => void submit(event)} noValidate className="flex min-h-0 flex-col">
           <DialogHeader>
             <DialogTitle>{endpoint ? "Edit webhook address" : "Add a webhook address"}</DialogTitle>
-            <DialogDescription>Kalendr sends a signed message to this address each time one of the chosen events happens.</DialogDescription>
+            <DialogDescription>Khanect Kalendr sends a signed message to this address each time one of the chosen events happens.</DialogDescription>
           </DialogHeader>
           <DialogPanel className="flex flex-col gap-5">
             {formError ? <Alert variant="error"><AlertDescription>{formError}</AlertDescription></Alert> : null}

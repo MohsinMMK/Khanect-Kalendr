@@ -1,8 +1,8 @@
 # Platform roadmap
 
-> Kalendr now serves any appointment-led business. This roadmap was written for clinics and uses healthcare words (patients, doctors, visits). Records, the document check in the portal and Phase 5 apply only to businesses whose type is healthcare or dental, or that turn the records feature on. Every other business sees its own words on screen; tables keep their original clinic names.
+> Khanect Kalendr now serves any appointment-led business. This roadmap was written for clinics and uses healthcare words (patients, doctors, visits). Records, the document check in the portal and Phase 5 apply only to businesses whose type is healthcare or dental, or that turn the records feature on. Every other business sees its own words on screen; tables keep their original clinic names.
 
-Where Kalendr stands and what it takes to manage customers, providers and admins end to end. "Built" means it runs and has been tested. Everything else is a plan.
+Where Khanect Kalendr stands and what it takes to manage customers, providers and admins end to end. "Built" means it runs and has been tested. Everything else is a plan.
 
 ## How it runs
 
@@ -110,7 +110,7 @@ The case: one patient visits a hospital and two clinics.
 - **Doctors:** see their own organisation's record by default, and another organisation's only with active consent. Each access is logged. A separate emergency-access rule needs a clinical and legal decision.
 - **Public:** the booking pages stay per organisation, with an optional directory later.
 
-Needs legal review before any build: India's DPDP Act, ABDM/ABHA integration, and medical record retention. Kalendr makes no compliance claim today.
+Needs legal review before any build: India's DPDP Act, ABDM/ABHA integration, and medical record retention. Khanect Kalendr makes no compliance claim today.
 
 ## Protected storage (built, feature 10)
 

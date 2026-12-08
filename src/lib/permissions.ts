@@ -136,7 +136,7 @@ export function permissionGroupsFor(profile: BusinessProfile): { title: string; 
         { key: "calendars.manage", label: "Manage calendar sync", description: "See who has connected a calendar and choose how much of an appointment is written into calendars." },
         { key: "inbox.reply", label: `Read and answer ${t.customer} replies`, description: `Open the Inbox, read what ${t.customers} wrote back on WhatsApp and reply.` },
         { key: "messages.retry", label: "Resend failed messages", description: `See messages that could not be sent to ${t.customers} and try them again.` },
-        { key: "billing.manage", label: "Manage plan and billing", description: "Choose or change the plan, update billing details, cancel the subscription and download Kalendr's invoices. Owners only by default." },
+        { key: "billing.manage", label: "Manage plan and billing", description: "Choose or change the plan, update billing details, cancel the subscription and download Khanect Kalendr's invoices. Owners only by default." },
         { key: "api.manage", label: "Manage API keys and webhooks", description: `Create API keys and webhook addresses so other software can read and book ${t.visits}. Only the owner can create a key.` },
         { key: "apps.manage", label: "Install and remove apps", description: `Connect apps such as Slack or a CRM from the Apps page, choose what they receive, and remove them. An app only sees ${t.visits} and ${t.customers} data it was set up to receive.` },
         { key: "services.manage", label: `Manage ${t.service} templates and special links`, description: `Define a ${t.service} once and push it to every branch, lock the fields branches may not change, and make one-off or limited booking links.` },

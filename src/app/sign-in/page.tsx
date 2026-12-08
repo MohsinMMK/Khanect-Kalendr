@@ -56,7 +56,7 @@ export default async function StaffSignInPage({ searchParams }: { searchParams: 
       <div className="flex flex-1 items-center justify-center px-4 pt-4 pb-12">
         <Frame className="w-full max-w-[25rem] shadow-lg/5 animate-in fade-in slide-in-from-bottom-3 duration-500 ease-out">
           <FrameHeader className="items-center gap-1 pt-6 text-center">
-            <Link href="/" aria-label="Kalendr home" className="mb-3 inline-flex rounded-lg">
+            <Link href="/" aria-label="Khanect Kalendr home" className="mb-3 inline-flex rounded-lg">
               <Image src="/kalendr-mark.svg" alt="" width={40} height={40} loading="eager" />
             </Link>
             <FrameTitle className="font-heading text-xl">
@@ -85,7 +85,7 @@ export default async function StaffSignInPage({ searchParams }: { searchParams: 
           </FramePanel>
           <FrameFooter className="flex flex-col items-center gap-1 text-center text-sm text-muted-foreground">
             <p>
-              New to Kalendr?{" "}
+              New to Khanect Kalendr?{" "}
               <Link href="/start" className="font-medium text-foreground underline-offset-4 hover:underline">
                 Create your business
               </Link>

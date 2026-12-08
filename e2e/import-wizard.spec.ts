@@ -44,7 +44,7 @@ test.beforeAll(() => {
       KALENDR_FILE_STORE_DIR: resolve(process.cwd(), process.env.KALENDR_E2E_STATE_DIR ?? ".e2e", "files"),
       BETTER_AUTH_SECRET: runtime.BETTER_AUTH_SECRET,
       BETTER_AUTH_URL: appUrl,
-      EMAIL_FROM: "Kalendr Tests <tests@example.com>",
+      EMAIL_FROM: "Khanect Kalendr Tests <tests@example.com>",
       RESEND_API_KEY: "e2e-capture-only",
       EMAIL_API_URL: `${captureUrl}/emails`,
       LOG_LEVEL: "warn",

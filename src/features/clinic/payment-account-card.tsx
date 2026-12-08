@@ -39,7 +39,7 @@ export function PaymentAccountCard({ settings }: { settings: PaymentSettingsView
     <Frame>
       <FrameHeader>
         <FrameTitle>Payment account</FrameTitle>
-        <FrameDescription>Online payments go straight to your own account. Kalendr never holds the money.</FrameDescription>
+        <FrameDescription>Online payments go straight to your own account. Khanect Kalendr never holds the money.</FrameDescription>
       </FrameHeader>
       <FramePanel className="flex flex-col gap-4">
         {account ? <ConnectedAccount account={account} /> : <ConnectAccount providers={settings.providers} />}
@@ -126,7 +126,7 @@ function ConnectAccount({ providers }: { providers: PaymentSettingsView["provide
         </div>
       ) : null}
       {!providers.razorpay && !providers.stripe && !providers.fake ? (
-        <Alert variant="warning"><AlertDescription>No way of connecting an account is switched on here yet. Ask whoever set up Kalendr to turn one on.</AlertDescription></Alert>
+        <Alert variant="warning"><AlertDescription>No way of connecting an account is switched on here yet. Ask whoever set up Khanect Kalendr to turn one on.</AlertDescription></Alert>
       ) : null}
     </>
   );

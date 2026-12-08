@@ -33,7 +33,7 @@ export function judgeEmailDomain(txt: readonly string[] | null, tokenHash: strin
     if (hashDomainToken(trimmed.slice(emailDomainValuePrefix.length)) === tokenHash) return { kind: "verified" };
   }
   return txt.some((value) => value.trim().startsWith(emailDomainValuePrefix))
-    ? { kind: "missing", note: "We found a Kalendr record, but it isn't the one for this business. Copy the value again." }
+    ? { kind: "missing", note: "We found a Khanect Kalendr record, but it isn't the one for this business. Copy the value again." }
     : { kind: "missing", note: "We can't see the record yet. DNS changes can take up to an hour." };
 }
 

@@ -29,7 +29,7 @@ export interface BuiltinClient {
 
 export const extensionClient: BuiltinClient = {
   id: "kalendr-extension",
-  name: "Kalendr browser extension",
+  name: "Khanect Kalendr browser extension",
   description: "Lists your booking links and today's bookings from the toolbar.",
   scopes: ["services:read", "bookings:today", "links:write"],
   redirectPattern: /^https:\/\/[a-p]{32}\.chromiumapp\.org\/[A-Za-z0-9_\-./]*$/,

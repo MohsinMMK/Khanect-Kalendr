@@ -25,7 +25,7 @@ export default async function SecondFactorPage() {
     <main className="flex flex-1 flex-col items-center justify-center gap-4 bg-muted/72 p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="justify-items-center gap-2 text-center">
-          <Link href="/" aria-label="Kalendr home" className="mb-2 inline-flex rounded-md">
+          <Link href="/" aria-label="Khanect Kalendr home" className="mb-2 inline-flex rounded-md">
             <Image src="/kalendr-mark.svg" alt="" width={36} height={36} />
           </Link>
           <CardTitle render={<h1 />} className="text-xl">Set up a second factor</CardTitle>

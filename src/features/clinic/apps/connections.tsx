@@ -183,7 +183,7 @@ export function ClientsPanel({ isOwner }: { isOwner: boolean }) {
       {clients.length === 0 ? (
         <Empty>
           <EmptyHeader><EmptyMedia variant="icon"><Plus aria-hidden="true" /></EmptyMedia><EmptyTitle>No apps of your own</EmptyTitle>
-            <EmptyDescription>Register one when your developer builds software that should sign in with Kalendr instead of using a key.</EmptyDescription></EmptyHeader>
+            <EmptyDescription>Register one when your developer builds software that should sign in with Khanect Kalendr instead of using a key.</EmptyDescription></EmptyHeader>
           <EmptyContent>{add}</EmptyContent>
         </Empty>
       ) : (

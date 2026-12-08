@@ -12,7 +12,7 @@ import { webhookEvents, webhookHeaders } from "@/server/openapi-webhooks";
 
 export const metadata: Metadata = {
   title: "Developers",
-  description: "The Kalendr REST API and webhooks: book, move and cancel appointments from your own software.",
+  description: "The Khanect Kalendr REST API and webhooks: book, move and cancel appointments from your own software.",
 };
 
 export const dynamic = "force-dynamic";
@@ -49,7 +49,7 @@ export default function DevelopersPage() {
     <div className="min-h-svh bg-background text-foreground">
       <header className="border-b bg-card">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 sm:px-6">
-          <Link href="/" className="font-heading text-lg font-semibold">Kalendr</Link>
+          <Link href="/" className="font-heading text-lg font-semibold">Khanect Kalendr</Link>
           <a className={`${link} text-sm`} href="/api/v1/openapi.json">OpenAPI document (JSON)</a>
         </div>
       </header>
@@ -72,7 +72,7 @@ export default function DevelopersPage() {
         </aside>
         <main id="main" className="min-w-0 space-y-10">
           <div className="space-y-3">
-            <h1 className="font-heading text-3xl font-semibold tracking-tight">Kalendr API</h1>
+            <h1 className="font-heading text-3xl font-semibold tracking-tight">Khanect Kalendr API</h1>
             <p className="max-w-prose text-base leading-relaxed text-muted-foreground">
               Book, move and cancel appointments, and keep your own system in step with webhooks. Version 1 is stable: we add fields and endpoints but never rename or remove them.
               Your keys and webhook addresses are managed in Settings, under Developers.
@@ -121,7 +121,7 @@ export default function DevelopersPage() {
           <section aria-labelledby="webhooks" className="space-y-3">
             <Heading id="webhooks">Webhooks</Heading>
             <Prose>
-              <p>Add an address in Settings, Developers and pick the events you want. Kalendr sends each event as a <code>POST</code> with a JSON body. Only <code>https</code> addresses on public servers are accepted. Answer with any 2xx within 10 seconds.</p>
+              <p>Add an address in Settings, Developers and pick the events you want. Khanect Kalendr sends each event as a <code>POST</code> with a JSON body. Only <code>https</code> addresses on public servers are accepted. Answer with any 2xx within 10 seconds.</p>
               <p>Every event has the same envelope: <code>{"{ id, type, apiVersion: \"v1\", createdAt, data }"}</code>. The <code>id</code> stays the same across retries, so use it to ignore repeats.</p>
               <p><strong>Retries.</strong> A delivery that fails is retried up to 8 times over about 24 hours. An address that keeps failing is disabled and the business owner is told; turn it back on in Settings.</p>
             </Prose>

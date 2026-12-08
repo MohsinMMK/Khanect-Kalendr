@@ -46,7 +46,7 @@ export function NoticeBody({ notice }: { notice: PrivacyNoticeText }) {
         ))}
       </dl>
       {notice.paragraphs.map((paragraph) => <p key={paragraph} className="text-muted-foreground">{paragraph}</p>)}
-      <p className="text-xs text-muted-foreground">Notice version {notice.version}{notice.isDefault ? ". This is Kalendr's standard wording." : ""}</p>
+      <p className="text-xs text-muted-foreground">Notice version {notice.version}{notice.isDefault ? ". This is Khanect Kalendr's standard wording." : ""}</p>
     </div>
   );
 }

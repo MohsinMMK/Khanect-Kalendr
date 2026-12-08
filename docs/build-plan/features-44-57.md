@@ -1,4 +1,4 @@
-# Features 44–57: Trust, reach, and the platform around Kalendr
+# Features 44–57: Trust, reach, and the platform around Khanect Kalendr
 
 Read `STANDARDS.md` first. Each feature has six parts: **Why it matters**, **Use**, **Where**, **How**, **Done when**, **Needs**.
 
@@ -112,7 +112,7 @@ Migrations here start at `0034`, after features 36–43 (`0026`–`0033`). When 
 
 **Size:** S
 
-**Why it matters.** Every confirmation carries a calendar invite, and calendar sync (feature 16) writes events into staff calendars. Today the title is fixed. Businesses want "Haircut with Priya (Kalendr)" for customers and "Priya Sharma: Haircut, chair 2" for staff, and some must keep notes or answers out of calendar entries because calendars are shared in the office.
+**Why it matters.** Every confirmation carries a calendar invite, and calendar sync (feature 16) writes events into staff calendars. Today the title is fixed. Businesses want "Haircut with Priya (Khanect Kalendr)" for customers and "Priya Sharma: Haircut, chair 2" for staff, and some must keep notes or answers out of calendar entries because calendars are shared in the office.
 
 **Use.** No new library. The template is simple `{placeholder}` replacement, not a template engine.
 
@@ -129,7 +129,7 @@ Migrations here start at `0034`, after features 36–43 (`0026`–`0033`). When 
 1. Placeholders: `{service}`, `{customer}`, `{customer_first_name}`, `{person}`, `{business}`, `{branch}`, `{location}`, `{length}`, and any booking question by its key. Unknown placeholders are shown as typed and flagged in the editor.
 2. `event-wording.ts` fills the template, strips line breaks from titles, caps titles at 200 characters, and escapes for iCalendar (commas, semicolons, backslashes, newlines) in one place. Unit-test it with names containing commas and emoji.
 3. **Customer and staff wording are separate.** The customer's invite never shows staff-only fields (internal notes, room names if hidden).
-4. **Hide notes** keeps the customer's notes out of every calendar entry. **Hide details** writes only "Busy: {business}" into staff calendars (for shared office calendars) while Kalendr still shows everything.
+4. **Hide notes** keeps the customer's notes out of every calendar entry. **Hide details** writes only "Busy: {business}" into staff calendars (for shared office calendars) while Khanect Kalendr still shows everything.
 5. **Reply-to:** confirmation emails use the business's reply-to address so a customer's reply reaches the business, not a no-reply mailbox. Verify the address with a one-time code before using it.
 6. The preview shows the customer's and the staff member's entry for a sample booking.
 
@@ -194,8 +194,8 @@ Migrations here start at `0034`, after features 36–43 (`0026`–`0033`). When 
 1. **Embed builder.** Choose inline, popup or floating button; pick a service or the whole page; set the theme (light, dark, auto), brand colour and layout (feature 39). The preview runs the real embed. Copy one snippet.
 2. **Events.** The embed posts these to the host page: `opened`, `service_selected`, `slot_selected`, `booked`, `rescheduled`, `cancelled`, `failed`. Messages carry ids and times only, never names, email or phone. The bridge only posts to the parent origin it was opened from, and the host listens with a documented helper.
 3. **Prefill and UTM** pass from the host page URL into the embed (feature 40's prefill keys), so campaign tracking survives.
-4. **After booking:** show Kalendr's confirmation (with a custom message, optionally without details) or redirect to the business's URL. With "pass details" on, add only the booking id, service, start time and a signed short-lived summary token; never put the customer's name, email or phone in the URL.
-5. **Pixels.** The business enters ids, not script code. Kalendr injects the official snippet for each provider on the public booking pages only, never on staff, portal or manage pages, and only after the visitor accepts analytics cookies (a consent banner, decline by default). Update the Content Security Policy for exactly those hosts.
+4. **After booking:** show Khanect Kalendr's confirmation (with a custom message, optionally without details) or redirect to the business's URL. With "pass details" on, add only the booking id, service, start time and a signed short-lived summary token; never put the customer's name, email or phone in the URL.
+5. **Pixels.** The business enters ids, not script code. Khanect Kalendr injects the official snippet for each provider on the public booking pages only, never on staff, portal or manage pages, and only after the visitor accepts analytics cookies (a consent banner, decline by default). Update the Content Security Policy for exactly those hosts.
 6. **Short links** `/s/abc12` redirect to a booking page with optional prefill. Codes are 7 random characters; count clicks without storing IP addresses.
 7. **Email booking link.** The share sheet offers a "Times for an email" snippet: plain HTML of the next 6 open slots, each linking to the booking page with that time preselected. It is a snapshot; the booking page re-checks the slot.
 
@@ -282,7 +282,7 @@ Migrations here start at `0034`, after features 36–43 (`0026`–`0033`). When 
 
 **Size:** XL
 
-**Why it matters.** Hospital groups and large chains buy differently: they sign in with their company accounts, add and remove staff from their HR system, need departments with their own pages, need roles shaped to their organisation, and must be able to show auditors who did what. Without these, Kalendr stops at mid-sized businesses.
+**Why it matters.** Hospital groups and large chains buy differently: they sign in with their company accounts, add and remove staff from their HR system, need departments with their own pages, need roles shaped to their organisation, and must be able to show auditors who did what. Without these, Khanect Kalendr stops at mid-sized businesses.
 
 **Use.** better-auth's SSO plugin for SAML and OIDC and its SCIM plugin, if the installed version has them (read its docs in `node_modules` first); otherwise `@node-saml/node-saml` for SAML and `openid-client` for OIDC. No other new library.
 
@@ -309,7 +309,7 @@ Migrations here start at `0034`, after features 36–43 (`0026`–`0033`). When 
 
 *Session 2: SSO, domains and SCIM.*
 
-6. **Verified domains.** Add `clinic.com`, publish a DNS TXT record, and Kalendr checks it (in the worker, not in the request). Once verified, anyone signing in with an `@clinic.com` account can join with the chosen default role, if the owner turned auto-join on.
+6. **Verified domains.** Add `clinic.com`, publish a DNS TXT record, and Khanect Kalendr checks it (in the worker, not in the request). Once verified, anyone signing in with an `@clinic.com` account can join with the chosen default role, if the owner turned auto-join on.
 7. **SSO.** One SAML or OIDC connection per verified domain. Users of that domain are sent to their company sign-in; the owner can require SSO for everyone in the domain (keeping one owner break-glass account with a password and second factor from feature 6). Test against a local SAML test provider in CI, not a real Okta.
 8. **SCIM.** A bearer token (hashed) lets the company's directory create, update and deactivate members. Deactivating removes sign-in at once and sends their future bookings to feature 20's reassign list; it never deletes appointments.
 9. Every security change (SSO on, role edits, SCIM token created) needs a recent second-factor check (feature 6) and writes an audit event.
@@ -324,7 +324,7 @@ Migrations here start at `0034`, after features 36–43 (`0026`–`0033`). When 
 
 **Size:** M
 
-**Why it matters.** Customers increasingly ask an AI assistant to "book me a haircut on Saturday". Businesses' developers want to drop Kalendr's booker into their own app without an iframe. Both need a safe, documented way in that uses the same rules as the booking page.
+**Why it matters.** Customers increasingly ask an AI assistant to "book me a haircut on Saturday". Businesses' developers want to drop Khanect Kalendr's booker into their own app without an iframe. Both need a safe, documented way in that uses the same rules as the booking page.
 
 **Use.** `@modelcontextprotocol/sdk` (the official MCP TypeScript SDK; check the current version). No other new library.
 
@@ -346,7 +346,7 @@ Migrations here start at `0034`, after features 36–43 (`0026`–`0033`). When 
 5. **Booker components** are a small React package that talks only to the public API: styling through CSS variables, events matching feature 52's names. Publish to npm only when the owner asks; until then build and test it in the repo.
 6. Tests: an MCP client in vitest lists tools, finds times and starts a booking; a staff tool without a key is refused.
 
-**Done when.** An MCP-capable assistant connected to Kalendr finds Saturday's open times for a service and returns a link that books it after the customer confirms. A staff key with read scope lists today's bookings and is refused when trying to cancel. A test page using the `Booker` component books through the public API.
+**Done when.** An MCP-capable assistant connected to Khanect Kalendr finds Saturday's open times for a service and returns a link that books it after the customer confirms. A staff key with read scope lists today's bookings and is refused when trying to cancel. A test page using the `Booker` component books through the public API.
 
 **Needs.** Feature 34 (public API and keys), feature 39 (holds), feature 9 (limits).
 
@@ -389,7 +389,7 @@ Migrations here start at `0034`, after features 36–43 (`0026`–`0033`). When 
 
 **Size:** S
 
-**Why it matters.** Staff share booking links all day in Gmail, WhatsApp Web and LinkedIn. Opening Kalendr, finding the service and copying its link each time is slow. A toolbar button that lists their links and today's bookings saves that.
+**Why it matters.** Staff share booking links all day in Gmail, WhatsApp Web and LinkedIn. Opening Khanect Kalendr, finding the service and copying its link each time is slow. A toolbar button that lists their links and today's bookings saves that.
 
 **Use.** The WebExtension APIs (Manifest V3); one build for Chrome and Edge, and Firefox where the same code works. No framework beyond React already in the repo.
 
@@ -405,9 +405,9 @@ Migrations here start at `0034`, after features 36–43 (`0026`–`0033`). When 
 
 1. Sign-in: the staff member creates an extension key in their profile and pastes it once, or approves the extension through a short device-code flow. The key is stored in the extension's local storage, scoped read-only plus link creation, and can be revoked from the profile.
 2. The popup shows: the person's services with "Copy link" and "Copy times for an email" (feature 52), "New single-use link" (feature 45), and today's bookings with times and first names.
-3. No content scripts and no access to page contents; the extension only needs `storage` and the Kalendr API host permission. Request nothing else.
+3. No content scripts and no access to page contents; the extension only needs `storage` and the Khanect Kalendr API host permission. Request nothing else.
 4. Publishing to the Chrome Web Store needs the owner's account: prepare the package and listing text, and let the owner submit it.
 
-**Done when.** A staff member installs the unpacked extension, connects it with a key, copies a service link into a Gmail draft, creates a single-use link, and sees today's bookings; revoking the key in Kalendr stops it working at once.
+**Done when.** A staff member installs the unpacked extension, connects it with a key, copies a service link into a Gmail draft, creates a single-use link, and sees today's bookings; revoking the key in Khanect Kalendr stops it working at once.
 
 **Needs.** Feature 34 (API keys), feature 45 (special links), feature 52 (email times snippet).

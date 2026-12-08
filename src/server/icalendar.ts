@@ -123,7 +123,7 @@ export function createFeedCalendar(events: readonly FeedEvent[], generatedAt = n
     "PRODID:-//Kalendr//Staff Feed//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    "X-WR-CALNAME:Kalendr",
+    "X-WR-CALNAME:Khanect Kalendr",
     `REFRESH-INTERVAL;VALUE=DURATION:PT${FEED_REFRESH_MINUTES}M`,
     `X-PUBLISHED-TTL:PT${FEED_REFRESH_MINUTES}M`,
     ...events.flatMap((event) => [

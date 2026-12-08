@@ -9,7 +9,7 @@ export interface SecurityChangeEmailProps {
 }
 
 export function subject(): string {
-  return "A security setting changed on your Kalendr account";
+  return "A security setting changed on your Khanect Kalendr account";
 }
 
 export default function SecurityChangeEmail({ name, change, when }: SecurityChangeEmailProps) {

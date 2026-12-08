@@ -32,7 +32,7 @@ export const paymentEventDataSchema = z.object({
   amountMinor: z.number().int(),
   currency: z.string().min(3).max(3),
 });
-export const testEventDataSchema = z.object({ message: z.literal("This is a test event from Kalendr.") });
+export const testEventDataSchema = z.object({ message: z.literal("This is a test event from Khanect Kalendr.") });
 
 export const testEventType = "webhook.test";
 export type DeliveredEventType = WebhookEventType | typeof testEventType;
@@ -89,5 +89,5 @@ export function envelope(id: string, type: WebhookEventType, data: unknown, crea
 }
 
 export function testEnvelope(id: string, createdAt: Date): WebhookEnvelope {
-  return webhookEnvelopeSchema.parse({ id, type: testEventType, apiVersion: WEBHOOK_API_VERSION, createdAt: createdAt.toISOString(), data: { message: "This is a test event from Kalendr." } });
+  return webhookEnvelopeSchema.parse({ id, type: testEventType, apiVersion: WEBHOOK_API_VERSION, createdAt: createdAt.toISOString(), data: { message: "This is a test event from Khanect Kalendr." } });
 }

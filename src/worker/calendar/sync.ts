@@ -1,8 +1,8 @@
 /**
  * `calendar.sync`: read one calendar's changes and keep two things true.
  *  1. external_busy holds only start, end and event id for the calendars a person ticked, so the
- *     booking page never offers a time they are busy. Events Kalendr wrote itself are skipped.
- *  2. A linked event moved or deleted outside Kalendr raises one "needs a person" item. The
+ *     booking page never offers a time they are busy. Events Khanect Kalendr wrote itself are skipped.
+ *  2. A linked event moved or deleted outside Khanect Kalendr raises one "needs a person" item. The
  *     appointment itself is never changed here.
  * The selection row is locked first, so two syncs at once take turns and the second one reads the
  * token the first saved.

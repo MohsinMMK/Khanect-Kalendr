@@ -6,7 +6,7 @@ export type RecordContentType = "application/pdf" | "image/jpeg" | "image/png";
 
 /**
  * Trusts the file's own bytes, never its name or the browser's claim. Only types that can't run script when
- * opened from Kalendr's origin are accepted, which is why Word files and SVGs aren't on the list.
+ * opened from Khanect Kalendr's origin are accepted, which is why Word files and SVGs aren't on the list.
  */
 export function detectRecordContentType(bytes: Uint8Array): RecordContentType | null {
   const startsWith = (...signature: number[]) => signature.every((value, index) => bytes[index] === value);

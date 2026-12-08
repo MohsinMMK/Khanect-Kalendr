@@ -12,7 +12,7 @@ function ownHosts(): Set<string> {
   });
 }
 
-/** What an unknown, lapsed or staff-only address gets: nothing about Kalendr, and nothing to cache. */
+/** What an unknown, lapsed or staff-only address gets: nothing about Khanect Kalendr, and nothing to cache. */
 function plainResponse(status: 404 | 503): NextResponse {
   return new NextResponse(status === 404 ? "Not found" : "Temporarily unavailable", {
     status,
@@ -21,13 +21,13 @@ function plainResponse(status: 404 | 503): NextResponse {
 }
 
 /**
- * Two jobs. On a host that is not Kalendr's own it finds the business that owns the address and rewrites the request
+ * Two jobs. On a host that is not Khanect Kalendr's own it finds the business that owns the address and rewrites the request
  * to that business's public pages, or answers 404 (feature 13). On every page it gives the response a fresh script
  * nonce; Next.js reads it from the request's CSP and applies it to its own scripts.
  */
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const host = hostOf(request.headers.get("host"));
-  // Own web addresses are off until the deployment names a CNAME target: without one every host is Kalendr's own, as before.
+  // Own web addresses are off until the deployment names a CNAME target: without one every host is Khanect Kalendr's own, as before.
   // The two probes are answered on any host, because a load balancer asks by IP address or service name.
   const probe = request.nextUrl.pathname === "/api/health" || request.nextUrl.pathname === "/api/ready";
   const ownHost = !process.env.KALENDR_CNAME_TARGET?.trim() || probe || ownHosts().has(host);
@@ -40,7 +40,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   let customSlug: string | null = null;
   let rewriteTo: URL | null = null;
   if (!ownHost) {
-    // The API only comes through the proxy to be refused on a business's address; Kalendr's own API keeps its static policy.
+    // The API only comes through the proxy to be refused on a business's address; Khanect Kalendr's own API keeps its static policy.
     let business;
     try {
       business = await lookupHostBusiness(host);
@@ -92,7 +92,7 @@ export const config = {
   matcher: [
     {
       // Documents only. Assets keep the static policy from next.config.ts. Prefetches come through too, so a business's
-      // own address can rewrite and refuse them like any other request; on Kalendr's own address they pass straight through.
+      // own address can rewrite and refuse them like any other request; on Khanect Kalendr's own address they pass straight through.
       source: "/((?!api|_next/static|_next/image|favicon\\.ico|.*\\.[a-zA-Z0-9]+$).*)",
     },
     // API routes, so a business's own address can be refused them. Own-host API requests pass straight through.

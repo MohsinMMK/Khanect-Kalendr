@@ -23,7 +23,7 @@ export async function getChannelSettings(context: StaffContext): Promise<Channel
   if (context.preview || isPreviewMode()) {
     return { whatsapp: { enabled: true, configured: false, templates: [] }, sms: { enabled: true, configured: false, provider: smsProvider, templates: [] } };
   }
-  // The templates table has no business in it (Kalendr's own approved templates), so read it directly.
+  // The templates table has no business in it (Khanect Kalendr's own approved templates), so read it directly.
   const templates = await requireDatabase().execute<TemplateRow>(sql`
     select channel, key, language, status, status_reason from message_templates where channel in ('whatsapp', 'sms') order by channel, key, language
   `);

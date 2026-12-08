@@ -247,7 +247,7 @@ describe("google adapter: writing", () => {
     expect(stale).toMatchObject({ kind: "conflict" });
   });
 
-  it("update of an event deleted outside Kalendr is not_found", async () => {
+  it("update of an event deleted outside Khanect Kalendr is not_found", async () => {
     const error = await setup(() => json(404, {})).provider.updateEvent(credentials, "primary", "gone", input).catch((e: unknown) => e);
     expect(error).toMatchObject({ kind: "not_found" });
   });

@@ -97,7 +97,7 @@ export function ServiceCalendarTab({ form, terms: t, serviceId }: Pick<ServiceEd
       </SettingRow>
       <section aria-label="Privacy" className="flex flex-col border-b py-4">
         <SettingRow settingId="calendar-wording" className={nestedRow} title="Keep notes and answers out of calendars" help={`The ${t.customer}’s notes and answers to your questions never go into any calendar entry.`} checked={entry.hideNotes} onCheckedChange={(next) => change({ hideNotes: next })} />
-        <SettingRow settingId="calendar-wording" className={nestedRow} title="Show only “Busy” in team calendars" help={`For shared office calendars: your team’s entries say only “Busy: ${catalog.clinic.name}”. Kalendr still shows everything.`} checked={entry.hideDetails} onCheckedChange={(next) => change({ hideDetails: next })} />
+        <SettingRow settingId="calendar-wording" className={nestedRow} title="Show only “Busy” in team calendars" help={`For shared office calendars: your team’s entries say only “Busy: ${catalog.clinic.name}”. Khanect Kalendr still shows everything.`} checked={entry.hideDetails} onCheckedChange={(next) => change({ hideDetails: next })} />
       </section>
       <section aria-label="Preview" className="flex flex-col gap-2 py-4">
         <h3 className="font-medium text-sm">Preview with a sample booking</h3>

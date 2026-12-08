@@ -1,6 +1,6 @@
 # Backup and restore
 
-What Kalendr keeps, where it lives, how it is backed up, and how to bring it back. Written for the person on call. A backup that has never been restored is not a recovery control, so the drill at the end is run and recorded.
+What Khanect Kalendr keeps, where it lives, how it is backed up, and how to bring it back. Written for the person on call. A backup that has never been restored is not a recovery control, so the drill at the end is run and recorded.
 
 ## What has to come back together
 
@@ -19,7 +19,7 @@ Every file is encrypted by the app before upload (`k2` format, AES-256-GCM with 
 1. **Database:** turn on PITR on the managed provider, retention 35 days or more, and encrypted backups. Restrict who can restore.
 2. **Bucket:** run `node scripts/s3-bucket.mjs` with the `S3_*` variables. It creates the bucket if missing, turns versioning on, blocks all public access (AWS) or checks there is no bucket policy (MinIO), and adds the old-versions rule. `node scripts/s3-bucket.mjs --check` changes nothing and exits 1 if any of that is missing; run it in the release checklist.
 3. **Bucket permissions for the app and worker:** `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject`, `s3:ListBucketVersions` and `s3:DeleteObjectVersion` on the bucket only. The last two are used only to purge every version of a file that carried a virus. Nobody gets `s3:PutBucketPolicy` or a public ACL. The bucket's own encryption (SSE-S3 or SSE-KMS) is a second layer set in the cloud account.
-4. **KMS:** the app's role needs `kms:GenerateDataKey` and `kms:Decrypt` on the one key. Kalendr sends the encryption context `kalendr_tenant` and `kalendr_key_version`; a key policy condition on `kms:EncryptionContextKeys` can require it. Turn on KMS key rotation in AWS too; Kalendr's own yearly data-key rotation is separate.
+4. **KMS:** the app's role needs `kms:GenerateDataKey` and `kms:Decrypt` on the one key. Khanect Kalendr sends the encryption context `kalendr_tenant` and `kalendr_key_version`; a key policy condition on `kms:EncryptionContextKeys` can require it. Turn on KMS key rotation in AWS too; Khanect Kalendr's own yearly data-key rotation is separate.
 
 ## Restore the database to a moment
 

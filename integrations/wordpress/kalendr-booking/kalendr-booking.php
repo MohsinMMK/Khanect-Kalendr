@@ -1,7 +1,7 @@
 <?php
 /**
- * Plugin Name:       Kalendr Booking
- * Description:       Show your Kalendr booking page on any WordPress page with a shortcode or a block.
+ * Plugin Name:       Khanect Kalendr Booking
+ * Description:       Show your Khanect Kalendr booking page on any WordPress page with a shortcode or a block.
  * Version:           1.0.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
@@ -10,8 +10,8 @@
  *
  * Shortcode: [kalendr_booking business="your-business" service="haircut" mode="inline"]
  *
- * It prints the same one-script embed that Kalendr's Share sheet gives you (feature 52): a mount element, then
- * `embed.js` from your Kalendr address with data attributes. The plugin stores two settings (your Kalendr address and
+ * It prints the same one-script embed that Khanect Kalendr's Share sheet gives you (feature 52): a mount element, then
+ * `embed.js` from your Khanect Kalendr address with data attributes. The plugin stores two settings (your Khanect Kalendr address and
  * your business name) and nothing else. It makes no request itself and holds no secret.
  */
 
@@ -47,7 +47,7 @@ function kalendr_booking_clean_slug( $value ) {
  * The markup for one booking embed. Pure: it reads only what it is given, so it can be tested without WordPress.
  *
  * @param array  $atts   business, service, mode, theme, brand (hex without #), label, position.
- * @param string $origin The Kalendr address, already cleaned.
+ * @param string $origin The Khanect Kalendr address, already cleaned.
  * @param int    $index  1 for the first embed on a page, 2 for the next, so mount ids never repeat.
  */
 function kalendr_booking_markup( $atts, $origin, $index ) {
@@ -111,7 +111,7 @@ function kalendr_booking_render( $atts ) {
 	if ( '' === $origin || '' === kalendr_booking_clean_slug( $atts['business'] ) ) {
 		// Only people who can fix it see why; visitors see nothing rather than a broken box.
 		return current_user_can( 'manage_options' )
-			? '<p class="kalendr-booking-notice">' . esc_html__( 'Kalendr Booking: set your Kalendr address and business name under Settings, Kalendr Booking.', 'kalendr-booking' ) . '</p>'
+			? '<p class="kalendr-booking-notice">' . esc_html__( 'Khanect Kalendr Booking: set your Khanect Kalendr address and business name under Settings, Khanect Kalendr Booking.', 'kalendr-booking' ) . '</p>'
 			: '';
 	}
 	$count++;
@@ -137,7 +137,7 @@ function kalendr_booking_register_settings() {
 add_action( 'admin_init', 'kalendr_booking_register_settings' );
 
 function kalendr_booking_menu() {
-	add_options_page( 'Kalendr Booking', 'Kalendr Booking', 'manage_options', 'kalendr-booking', 'kalendr_booking_settings_page' );
+	add_options_page( 'Khanect Kalendr Booking', 'Khanect Kalendr Booking', 'manage_options', 'kalendr-booking', 'kalendr_booking_settings_page' );
 }
 add_action( 'admin_menu', 'kalendr_booking_menu' );
 
@@ -147,15 +147,15 @@ function kalendr_booking_settings_page() {
 	}
 	?>
 	<div class="wrap">
-		<h1><?php echo esc_html__( 'Kalendr Booking', 'kalendr-booking' ); ?></h1>
+		<h1><?php echo esc_html__( 'Khanect Kalendr Booking', 'kalendr-booking' ); ?></h1>
 		<form method="post" action="options.php">
 			<?php settings_fields( 'kalendr_booking' ); ?>
 			<table class="form-table" role="presentation">
 				<tr>
-					<th scope="row"><label for="kalendr_booking_origin"><?php echo esc_html__( 'Your Kalendr address', 'kalendr-booking' ); ?></label></th>
+					<th scope="row"><label for="kalendr_booking_origin"><?php echo esc_html__( 'Your Khanect Kalendr address', 'kalendr-booking' ); ?></label></th>
 					<td>
 						<input type="url" class="regular-text" id="kalendr_booking_origin" name="kalendr_booking_origin" value="<?php echo esc_attr( get_option( 'kalendr_booking_origin', '' ) ); ?>" placeholder="https://app.kalendr.example" />
-						<p class="description"><?php echo esc_html__( 'The address you open Kalendr at, without anything after it.', 'kalendr-booking' ); ?></p>
+						<p class="description"><?php echo esc_html__( 'The address you open Khanect Kalendr at, without anything after it.', 'kalendr-booking' ); ?></p>
 					</td>
 				</tr>
 				<tr>

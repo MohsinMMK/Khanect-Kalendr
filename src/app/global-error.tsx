@@ -29,7 +29,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
   return (
     <html lang="en" className="light h-full antialiased">
       <body>
-        <title>Something went wrong · Kalendr</title>
+        <title>Something went wrong · Khanect Kalendr</title>
         <main className="grid min-h-svh place-items-center bg-background p-4">
           <Frame className="w-full max-w-lg">
             <FramePanel className="p-0">
@@ -39,7 +39,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
                     <CircleAlert aria-hidden="true" />
                   </EmptyMedia>
                   <EmptyTitle>
-                    <h1>Kalendr could not load.</h1>
+                    <h1>Khanect Kalendr could not load.</h1>
                   </EmptyTitle>
                   <EmptyDescription className="mt-1">
                     Your appointments have not been changed. Try again in a moment; if it keeps happening, contact the

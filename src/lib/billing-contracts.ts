@@ -4,7 +4,7 @@ import { planKeySchema, planLimitsSchema, subscriptionStatuses } from "@/lib/ent
 
 /**
  * Request and response shapes of subscription billing (feature 14), shared by `src/app/api/staff/billing/*`,
- * `src/server/billing/*` and the "Plan and billing" screens. Kalendr's own subscription billing only: customer
+ * `src/server/billing/*` and the "Plan and billing" screens. Khanect Kalendr's own subscription billing only: customer
  * payments (feature 23) are separate and must not be mixed in here. Nothing here holds a card or UPI detail.
  */
 

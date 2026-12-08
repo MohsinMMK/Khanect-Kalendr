@@ -141,7 +141,7 @@ compliance.
    rule name.
 4. Keep `KALENDR_BOOKING_FRAME_ANCESTORS` to reviewed exact HTTPS origins. Do not
    use `*`. Prefer emitting a per-tenant CSP at the edge after hostname and TLS
-   activation. A business website must allow the Kalendr origin in its own
+   activation. A business website must allow the Khanect Kalendr origin in its own
    `frame-src` and the loader origin in `script-src`.
 5. `KALENDR_PREVIEW_MODE` must be absent/false in production. Do not load demo
    customers or predictable demo manage tokens into a real tenant.
@@ -370,7 +370,7 @@ and [MDN `postMessage`](https://developer.mozilla.org/en-US/docs/Web/API/Window/
 
 ## Platform admin console (feature 15)
 
-Kalendr's operators reach other businesses only through `SECURITY DEFINER` functions named `admin_*` (migration `0048_platform_admin (and 0049_subscription_billing)`). Each takes the caller's user id first and raises unless that user is an active row in `platform_admins` with a suitable role (`kalendr_admin_require`). `platform_admins` and `platform_audit_events` have forced row-level security with no policy, so the runtime role cannot read or write them; `platform_audit_events` is append-only by trigger. `impersonation_sessions` is readable by the business it belongs to (its Activity log) and by nothing else.
+Khanect Kalendr's operators reach other businesses only through `SECURITY DEFINER` functions named `admin_*` (migration `0048_platform_admin (and 0049_subscription_billing)`). Each takes the caller's user id first and raises unless that user is an active row in `platform_admins` with a suitable role (`kalendr_admin_require`). `platform_admins` and `platform_audit_events` have forced row-level security with no policy, so the runtime role cannot read or write them; `platform_audit_events` is append-only by trigger. `impersonation_sessions` is readable by the business it belongs to (its Activity log) and by nothing else.
 
 - Second factor is mandatory for every operator (authenticator app or passkey, checked within 12 hours; write actions within 10 minutes). The console answers `404 not_found` to anyone else, including on a wrong host or IP when `KALENDR_ADMIN_HOST` or `KALENDR_ADMIN_IP_ALLOWLIST` is set, and does not exist in preview mode.
 - "View as this business": 256-bit token stored only as SHA-256, cookie HttpOnly and SameSite=Strict, 30 minutes, read-only unless a super operator asks for write, every viewed path recorded, session listed in the business's own Activity log.
@@ -390,7 +390,7 @@ The uploaded file is sealed with the business's data key at `tenant/{id}/import/
 
 ## Online payments (feature 23)
 
-- Each business connects its own payment account; Kalendr never holds customer money. Keys are sealed with the business's data key (`payments.secret`, `payments.webhook-secret`) and re-encrypted by the storage job when the key rotates. Changing the account needs a recent second-factor check (the built-in test account excepted).
+- Each business connects its own payment account; Khanect Kalendr never holds customer money. Keys are sealed with the business's data key (`payments.secret`, `payments.webhook-secret`) and re-encrypted by the storage job when the key rotates. Changing the account needs a recent second-factor check (the built-in test account excepted).
 - Webhooks: the raw body is verified with HMAC and a constant-time compare (Stripe also rejects signatures older than five minutes), recorded once per provider event id, and handled by the worker. An unknown address and a bad signature give the same 401. Only ids, amounts and statuses of an event are stored, never the payer's email or phone.
 - The amount charged is worked out on the server from the service and the booking's stored terms; the browser sends no amount. A captured payment whose amount or currency differs from the order is not written to the ledger; it goes to the owner's mismatch list.
 - No card, UPI or bank details are stored anywhere. Money rows are insert-only (database trigger); a refund is its own row. Free text from staff (refund reasons) stays out of audit metadata.
@@ -408,10 +408,10 @@ The uploaded file is sealed with the business's data key at `tenant/{id}/import/
 Push and email bodies carry the time, service and customer's first name only. Alerts reach only people who could open the appointment under their permissions; a practitioner hears about their own. Free text (notes, messages, reviews) never goes into an alert or audit row.
 ## Own web address and branding (feature 13)
 
-- Host routing applies only when `KALENDR_CNAME_TARGET` is set, and never to `/api/health` and `/api/ready`. A host that is not Kalendr's own is a business's address only if `kalendr_domain_lookup` says so (status `active`, verified, records not missing for more than 7 days). Anything else is a plain 404 with no mention of Kalendr; a database outage is a 503, never cached as "no such business". Only public pages and `/api/public` and `/api/portal` are served there: staff sign-in, staff, admin, internal, v1 and webhook routes are refused, so staff sign in on Kalendr's own address only.
+- Host routing applies only when `KALENDR_CNAME_TARGET` is set, and never to `/api/health` and `/api/ready`. A host that is not Khanect Kalendr's own is a business's address only if `kalendr_domain_lookup` says so (status `active`, verified, records not missing for more than 7 days). Anything else is a plain 404 with no mention of Khanect Kalendr; a database outage is a 503, never cached as "no such business". Only public pages and `/api/public` and `/api/portal` are served there: staff sign-in, staff, admin, internal, v1 and webhook routes are refused, so staff sign in on Khanect Kalendr's own address only.
 - Ownership proof is a CNAME to `KALENDR_CNAME_TARGET` plus a TXT at `_kalendr-verify.<host>` with a 256-bit token; only its SHA-256 is stored and the comparison is constant time. DNS lookups run in the worker with a timeout, never in a request. A failed lookup is never treated as a missing record.
 - `GET /api/internal/domain-check` answers 200 only for a live address, with no body, rate limited, with an optional shared token (`KALENDR_DOMAIN_CHECK_TOKEN`, constant-time compare). The host in front must ask it before issuing a certificate.
-- The hostname rules refuse IPs, ports, single labels, Kalendr's own hosts and local names. An unverified claim never blocks the rightful owner and a live address can never be taken.
+- The hostname rules refuse IPs, ports, single labels, Khanect Kalendr's own hosts and local names. An unverified claim never blocks the rightful owner and a live address can never be taken.
 - Saved embed origins are https origins only, normalised by `new URL().origin`, constrained in the database and re-checked when the header is built, so a row cannot add a directive or a wildcard. The per-business `frame-ancestors` follows the page that renders.
 - The accent colour reaches inline CSS and emails only as `#rrggbb` (zod on write, `parseBrand` on every read, `safeAccent` in emails). Uploaded logos and covers keep feature 10's type, size, dimension and virus checks.
 - Audit rows for domains and embed sites carry only the host or origin; branding rows carry flags and colour-changed booleans, no free text.

@@ -48,7 +48,7 @@ export function validateWebsiteDraft(draft: WebsiteDraft, saved: WebsiteSetup[],
   if (websiteOrigins.some((origin) => origin === null)) return { error: "Website origins must be exact HTTPS origins without paths, wildcards, or credentials. Localhost HTTP is allowed in development." };
   const uniqueOrigins = [...new Set(websiteOrigins as string[])];
   const bookingOrigin = normalizeExactOrigin(draft.bookingOriginInput, allowLocalHttp);
-  if (!bookingOrigin) return { error: "Enter the exact Kalendr booking origin. Use HTTPS in production; localhost HTTP is for development only." };
+  if (!bookingOrigin) return { error: "Enter the exact Khanect Kalendr booking origin. Use HTTPS in production; localhost HTTP is for development only." };
   const buttonLabel = draft.buttonLabel.trim();
   if (buttonLabel.length < 2 || buttonLabel.length > 80) return { error: "Enter a button label between 2 and 80 characters." };
   const iframeHeight = Number(draft.iframeHeightInput);

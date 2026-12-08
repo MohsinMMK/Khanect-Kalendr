@@ -91,7 +91,7 @@ describeLocal("OAuth grants and scoped tokens", () => {
 
   it("shows an app what it asks for and refuses an address it does not know", async () => {
     const shown = await prepareConsent(context(tenantA, ownerUserA, "owner"), authorizeQuery());
-    expect(shown.consent.clientName).toBe("Kalendr browser extension");
+    expect(shown.consent.clientName).toBe("Khanect Kalendr browser extension");
     expect(shown.consent.scopes.map((scope) => scope.scope).sort()).toEqual(["bookings:today", "links:write", "services:read"]);
     await expect(prepareConsent(context(tenantA, ownerUserA, "owner"), authorizeQuery({ redirect_uri: "https://evil.example.com/cb" }))).rejects.toMatchObject({ code: "invalid_authorization_request" });
     await expect(prepareConsent(context(tenantA, ownerUserA, "owner"), authorizeQuery({ scope: "customers:read" }))).rejects.toMatchObject({ code: "invalid_authorization_request" });
@@ -143,7 +143,7 @@ describeLocal("OAuth grants and scoped tokens", () => {
     await expect(getApiKeyContext(new Headers({ authorization: `Bearer ${access}` }), "customers:read")).rejects.toMatchObject({ code: "insufficient_scope" });
 
     const grants = await listGrants(context(tenantA, ownerUserA, "owner"));
-    const mine = grants.grants.find((grant) => grant.mine && grant.clientName === "Kalendr browser extension")!;
+    const mine = grants.grants.find((grant) => grant.mine && grant.clientName === "Khanect Kalendr browser extension")!;
     await revokeGrant(context(tenantA, ownerUserA, "owner"), mine.id);
     expect((await todayRoute(bearer(access), { params: Promise.resolve({}) })).status).toBe(401);
     const refresh = await tokenRoute(tokenRequest({ grant_type: "refresh_token", refresh_token: String(body.refresh_token), client_id: "kalendr-extension" }));

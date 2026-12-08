@@ -1,4 +1,4 @@
-# Kalendr booking experience plan
+# Khanect Kalendr booking experience plan
 
 Written 11 November 2026. Branch: `kalendr-generalization`.
 
@@ -42,7 +42,7 @@ Each rule below is tied to a source. Items marked *(direction, not sourced)* are
 
 1. **One question per screen.** One decision per page is easier on phones, makes errors easier to recover from, and lets progress save between steps. [GOV.UK form structure](https://www.gov.uk/service-manual/design/form-structure)
 2. **Cut fields before cutting steps.** Field count hurts completion far more than step count; the average checkout asks 11.3 fields where about 8 are needed. [Baymard](https://baymard.com/blog/checkout-flow-average-form-fields)
-3. **Never ask for an account to book.** 18% abandon when a site demands an account. [Baymard](https://baymard.com/lists/cart-abandonment-rate) Kalendr already books without an account; keep it that way.
+3. **Never ask for an account to book.** 18% abandon when a site demands an account. [Baymard](https://baymard.com/lists/cart-abandonment-rate) Khanect Kalendr already books without an account; keep it that way.
 4. **Ask who they are last.** Duolingo moved sign-up later and gained about 20% daily users; let people choose first, identify last. [First Round](https://review.firstround.com/the-tenets-of-a-b-testing-from-duolingos-master-growth-hacker/)
 5. **Say how short it is.** Duolingo opens with "Just 7 quick questions". [Screensdesign](https://screensdesign.com/articles/duolingo-onboarding-design/) We show a progress bar and "Step 2 of 4".
 6. **Tappable cards, not dropdowns.** Dropdowns are "the UI of last resort". [LukeW](https://www.lukew.com/ff/entry.asp?1950) Options are whole-card targets with a clear selected state (Duolingo's language list, Airbnb's property-type tiles *(direction, not sourced)*).

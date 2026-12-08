@@ -64,7 +64,7 @@ campaign tracking survives. `prefill: { … }` on `Kalendr.embed` adds more.
 
 ## After booking
 
-On each service (**Booking page** tab): show Kalendr's confirmation, optionally with a message of your own and without the booking details, or send the
+On each service (**Booking page** tab): show Khanect Kalendr's confirmation, optionally with a message of your own and without the booking details, or send the
 customer to your thank-you page. The address is always opened with `kalendr_booking=<booking id>`. With "also pass the service and time" it also carries
 `kalendr_service`, `kalendr_start` and `kalendr_token`, a signed summary that lasts 15 minutes. Your server can check it:
 
@@ -89,4 +89,4 @@ it is a snapshot and the booking page checks the time again.
 ## Allowed websites
 
 A website may frame booking only if its origin is in `KALENDR_BOOKING_FRAME_ANCESTORS` (https only; plain http only for a local test site). Every
-other page of Kalendr refuses to be framed.
+other page of Khanect Kalendr refuses to be framed.

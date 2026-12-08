@@ -66,8 +66,8 @@ describe("website connection", () => {
     expect(screen.getAllByRole("button", { name: /booking|integration/i }).filter((button) => !/^Booking forms/.test(button.textContent ?? ""))).toHaveLength(4);
     await user.click(screen.getByRole("button", { name: /Hosted booking link/ }));
     await user.type(screen.getByRole("textbox", { name: "Setup name" }), "Main website");
-    await user.clear(screen.getByRole("textbox", { name: "Kalendr booking origin" }));
-    await user.type(screen.getByRole("textbox", { name: "Kalendr booking origin" }), "https://booking.example");
+    await user.clear(screen.getByRole("textbox", { name: "Khanect Kalendr booking origin" }));
+    await user.type(screen.getByRole("textbox", { name: "Khanect Kalendr booking origin" }), "https://booking.example");
     await user.type(screen.getByRole("textbox", { name: /Clinic website origins/ }), "https://clinic.example");
     await user.click(screen.getByRole("button", { name: /View installation/ }));
     const code = document.querySelector('pre[aria-label="Installation code"]')?.textContent;

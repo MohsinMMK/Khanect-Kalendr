@@ -5,7 +5,7 @@ export function GET(): Response {
   return Response.json(
     {
       id: "/portal",
-      name: "Kalendr visits",
+      name: "Khanect Kalendr visits",
       short_name: "My visits",
       description: "Your appointments, records and reminders.",
       start_url: "/portal",

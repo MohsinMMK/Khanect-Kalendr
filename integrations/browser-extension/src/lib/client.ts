@@ -7,8 +7,8 @@ import {
 import { pendingSchema, sessionSchema, type Pending, type Session, type Store } from "./store";
 
 /**
- * Everything the extension says to Kalendr, in one place. It runs in the background worker, not the popup, for one
- * reason: Kalendr swaps the refresh token for a new one each time it is used, and a popup that closes mid-swap would lose
+ * Everything the extension says to Khanect Kalendr, in one place. It runs in the background worker, not the popup, for one
+ * reason: Khanect Kalendr swaps the refresh token for a new one each time it is used, and a popup that closes mid-swap would lose
  * the new one. The worker finishes the swap and saves it even when the popup is gone.
  */
 
@@ -19,7 +19,7 @@ const EARLY_MS = 30_000;
 
 export class SignedOutError extends Error {
   constructor(readonly reason: "never" | "revoked" | "expired") {
-    super(reason === "never" ? "Connect the extension to Kalendr first." : "Kalendr signed this extension out. Connect it again.");
+    super(reason === "never" ? "Connect the extension to Khanect Kalendr first." : "Khanect Kalendr signed this extension out. Connect it again.");
     this.name = "SignedOutError";
   }
 }
@@ -59,7 +59,7 @@ export function createClient(deps: ClientDeps) {
     try {
       return await deps.fetch(`${origin}${path}`, { ...init, redirect: "error", credentials: "omit", cache: "no-store" });
     } catch {
-      throw new ApiFailure("Kalendr could not be reached. Check your connection.", 0, "network");
+      throw new ApiFailure("Khanect Kalendr could not be reached. Check your connection.", 0, "network");
     }
   }
 
@@ -74,7 +74,7 @@ export function createClient(deps: ClientDeps) {
         const response = await tokenCall({ grant_type: "refresh_token", refresh_token: session.refreshToken, client_id: CLIENT_ID });
         if (!response.ok) {
           const failure = await readError(response, "Could not renew the connection.");
-          // Refused means Kalendr ended it (disconnected, revoked, reused). Anything else (busy, offline) is worth another try later.
+          // Refused means Khanect Kalendr ended it (disconnected, revoked, reused). Anything else (busy, offline) is worth another try later.
           if (response.status === 400 || response.status === 401) {
             await deps.store.clear("session");
             throw new SignedOutError("revoked");
@@ -107,7 +107,7 @@ export function createClient(deps: ClientDeps) {
     let response = await attempt(session);
     if (response.status === 401) {
       if (session.kind === "oauth") {
-        // The token may have been revoked or simply aged out under us: try one swap, and give up if Kalendr refuses it.
+        // The token may have been revoked or simply aged out under us: try one swap, and give up if Khanect Kalendr refuses it.
         session = await refresh(session);
         response = await attempt(session);
       }
@@ -117,11 +117,11 @@ export function createClient(deps: ClientDeps) {
       }
     }
     if (!response.ok) {
-      const failure = await readError(response, "Kalendr could not do that.");
+      const failure = await readError(response, "Khanect Kalendr could not do that.");
       throw new ApiFailure(failure.message, response.status, failure.code);
     }
     const parsed = schema.safeParse(await response.json().catch(() => null));
-    if (!parsed.success) throw new ApiFailure("Kalendr sent an answer this version does not understand. Update the extension.", response.status, "unexpected_reply");
+    if (!parsed.success) throw new ApiFailure("Khanect Kalendr sent an answer this version does not understand. Update the extension.", response.status, "unexpected_reply");
     return parsed.data;
   }
 
@@ -134,7 +134,7 @@ export function createClient(deps: ClientDeps) {
     async startConnect(): Promise<ConnectStart> {
       const response = await send("/api/oauth/device", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ client_id: CLIENT_ID }).toString() });
       if (!response.ok) {
-        const failure = await readError(response, "Kalendr would not start a connection.");
+        const failure = await readError(response, "Khanect Kalendr would not start a connection.");
         throw new ApiFailure(failure.message, response.status, failure.code);
       }
       const started = deviceStartSchema.parse(await response.json());
@@ -167,31 +167,31 @@ export function createClient(deps: ClientDeps) {
       await deps.store.clear("pending");
       if (failure.code === "access_denied") return { state: "denied" };
       if (failure.code === "expired_token" || failure.code === "invalid_grant") return { state: "expired" };
-      throw new ApiFailure(failure.message || "Kalendr would not finish the connection.", response.status, failure.code);
+      throw new ApiFailure(failure.message || "Khanect Kalendr would not finish the connection.", response.status, failure.code);
     },
 
     async cancelConnect(): Promise<void> {
       await deps.store.clear("pending");
     },
 
-    /** The other way in: an API key the person made in Kalendr. It is checked before it is kept. */
+    /** The other way in: an API key the person made in Khanect Kalendr. It is checked before it is kept. */
     async connectWithKey(key: string): Promise<void> {
       const apiKey = key.trim();
-      if (!/^kal_(live|test)_[A-Za-z0-9_-]{43}$/.test(apiKey)) throw new ApiFailure("That does not look like a Kalendr API key.", 0, "bad_key");
+      if (!/^kal_(live|test)_[A-Za-z0-9_-]{43}$/.test(apiKey)) throw new ApiFailure("That does not look like a Khanect Kalendr API key.", 0, "bad_key");
       const response = await send("/api/ext/me", { headers: { Authorization: `Bearer ${apiKey}`, Accept: "application/json" } });
-      if (response.status === 401) throw new ApiFailure("Kalendr does not recognise that key.", 401, "invalid_api_key");
+      if (response.status === 401) throw new ApiFailure("Khanect Kalendr does not recognise that key.", 401, "invalid_api_key");
       if (response.status === 403) throw new ApiFailure("That key can't read services. Give it the Read services permission.", 403, "insufficient_scope");
-      if (!response.ok) throw new ApiFailure("Kalendr could not check that key.", response.status, "unknown");
+      if (!response.ok) throw new ApiFailure("Khanect Kalendr could not check that key.", response.status, "unknown");
       await deps.store.write("session", { kind: "key", apiKey } satisfies Session);
     },
 
-    /** Signs out here, and tells Kalendr so the token stops working everywhere. */
+    /** Signs out here, and tells Khanect Kalendr so the token stops working everywhere. */
     async disconnect(): Promise<void> {
       const session = await deps.store.read("session", sessionSchema);
       await deps.store.clear("session");
       await deps.store.clear("pending");
       if (session?.kind === "oauth") {
-        // Best effort: if Kalendr cannot be reached the token is already gone from here, and still shows under Signed in to disconnect.
+        // Best effort: if Khanect Kalendr cannot be reached the token is already gone from here, and still shows under Signed in to disconnect.
         await send("/api/oauth/revoke", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ token: session.refreshToken }).toString() }).catch(() => undefined);
       }
     },

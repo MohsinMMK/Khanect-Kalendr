@@ -229,7 +229,7 @@ export function HoursEditor({ value, onChange, affectedCount, uniform }: {
         <Alert variant="warning">
           <TriangleAlert aria-hidden="true" />
           <AlertDescription>
-            {affectedCount} upcoming booking{affectedCount === 1 ? " falls" : "s fall"} outside these hours. When you save, Kalendr moves {affectedCount === 1 ? "it" : "each one"} to the nearest opening with this {t.practitioner} and queues {t.aCustomer} update.
+            {affectedCount} upcoming booking{affectedCount === 1 ? " falls" : "s fall"} outside these hours. When you save, Khanect Kalendr moves {affectedCount === 1 ? "it" : "each one"} to the nearest opening with this {t.practitioner} and queues {t.aCustomer} update.
           </AlertDescription>
         </Alert>
       ) : null}

@@ -1,5 +1,5 @@
 /**
- * Every environment variable Kalendr reads, in one schema.
+ * Every environment variable Khanect Kalendr reads, in one schema.
  *
  * `env()` parses the current process environment and fails with a message that
  * names each bad variable. `startupProblems()` adds the rules a production process
@@ -173,7 +173,7 @@ const schema = z.object({
   CLAMAV_HOST: optionalText,
   CLAMAV_PORT: blankAsUnset(z.coerce.number().int().min(1).max(65535).default(3310)),
   KALENDR_BOOKING_FRAME_ANCESTORS: optionalText,
-  /** Own web address (feature 13): the host owners point their CNAME at, extra hosts that are Kalendr's own, and a secret the certificate host sends to /api/internal/domain-check. */
+  /** Own web address (feature 13): the host owners point their CNAME at, extra hosts that are Khanect Kalendr's own, and a secret the certificate host sends to /api/internal/domain-check. */
   KALENDR_CNAME_TARGET: optionalText,
   KALENDR_OWN_HOSTS: optionalText,
   KALENDR_DOMAIN_CHECK_TOKEN: optionalText,
@@ -196,7 +196,7 @@ const schema = z.object({
   STRIPE_PRICE_ID_STARTER: optionalText,
   STRIPE_PRICE_ID_GROWTH: optionalText,
   STRIPE_PRICE_ID_SCALE: optionalText,
-  /** Kalendr's own GSTIN, printed on its invoices to businesses. Optional until the company is registered. */
+  /** Khanect Kalendr's own GSTIN, printed on its invoices to businesses. Optional until the company is registered. */
   KALENDR_GSTIN: blankAsUnset(z.string().trim().toUpperCase().regex(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/, "must be a 15-character GSTIN").optional()),
   /** Platform admin console (feature 15). When set, /admin and /api/admin answer 404 on any other Host. Host only, no scheme. */
   KALENDR_ADMIN_HOST: blankAsUnset(
@@ -238,7 +238,7 @@ export type EnvironmentSource = Record<string, string | undefined>;
 
 export class EnvironmentError extends Error {
   constructor(readonly problems: string[]) {
-    super(`Kalendr cannot start. Fix these environment variables:\n${problems.map((p) => `  - ${p}`).join("\n")}`);
+    super(`Khanect Kalendr cannot start. Fix these environment variables:\n${problems.map((p) => `  - ${p}`).join("\n")}`);
     this.name = "EnvironmentError";
   }
 }

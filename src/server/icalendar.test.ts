@@ -35,9 +35,9 @@ describe("createAppointmentCalendar", () => {
     const calendar = createAppointmentCalendar({
       appointmentId: "appointment_9", version: 1, status: "booked", startsAt: "2026-08-31T04:30:00.000Z", endsAt: "2026-08-31T05:00:00.000Z",
       clinicName: "Glow Salon", clinicPhone: "+91 80 4000 2211", serviceName: "Haircut", practitionerName: "Priya",
-      locationName: "", locationAddress: "", locationCity: "", entry: { title: "Haircut with Priya, (Kalendr)", description: null },
+      locationName: "", locationAddress: "", locationCity: "", entry: { title: "Haircut with Priya, (Khanect Kalendr)", description: null },
     });
-    expect(calendar).toContain("SUMMARY:Haircut with Priya\\, (Kalendr)");
+    expect(calendar).toContain("SUMMARY:Haircut with Priya\\, (Khanect Kalendr)");
     expect(calendar.replace(/\r\n /g, "")).toMatch(/DESCRIPTION:Appointment with Priya\. For changes\\, contact Glow Salon at \+91 80 4000 2211\./);
   });
 });

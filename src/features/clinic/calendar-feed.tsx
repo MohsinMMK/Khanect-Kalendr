@@ -79,7 +79,7 @@ export function CalendarFeed({ feed }: { feed: CalendarFeedView }) {
 
   return (
     <section aria-labelledby="calendar-feed-title" className="flex flex-col gap-2">
-      <h3 id="calendar-feed-title" className="flex items-center gap-2 text-sm font-medium"><Rss aria-hidden="true" className="size-4" />Subscribe to your Kalendr day in another calendar</h3>
+      <h3 id="calendar-feed-title" className="flex items-center gap-2 text-sm font-medium"><Rss aria-hidden="true" className="size-4" />Subscribe to your Khanect Kalendr day in another calendar</h3>
       <p className="text-xs text-muted-foreground">
         Add your {t.appointments} to any calendar app that can subscribe to a link. It only shows your {t.appointments} and updates by itself. Anyone with the link can see it, so keep it private.
       </p>

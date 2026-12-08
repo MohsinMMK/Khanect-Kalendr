@@ -1,6 +1,6 @@
 # Plans and subscription billing (feature 14)
 
-Kalendr's own plans, paid by businesses. Customer payments to a business (feature 23) are separate: different tables, files and webhook events. Nothing here stores a card or UPI detail; the provider's own page or sheet collects those.
+Khanect Kalendr's own plans, paid by businesses. Customer payments to a business (feature 23) are separate: different tables, files and webhook events. Nothing here stores a card or UPI detail; the provider's own page or sheet collects those.
 
 ## Plans
 
@@ -71,14 +71,14 @@ The worker (`billing.event`) applies the event with the table-driven state machi
 
 ## Invoices and GST
 
-One `platform_invoices` row per successful charge, made in the worker transaction. Numbers are gapless (`kalendr_next_platform_invoice_number()`, worker role only): an advisory lock per payment and an existence check come first, so a repeated charge draws no number. **Assumption (needs your accountant):** a rupee charge is tax-inclusive, so `amount = round(total / 1.18)` and `GST = total - amount`; charges in other currencies carry no GST. Kalendr's GSTIN comes from `KALENDR_GSTIN` (optional) and the business's from its billing settings; both print only on rupee invoices. Money rows are never edited (a trigger refuses it); a correction is a new row.
+One `platform_invoices` row per successful charge, made in the worker transaction. Numbers are gapless (`kalendr_next_platform_invoice_number()`, worker role only): an advisory lock per payment and an existence check come first, so a repeated charge draws no number. **Assumption (needs your accountant):** a rupee charge is tax-inclusive, so `amount = round(total / 1.18)` and `GST = total - amount`; charges in other currencies carry no GST. Khanect Kalendr's GSTIN comes from `KALENDR_GSTIN` (optional) and the business's from its billing settings; both print only on rupee invoices. Money rows are never edited (a trigger refuses it); a correction is a new row.
 
 ## Needs your credentials
 
 1. **Razorpay** account with Subscriptions and UPI Autopay enabled. Test-mode keys first. Set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`. Add a webhook to `https://<your host>/api/webhooks/billing/razorpay` for `subscription.activated`, `.charged`, `.pending`, `.halted`, `.paused`, `.resumed`, `.cancelled`, `.completed` and `payment.failed`; its secret is `RAZORPAY_WEBHOOK_SECRET`.
 2. **Stripe** account. Set `STRIPE_SECRET_KEY`; webhook to `/api/webhooks/billing/stripe` for `checkout.session.completed`, `customer.subscription.created/updated/deleted`, `invoice.paid`, `invoice.payment_failed`; its secret is `STRIPE_WEBHOOK_SECRET`.
 3. **Plans at each provider:** `RAZORPAY_KEY_ID=... RAZORPAY_KEY_SECRET=... node scripts/billing-sync-plans.mjs razorpay` and `STRIPE_SECRET_KEY=... node scripts/billing-sync-plans.mjs stripe`. Copy the printed `RAZORPAY_PLAN_ID_*` / `STRIPE_PRICE_ID_*` lines into the environment (or the `plans.razorpay_plan_id` / `stripe_price_id` columns). The script refuses live keys without `--live`.
-4. **`KALENDR_GSTIN`**: Kalendr's own GSTIN, once registered.
+4. **`KALENDR_GSTIN`**: Khanect Kalendr's own GSTIN, once registered.
 5. Prices and the GST assumption agreed with the owner and an accountant.
 
 Until these are set, `checkoutAvailable` is false and the screen says so; nothing else breaks. Subscription events use `/api/webhooks/billing/razorpay` and `/api/webhooks/billing/stripe`; customer payments (feature 23) keep `/api/webhooks/stripe` and `/api/webhooks/razorpay/[publicId]`. `LIBRARIES_AND_APIS.md` names `*_PLATFORM_*` variables; this build uses the names above.
@@ -90,6 +90,6 @@ Until these are set, `checkoutAvailable` is false and the screen says so; nothin
 - A downgrade or cancellation is told to the provider by the worker, a few seconds after the owner confirms. The stored plan still changes only at the period end.
 - A business stuck in `past_due` past grace is stored as `free` but its provider subscription is not cancelled by us; the provider's own retry rules end it.
 - The owner email goes to `tenants.email`, the address given at sign-up.
-- Overage is counted and shown; Kalendr does not yet bill the per-message overage amount.
+- Overage is counted and shown; Khanect Kalendr does not yet bill the per-message overage amount.
 - Locations and the paid feature gates are exported helpers until those features exist (see the table above).
 - During "view as this business" the staff context is built by the admin lane and carries no `entitlements`, so plan limits are not applied to an operator acting with write access.

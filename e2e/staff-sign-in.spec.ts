@@ -13,7 +13,7 @@ import { freshCode, recallSecret } from "./support/second-factor";
  */
 
 /**
- * Better Auth allows three sign-in requests per ten seconds per address, and Kalendr limits
+ * Better Auth allows three sign-in requests per ten seconds per address, and Khanect Kalendr limits
  * password sign-ins per address and email. Each test comes from its own documentation address
  * (TEST-NET-2) so the tests do not count against each other.
  */

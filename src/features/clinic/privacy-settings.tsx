@@ -120,7 +120,7 @@ export function PrivacySettings() {
         <Info aria-hidden="true" />
         <AlertTitle>Your privacy notice</AlertTitle>
         <AlertDescription>
-          Your {t.customers} see Kalendr&apos;s built-in notice, in English and Hindi. You cannot edit it here yet, and it does not yet carry your own business details. Have your adviser read it before you rely on it. Kalendr gives you tools to help you meet your duties. It does not meet them for you.
+          Your {t.customers} see Khanect Kalendr&apos;s built-in notice, in English and Hindi. You cannot edit it here yet, and it does not yet carry your own business details. Have your adviser read it before you rely on it. Khanect Kalendr gives you tools to help you meet your duties. It does not meet them for you.
         </AlertDescription>
       </Alert>
     </>
@@ -132,7 +132,7 @@ function RetentionCard({ query }: { query: ReturnType<typeof useRetentionSetting
     <Frame>
       <FrameHeader>
         <FrameTitle>How long information is kept</FrameTitle>
-        <FrameDescription>Kalendr removes old information every night. These are starting points, not legal advice.</FrameDescription>
+        <FrameDescription>Khanect Kalendr removes old information every night. These are starting points, not legal advice.</FrameDescription>
       </FrameHeader>
       {query.isPending ? (
         <FramePanel><div role="status" aria-label="Loading retention periods" className="flex flex-col gap-3"><Skeleton className="h-14 w-full" /><Skeleton className="h-14 w-full" /><Skeleton className="h-14 w-full" /></div></FramePanel>

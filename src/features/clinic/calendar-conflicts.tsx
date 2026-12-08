@@ -72,7 +72,7 @@ function ConflictRow({ conflict }: { conflict: CalendarConflictView }) {
   );
 }
 
-/** Calendar changes Kalendr will not apply by itself, because they would change a booked time. */
+/** Calendar changes Khanect Kalendr will not apply by itself, because they would change a booked time. */
 export function CalendarConflicts({ conflicts }: { conflicts: CalendarConflictView[] }) {
   const t = useTerms();
   if (conflicts.length === 0) return null;

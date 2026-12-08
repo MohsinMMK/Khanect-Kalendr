@@ -125,14 +125,14 @@ test("a staff member connects Apple Calendar in two steps, subscribes with a lin
   if (!(await hideNames.isChecked())) await hideNames.click();
   await expect(hideNames).toBeChecked();
 
-  // Default video app: Kalendr video can always be chosen here; the card says what Meet and Teams still need.
+  // Default video app: Khanect Kalendr video can always be chosen here; the card says what Meet and Teams still need.
   const video = page.getByRole("combobox", { name: "Default video app" });
   await video.scrollIntoViewIfNeeded();
   await video.click();
-  await page.getByRole("option", { name: "Kalendr video", exact: true }).click();
-  await expect(video).toContainText("Kalendr video");
+  await page.getByRole("option", { name: "Khanect Kalendr video", exact: true }).click();
+  await expect(video).toContainText("Khanect Kalendr video");
   await page.reload();
-  await expect(page.getByRole("combobox", { name: "Default video app" })).toContainText("Kalendr video");
+  await expect(page.getByRole("combobox", { name: "Default video app" })).toContainText("Khanect Kalendr video");
   await expect(page.getByRole("switch", { name: /names in this link/ })).toBeChecked();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);

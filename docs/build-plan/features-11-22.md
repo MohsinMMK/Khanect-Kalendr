@@ -94,7 +94,7 @@ Read `STANDARDS.md` first. Each feature has six parts: **Why it matters**, **Use
 
 **Size:** L
 
-**Why it matters.** Owners want customers to see their brand, not Kalendr's. A booking page on `book.theirbusiness.com` in their colours is the feature that makes a business feel the product is theirs, and it is a natural reason to upgrade plans.
+**Why it matters.** Owners want customers to see their brand, not Khanect Kalendr's. A booking page on `book.theirbusiness.com` in their colours is the feature that makes a business feel the product is theirs, and it is a natural reason to upgrade plans.
 
 **Use.** `node:dns/promises`. TLS certificates come from the host (Caddy on-demand TLS, or Vercel or Cloudflare's custom-hostname API).
 
@@ -102,7 +102,7 @@ Read `STANDARDS.md` first. Each feature has six parts: **Why it matters**, **Use
 
 | Change | Path |
 | --- | --- |
-| Brand settings | new `brand` jsonb on `tenants` (logo asset, accent colour, cover image, corner style, hide Kalendr badge) |
+| Brand settings | new `brand` jsonb on `tenants` (logo asset, accent colour, cover image, corner style, hide Khanect Kalendr badge) |
 | Theme | new `src/lib/brand-theme.ts`; applied in `src/app/b/[clinicSlug]`, `src/app/book/[clinicSlug]`, `src/app/manage/[token]`, emails |
 | Domains | existing `tenant_domains` table |
 | Allowed embed sites | new table `tenant_embed_origins` (tenant, origin, added by) |
@@ -113,17 +113,17 @@ Read `STANDARDS.md` first. Each feature has six parts: **Why it matters**, **Use
 **How.**
 
 1. Brand: the owner picks a logo, one accent colour and a cover image. Turn the accent into a full set of CSS variables, and **check contrast**: if text on the chosen colour would be hard to read, pick the darker or lighter text automatically and tell the owner. Show a live preview on phone and desktop beside the controls.
-2. Apply the brand to the public page, the booking flow, the manage page, the portal header, emails, invoices and the QR poster. Staff screens keep Kalendr's own look.
+2. Apply the brand to the public page, the booking flow, the manage page, the portal header, emails, invoices and the QR poster. Staff screens keep Khanect Kalendr's own look.
 3. Own web address, in four plain steps on screen:
    1. The owner types `book.theirbusiness.com`.
-   2. Kalendr shows two DNS records to add: a `CNAME` to `KALENDR_CNAME_TARGET`, and a `TXT` record with a one-time token (stored hashed in `verificationTokenHash`).
+   2. Khanect Kalendr shows two DNS records to add: a `CNAME` to `KALENDR_CNAME_TARGET`, and a `TXT` record with a one-time token (stored hashed in `verificationTokenHash`).
    3. "Check now" looks up both with `node:dns/promises`. A job rechecks every few minutes for 72 hours.
    4. On success, set `verifiedAt` and the address goes live.
-4. `src/proxy.ts`: when the request's host is not Kalendr's own, resolve it to a tenant through a cached `SECURITY DEFINER` lookup and rewrite to that business's public pages. Unknown hosts get a plain 404. Staff sign-in stays on Kalendr's own address only.
-5. Certificates: the host asks `/api/internal/domain-check?domain=…` before issuing one; answer yes only for verified domains. This stops anyone pointing a random domain at Kalendr and getting a certificate.
+4. `src/proxy.ts`: when the request's host is not Khanect Kalendr's own, resolve it to a tenant through a cached `SECURITY DEFINER` lookup and rewrite to that business's public pages. Unknown hosts get a plain 404. Staff sign-in stays on Khanect Kalendr's own address only.
+5. Certificates: the host asks `/api/internal/domain-check?domain=…` before issuing one; answer yes only for verified domains. This stops anyone pointing a random domain at Khanect Kalendr and getting a certificate.
 6. Recheck verified domains daily; warn the owner if the records disappear, and stop serving after 7 days.
 7. Embedding: save the sites allowed to show the booking widget in `tenant_embed_origins`, and build `frame-ancestors` per business from that list (with feature 9). This closes the long-open "saved website plans and origin approval" gap. The website-connection screen saves the origin when it generates the snippet.
-8. Plan limits (feature 14): own web address and hiding the Kalendr badge are paid features.
+8. Plan limits (feature 14): own web address and hiding the Khanect Kalendr badge are paid features.
 
 **Done when.** A business's page loads on its own address with a valid certificate, in its colours, and a yellow accent gets dark text automatically. An unverified domain is refused a certificate. The booking widget loads on a saved site and is blocked on any other.
 
@@ -135,7 +135,7 @@ Read `STANDARDS.md` first. Each feature has six parts: **Why it matters**, **Use
 
 **Size:** L
 
-**Why it matters.** This is how Kalendr earns. Without plans, limits and billing there is no business, and message costs (WhatsApp and SMS are charged per message) would be unbounded.
+**Why it matters.** This is how Khanect Kalendr earns. Without plans, limits and billing there is no business, and message costs (WhatsApp and SMS are charged per message) would be unbounded.
 
 **Use.** `razorpay` 2.9.8 (Subscriptions with UPI Autopay) for India, `stripe` 23.1.0 elsewhere. Called directly, not through `@better-auth/stripe`.
 
@@ -172,7 +172,7 @@ Read `STANDARDS.md` first. Each feature has six parts: **Why it matters**, **Use
 5. Webhooks keep `tenant_subscriptions` current: activated, charged, failed, paused, cancelled. Dedupe on the provider's event id in `billing_events`.
 6. Failed payment: retry by the provider's schedule, email the owner at each failure, show a banner to owners only, keep full service for 7 days, then drop to Free.
 7. Usage: count messages by channel and category in `usage_counters` as they are sent. Show a meter in Settings. At 80% and 100% of the included amount, tell the owner. Past it, either stop marketing messages or bill overage, by the owner's choice. **Appointment confirmations and reminders are never silently stopped.**
-8. Kalendr's own invoices to businesses carry 18% GST with Kalendr's GSTIN and the business's GSTIN when given. Number them gaplessly. Build this on the invoice code from feature 24 if that is done; otherwise use the provider's invoices for now.
+8. Khanect Kalendr's own invoices to businesses carry 18% GST with Khanect Kalendr's GSTIN and the business's GSTIN when given. Number them gaplessly. Build this on the invoice code from feature 24 if that is done; otherwise use the provider's invoices for now.
 9. Changing plan mid-period: upgrades apply at once with a pro-rated charge; downgrades apply at the period end.
 10. An owner can cancel in two clicks, and export their data first (feature 7).
 
@@ -186,7 +186,7 @@ Read `STANDARDS.md` first. Each feature has six parts: **Why it matters**, **Use
 
 **Size:** L
 
-**Why it matters.** Once real businesses are on Kalendr, someone must be able to answer "why did this customer not get a reminder?" without opening the database. Support, billing fixes, abuse handling and gradual feature release all need a safe operator's view.
+**Why it matters.** Once real businesses are on Khanect Kalendr, someone must be able to answer "why did this customer not get a reminder?" without opening the database. Support, billing fixes, abuse handling and gradual feature release all need a safe operator's view.
 
 **Use.** No new library.
 
@@ -202,7 +202,7 @@ Read `STANDARDS.md` first. Each feature has six parts: **Why it matters**, **Use
 
 **How.**
 
-1. Operators are ordinary better-auth users listed in `platform_admins`. A second factor is mandatory with no exception. The console is served only on Kalendr's own address, and can be limited to an allow-list of IPs.
+1. Operators are ordinary better-auth users listed in `platform_admins`. A second factor is mandatory with no exception. The console is served only on Khanect Kalendr's own address, and can be limited to an allow-list of IPs.
 2. `getAdminContext` is separate from `getStaffContext`. No staff route accepts an admin session and no admin route accepts a staff session.
 3. Cross-tenant data comes only from named functions such as `admin_list_tenants`, `admin_tenant_health`, `admin_find_notification`. Each returns the least it can: counts and statuses, not customer names. The runtime role still cannot read across tenants by itself.
 4. Screens:
@@ -228,7 +228,7 @@ Read `STANDARDS.md` first. Each feature has six parts: **Why it matters**, **Use
 
 **Size:** XL (three sessions)
 
-**Why it matters.** Staff live in their own calendars. If a stylist's dentist visit in Google Calendar does not block their Kalendr slots, they get double-booked and stop trusting the system. This is the most requested feature in every scheduling product studied.
+**Why it matters.** Staff live in their own calendars. If a stylist's dentist visit in Google Calendar does not block their Khanect Kalendr slots, they get double-booked and stop trusting the system. This is the most requested feature in every scheduling product studied.
 
 **Use.** `googleapis` 189.0.0, `@microsoft/microsoft-graph-client` 3.0.7, `tsdav` 2.5.0.
 
@@ -250,27 +250,27 @@ Read `STANDARDS.md` first. Each feature has six parts: **Why it matters**, **Use
 
 1. Each staff member connects their own calendar from their profile. Ask for the narrowest scopes that work. Store refresh tokens encrypted (feature 10). Verify the OAuth `state` value against the session.
 2. After connecting, list their calendars and let them tick which ones block availability.
-3. First sync: read events from now to the furthest bookable date and store **only start, end and an event id** in `external_busy`. Keeping titles out means a personal appointment never appears in Kalendr.
+3. First sync: read events from now to the furthest bookable date and store **only start, end and an event id** in `external_busy`. Keeping titles out means a personal appointment never appears in Khanect Kalendr.
 4. Treat `external_busy` as a cache. The availability query subtracts it like a schedule block. Do not call Google while a customer is choosing a time.
 5. Keep it fresh: Google `events.watch` and Microsoft subscriptions call the webhook; the webhook checks the channel token, writes an outbox row, and the worker pulls changes with the saved sync token. A full resync runs when the token is rejected. CalDAV calendars are polled every 5 minutes.
-6. **Channels expire.** The hourly renewal job re-creates any channel within 24 hours of expiry. A connection whose token is revoked is marked "Needs reconnecting", the staff member is told, and their availability falls back to Kalendr's own data.
+6. **Channels expire.** The hourly renewal job re-creates any channel within 24 hours of expiry. A connection whose token is revoked is marked "Needs reconnecting", the staff member is told, and their availability falls back to Khanect Kalendr's own data.
 
 *Session break.*
 
 *Session 2: write appointments out.*
 
 7. When an appointment is booked, moved or cancelled, the worker creates, updates or deletes an event in the calendar the staff member chose, and records the link and etag. Event text follows a per-business privacy setting: full details, first name and service, or just "Busy".
-8. Events Kalendr created are skipped when reading busy time, so an appointment never blocks itself.
+8. Events Khanect Kalendr created are skipped when reading busy time, so an appointment never blocks itself.
 
 *Session break.*
 
-*Session 3: changes made outside Kalendr.*
+*Session 3: changes made outside Khanect Kalendr.*
 
 9. When a linked event is moved or deleted in the outside calendar, **never change the appointment automatically.** Raise it in "Needs a person" with both times and two buttons: "Move the appointment to match" (which runs the normal reschedule with customer notice) or "Put the calendar event back".
-10. Add a subscribe-only calendar feed per staff member (a private `.ics` address) for people who only want to see their Kalendr day in another calendar without connecting an account.
+10. Add a subscribe-only calendar feed per staff member (a private `.ics` address) for people who only want to see their Khanect Kalendr day in another calendar without connecting an account.
 11. Limits by plan (feature 14).
 
-**Done when.** With test accounts: an event added in Google Calendar removes that slot from the public booking page within a minute. A Kalendr booking appears in Outlook and moves when rescheduled. Deleting the event in Google raises a "Needs a person" item and does not cancel the appointment. A revoked token shows "Needs reconnecting" and booking still works. A channel about to expire is renewed by the job.
+**Done when.** With test accounts: an event added in Google Calendar removes that slot from the public booking page within a minute. A Khanect Kalendr booking appears in Outlook and moves when rescheduled. Deleting the event in Google raises a "Needs a person" item and does not cancel the appointment. A revoked token shows "Needs reconnecting" and booking still works. A channel about to expire is renewed by the job.
 
 **Needs.** Features 1 and 10. Google app verification for calendar scopes (start early) and a Microsoft app registration.
 
@@ -315,7 +315,7 @@ Read `STANDARDS.md` first. Each feature has six parts: **Why it matters**, **Use
 
 **Size:** L
 
-**Why it matters.** Yoga studios, coaching centres, workshops and group therapy sell seats, not one-to-one slots. Without capacity, Kalendr cannot serve fitness, education or events businesses at all.
+**Why it matters.** Yoga studios, coaching centres, workshops and group therapy sell seats, not one-to-one slots. Without capacity, Khanect Kalendr cannot serve fitness, education or events businesses at all.
 
 **Use.** No new library.
 

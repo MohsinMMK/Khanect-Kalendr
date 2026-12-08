@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** What the Kalendr API sends the extension. Every reply is checked before it is drawn, so a changed server cannot put markup or surprises on screen. */
+/** What the Khanect Kalendr API sends the extension. Every reply is checked before it is drawn, so a changed server cannot put markup or surprises on screen. */
 
 const data = <T extends z.ZodType>(schema: T) => z.object({ data: schema });
 

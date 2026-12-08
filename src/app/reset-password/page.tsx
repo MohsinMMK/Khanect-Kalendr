@@ -32,7 +32,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   const { person, join, invite } = await lookUpLink(await searchParams);
   return {
     title: join ? "You're invited" : !person ? "Link expired" : invite ? "Choose your password" : "Choose a new password",
-    description: "Set the password for your Kalendr account.",
+    description: "Set the password for your Khanect Kalendr account.",
     robots: { index: false, follow: false },
     // The token is in this page's URL; never pass it on to another site.
     referrer: "no-referrer",
@@ -49,7 +49,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
     <main className="flex flex-1 flex-col items-center justify-center gap-4 bg-muted/72 p-4">
       <Card className="w-full max-w-sm">
         <CardHeader className="justify-items-center gap-2 text-center">
-          <Link href="/" aria-label="Kalendr home" className="mb-2 inline-flex rounded-md">
+          <Link href="/" aria-label="Khanect Kalendr home" className="mb-2 inline-flex rounded-md">
             <Image src="/kalendr-mark.svg" alt="" width={36} height={36} />
           </Link>
           <CardTitle render={<h1 />} className="text-xl">
@@ -97,12 +97,12 @@ function JoinInvite({ businessName }: { businessName: string }) {
     <main className="flex flex-1 flex-col items-center justify-center gap-4 bg-muted/72 p-4">
       <Card className="w-full max-w-sm">
         <CardHeader className="justify-items-center gap-2 text-center">
-          <Link href="/" aria-label="Kalendr home" className="mb-2 inline-flex rounded-md">
+          <Link href="/" aria-label="Khanect Kalendr home" className="mb-2 inline-flex rounded-md">
             <Image src="/kalendr-mark.svg" alt="" width={36} height={36} />
           </Link>
           <CardTitle render={<h1 />} className="text-xl">You&apos;re invited to join {businessName}</CardTitle>
           <CardDescription>
-            You already have a Kalendr login, so there is no new password to choose. Sign in as usual, then accept or decline the invite.
+            You already have a Khanect Kalendr login, so there is no new password to choose. Sign in as usual, then accept or decline the invite.
           </CardDescription>
         </CardHeader>
         <CardPanel>

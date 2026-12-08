@@ -9,7 +9,7 @@ describe("host routing", () => {
     expect(hostOf(null)).toBe("");
   });
 
-  it("knows Kalendr's own hosts and treats everything else as a business's address", () => {
+  it("knows Khanect Kalendr's own hosts and treats everything else as a business's address", () => {
     const own = ownHostSet({ appUrl: "https://app.kalendr.example", ownHosts: "www.kalendr.example, https://admin.kalendr.example/x", cnameTarget: "edge.kalendr.example" });
     for (const host of ["localhost", "127.0.0.1", "[::1]", "app.kalendr.example", "www.kalendr.example", "admin.kalendr.example", "edge.kalendr.example"]) expect(own.has(host), host).toBe(true);
     expect(own.has("book.theirbusiness.com")).toBe(false);

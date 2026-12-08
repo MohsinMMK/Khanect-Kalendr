@@ -1,6 +1,6 @@
 # Cal.com parity wave (25 Nov 2026)
 
-The owner compared Kalendr with Cal.com (signed in, free plan) and asked for the features worth copying plus a cleaner staff UI. Kalendr serves every kind of business (clinics, salons, real estate, consulting, tutoring), so every label, example and default in this wave is industry-neutral and goes through `useTerms()`.
+The owner compared Khanect Kalendr with Cal.com (signed in, free plan) and asked for the features worth copying plus a cleaner staff UI. Khanect Kalendr serves every kind of business (clinics, salons, real estate, consulting, tutoring), so every label, example and default in this wave is industry-neutral and goes through `useTerms()`.
 
 **Trunk:** `master`. Builders branch from it, merge its latest before finishing, and never merge into it themselves. The coordinator merges lane A first, then B, then C.
 
@@ -13,7 +13,7 @@ The owner compared Kalendr with Cal.com (signed in, free plan) and asked for the
 
 The first comparison overstated the gaps. A code check on 25 Nov found most of the ten features already built:
 
-| Cal.com feature | In Kalendr | This wave |
+| Cal.com feature | In Khanect Kalendr | This wave |
 | --- | --- | --- |
 | Optimized slots (start times line up with existing bookings) | Missing | Lane B builds it |
 | Availability troubleshooter | Built: the "Why no slot" drawer (`why-no-slot-sheet.tsx`, `slot-engine/explain.ts`) | Lane A links it from the service editor |

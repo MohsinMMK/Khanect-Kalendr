@@ -41,7 +41,7 @@ describe("envelopes", () => {
 
   it("rejects data of the wrong shape and has a test event", () => {
     expect(() => envelope("e", "customer.created", {}, new Date())).toThrow();
-    expect(webhookEnvelopeSchema.parse(testEnvelope("evt_t", new Date())).data).toEqual({ message: "This is a test event from Kalendr." });
+    expect(webhookEnvelopeSchema.parse(testEnvelope("evt_t", new Date())).data).toEqual({ message: "This is a test event from Khanect Kalendr." });
   });
 
   it("gives one id for one change however many times it is asked", () => {

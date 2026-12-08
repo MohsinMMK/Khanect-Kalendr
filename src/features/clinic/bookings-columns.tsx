@@ -29,7 +29,7 @@ export function bookingColumnSpecs(labels: Record<BookingColumn, string>): GridC
   return bookingColumns.map((column) => ({
     id: column,
     label: labels[column],
-    // A booking is found by its time and who it is for; the business can rename or hide either but Kalendr needs both.
+    // A booking is found by its time and who it is for; the business can rename or hide either but Khanect Kalendr needs both.
     system: column === "time" || column === "customer",
     defaultHidden: !defaultBookingColumns.includes(column),
   }));

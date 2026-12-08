@@ -88,7 +88,7 @@ describe("fake email provider", () => {
 });
 
 describe("Resend email provider", () => {
-  const provider = () => createResendEmailProvider({ apiKey: "re_test_key", from: "Kalendr <bookings@kalendr.example>", apiUrl: "http://127.0.0.1:3199/emails" });
+  const provider = () => createResendEmailProvider({ apiKey: "re_test_key", from: "Khanect Kalendr <bookings@kalendr.example>", apiUrl: "http://127.0.0.1:3199/emails" });
 
   it("sends from the business's name with its Reply-To, the calendar file and the idempotency key", async () => {
     const request = vi.fn().mockImplementation(async () => jsonResponse(200, { id: "4ef9a417-02e9-4d39-ad75-9611e0fcc33c" }));
@@ -129,13 +129,13 @@ describe("Resend email provider", () => {
 
 describe("senderWithName", () => {
   it("strips characters that would break the From header", () => {
-    expect(senderWithName('Evil"\r\nBcc: x@y.z <a>', "Kalendr <b@kalendr.example>")).toBe('"EvilBcc: x@y.z a" <b@kalendr.example>');
+    expect(senderWithName('Evil"\r\nBcc: x@y.z <a>', "Khanect Kalendr <b@kalendr.example>")).toBe('"EvilBcc: x@y.z a" <b@kalendr.example>');
     expect(senderWithName(undefined, "b@kalendr.example")).toBe("b@kalendr.example");
   });
 });
 
 describe("email settings", () => {
-  const base = { RESEND_API_KEY: "re_test_key", EMAIL_FROM: "Kalendr <b@kalendr.example>" };
+  const base = { RESEND_API_KEY: "re_test_key", EMAIL_FROM: "Khanect Kalendr <b@kalendr.example>" };
 
   it("are off without a key and a sender", () => {
     expect(emailSettingsFromEnv({ localOnly: false }, {})).toBeNull();

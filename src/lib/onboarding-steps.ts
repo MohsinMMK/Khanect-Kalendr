@@ -144,7 +144,7 @@ export interface GoLiveFacts {
   bookableServices: number;
   /** People with at least one weekly range. */
   peopleWithHours: number;
-  /** Whether any reminder channel can reach a customer: email is set up on this Kalendr, or WhatsApp or text is connected. */
+  /** Whether any reminder channel can reach a customer: email is set up on this Khanect Kalendr, or WhatsApp or text is connected. */
   reminderChannelWorks: boolean;
   /** The business phone and address are filled in (both appear on the booking page). */
   hasPhoneAndAddress: boolean;

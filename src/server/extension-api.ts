@@ -33,7 +33,7 @@ export interface ExtensionMe {
 }
 
 export function extensionMe(context: ApiKeyContext): ExtensionMe {
-  return { businessName: context.clinicName, businessSlug: context.clinicSlug, appName: "Kalendr", scopes: [...context.scopes] };
+  return { businessName: context.clinicName, businessSlug: context.clinicSlug, appName: "Khanect Kalendr", scopes: [...context.scopes] };
 }
 
 export interface ExtensionService {

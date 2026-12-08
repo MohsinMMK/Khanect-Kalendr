@@ -14,7 +14,7 @@ export async function GET(request: Request): Promise<Response> {
     changePassword: { supported: false },
     sort: { supported: false },
     etag: { supported: false },
-    authenticationSchemes: [{ type: "oauthbearertoken", name: "Bearer token", description: "A directory token made in Kalendr, Organisation, Provisioning.", primary: true }],
+    authenticationSchemes: [{ type: "oauthbearertoken", name: "Bearer token", description: "A directory token made in Khanect Kalendr, Organisation, Provisioning.", primary: true }],
     meta: { resourceType: "ServiceProviderConfig", location: `${baseUrl}/ServiceProviderConfig` },
   }));
 }

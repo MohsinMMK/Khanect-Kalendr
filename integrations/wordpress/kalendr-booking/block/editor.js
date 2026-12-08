@@ -23,7 +23,7 @@
 						attributes.mode !== 'inline' ? el( components.TextControl, { label: 'Button text', value: attributes.label, onChange: function ( value ) { props.setAttributes( { label: value } ); } } ) : null
 					)
 				),
-				el( 'p', null, 'Kalendr booking (' + ( attributes.service || 'whole page' ) + ', ' + attributes.mode + ')' )
+				el( 'p', null, 'Khanect Kalendr booking (' + ( attributes.service || 'whole page' ) + ', ' + attributes.mode + ')' )
 			);
 		},
 		save: function () { return null; },

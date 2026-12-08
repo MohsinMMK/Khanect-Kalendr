@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 type Mark = ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" }> | LucideIcon;
 
-/** Each app's mark: the other product's own logo in its colour, or a plain icon for Kalendr's own features. */
+/** Each app's mark: the other product's own logo in its colour, or a plain icon for Khanect Kalendr's own features. */
 const marks: Record<string, { Icon: Mark; color?: string }> = {
   "google-calendar": { Icon: SiGooglecalendar, color: "#4285F4" },
   "google-meet": { Icon: SiGooglemeet, color: "#00897B" },

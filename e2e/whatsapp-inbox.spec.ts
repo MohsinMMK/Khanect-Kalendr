@@ -59,7 +59,7 @@ test.beforeAll(() => {
       KALENDR_LOCAL_MASTER_KEY: runtime.KALENDR_LOCAL_MASTER_KEY,
       BETTER_AUTH_SECRET: runtime.BETTER_AUTH_SECRET,
       BETTER_AUTH_URL: appUrl,
-      EMAIL_FROM: "Kalendr Tests <tests@example.com>",
+      EMAIL_FROM: "Khanect Kalendr Tests <tests@example.com>",
       RESEND_API_KEY: "e2e-capture-only",
       EMAIL_API_URL: `${captureUrl}/emails`,
       WHATSAPP_ACCESS_TOKEN: "e2e-capture-only",

@@ -1,6 +1,6 @@
-# Isolated local PostgreSQL for Kalendr
+# Isolated local PostgreSQL for Khanect Kalendr
 
-This workflow starts a Kalendr-only PostgreSQL cluster without Docker. It keeps
+This workflow starts a Khanect Kalendr-only PostgreSQL cluster without Docker. It keeps
 its data and credentials under the ignored `.local-db/` directory and binds
 TCP to `127.0.0.1:5544`. It does not connect to any existing local database or
 remote service.

@@ -314,7 +314,7 @@ export const auth = betterAuth({
   plugins: [
     companySignIn(),
     twoFactor({
-      issuer: "Kalendr",
+      issuer: "Khanect Kalendr",
       // Invited people have no password they know; the plugin still asks for one if a real one exists.
       allowPasswordless: true,
       totpOptions: { digits: 6, period: 30 },
@@ -322,7 +322,7 @@ export const auth = betterAuth({
       twoFactorCookieMaxAge: 10 * 60,
     }),
     passkey({
-      rpName: "Kalendr",
+      rpName: "Khanect Kalendr",
       // A phone's fingerprint, face or PIN must be checked: that check is what makes a passkey two factors.
       authenticatorSelection: { residentKey: "preferred", userVerification: "required" },
     }),

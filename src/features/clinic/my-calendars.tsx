@@ -122,7 +122,7 @@ function Loaded({ overview }: { overview: CalendarOverview }) {
         </Alert>
       ) : null}
       {overview.connections.length === 0 && overview.mode !== "unavailable" ? (
-        <p className="text-sm text-muted-foreground">No calendar is connected yet. Connect the one you already use, and Kalendr will keep you from being booked while you are busy.</p>
+        <p className="text-sm text-muted-foreground">No calendar is connected yet. Connect the one you already use, and Khanect Kalendr will keep you from being booked while you are busy.</p>
       ) : null}
       {overview.connections.length > 0 ? (
         <ul aria-label="Connected calendars" className="flex flex-col gap-3">

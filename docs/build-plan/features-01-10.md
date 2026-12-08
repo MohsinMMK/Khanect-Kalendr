@@ -110,7 +110,7 @@ Each feature has six parts: **Why it matters**, **Use** (libraries and services)
 
 **How.**
 
-1. **Start with one Kalendr-owned number** that sends for every business, with the business name in the message. Businesses that want their own number come later through Meta's Embedded Signup; design the tables with a nullable `tenant_whatsapp_accounts` reference so this is an addition, not a rewrite.
+1. **Start with one Khanect Kalendr-owned number** that sends for every business, with the business name in the message. Businesses that want their own number come later through Meta's Embedded Signup; design the tables with a nullable `tenant_whatsapp_accounts` reference so this is an addition, not a rewrite.
 2. Submit these templates for approval: booking confirmed, reminder (with **Confirm** and **Reschedule** quick-reply buttons), rescheduled, cancelled, waitlist offer, review request, and an authentication template for sign-in codes. Store the approved names and languages in `message_templates`. Handle `message_template_status_update` so a rejected template is flagged in Settings.
 3. Normalise every number to E.164 with `libphonenumber-js` using the business's country as the default. Refuse to send to a number that does not parse.
 4. Send only when `patients.messagingConsentAt` is set. `src/lib/notification-routing.ts` already falls back to email without it; keep that rule.
@@ -242,7 +242,7 @@ Each feature has six parts: **Why it matters**, **Use** (libraries and services)
 
 **Size:** L
 
-**Why it matters.** India's data protection rules take full effect on 13 May 2027. Businesses will ask how Kalendr handles consent, export and deletion before they sign up, and clinics will not adopt a tool that cannot answer. This is also the base that marketing messages (28) legally depend on.
+**Why it matters.** India's data protection rules take full effect on 13 May 2027. Businesses will ask how Khanect Kalendr handles consent, export and deletion before they sign up, and clinics will not adopt a tool that cannot answer. This is also the base that marketing messages (28) legally depend on.
 
 **Use.** `fflate` for the export zip (check the version).
 
@@ -380,7 +380,7 @@ Each feature has six parts: **Why it matters**, **Use** (libraries and services)
 1. **Envelope encryption.** Each business gets its own data key. The key is created by KMS, stored only in wrapped form in `tenant_data_keys`, and unwrapped in memory with a short cache. `sealBytes` and `openBytes` keep their signatures, look up the key by tenant and version, and write the version beside the ciphertext.
 2. Migration path: the current key becomes version 0 and keeps opening old data. New writes use version 1. A background job re-encrypts old rows in batches and reports progress. Nothing is unreadable at any point.
 3. Rotation: a yearly job (or an admin action) makes a new version for a tenant; old versions stay for reading until re-encryption finishes, then are retired.
-4. S3 adapter: one bucket, keys shaped `tenant/{tenantId}/{kind}/{id}`. Files are encrypted by Kalendr before upload, so the bucket never holds readable content. Turn on bucket versioning and block all public access. Downloads keep going through the audited routes; never hand out a public link.
+4. S3 adapter: one bucket, keys shaped `tenant/{tenantId}/{kind}/{id}`. Files are encrypted by Khanect Kalendr before upload, so the bucket never holds readable content. Turn on bucket versioning and block all public access. Downloads keep going through the audited routes; never hand out a public link.
 5. Virus scan: an upload is stored with `scan_status = 'pending'` and cannot be opened or shared. The worker streams it to ClamAV; clean files become available, infected ones are deleted and the uploader is told. The screen shows "Checking file…" in between. When no scanner is configured in production, uploads are refused rather than accepted unscanned.
 6. Move staff photos and business images out of database columns into the file store, behind the existing media routes, with a backfill job.
 7. Encrypt the new secrets added by other features (OAuth tokens, gateway keys, webhook secrets) through the same key provider.

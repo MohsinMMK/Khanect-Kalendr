@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { robotsFor } from "@/lib/seo";
 
 /**
- * The tags a public page sends to search engines and link previews. The title is absolute (no " · Kalendr" tail) because
+ * The tags a public page sends to search engines and link previews. The title is absolute (no " · Khanect Kalendr" tail) because
  * the page belongs to the business. Without an `image`, the segment's generated preview picture (opengraph-image) is used.
  */
 export function pageMetadata(input: {

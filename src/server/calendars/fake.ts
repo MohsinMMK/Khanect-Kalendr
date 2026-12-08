@@ -48,7 +48,7 @@ export interface FakeEvent {
   transparent: boolean;
   allDay: boolean;
   etag: string;
-  /** True when Kalendr wrote it through createEvent. */
+  /** True when Khanect Kalendr wrote it through createEvent. */
   createdByKalendr: boolean;
   /** What createEvent was given. Never returned by syncChanges, like a real busy read. */
   writtenTitle: string | null;
@@ -155,7 +155,7 @@ export class FakeCalendarProvider implements OAuthCalendarProvider {
     this.put(calendar, { ...existing, startsAt, endsAt, etag: this.nextEtag() });
   }
 
-  /** Deleted outside Kalendr. A later delta reports it as cancelled. */
+  /** Deleted outside Khanect Kalendr. A later delta reports it as cancelled. */
   removeEvent(calendarId: string, id: string): void {
     const calendar = this.calendar(calendarId);
     const existing = calendar.events.get(id);

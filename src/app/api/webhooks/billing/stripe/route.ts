@@ -11,7 +11,7 @@ const noStore = { "Cache-Control": "no-store" };
 const unauthorized = () => Response.json({ error: { code: "unauthorized" } }, { status: 401, headers: noStore });
 
 /**
- * Stripe subscription events for Kalendr's own plans (not customer payments). Five steps in order: read the raw
+ * Stripe subscription events for Khanect Kalendr's own plans (not customer payments). Five steps in order: read the raw
  * body; verify `Stripe-Signature` (HMAC-SHA256 over timestamp and body, five-minute tolerance, constant-time compare;
  * 401 with no detail on failure or when no secret is set); find the business and record the event once; queue the
  * worker's job in the same transaction; answer 200 at once.

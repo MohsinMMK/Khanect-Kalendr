@@ -9,7 +9,7 @@ import { getPublicClinicCatalog } from "@/server/public-catalog";
 
 export const metadata = {
   title: "Website embed demo",
-  description: "Add Kalendr booking to any business website with one script.",
+  description: "Add Khanect Kalendr booking to any business website with one script.",
 };
 
 const snippet = `<div id="kalendr-booking"></div>
@@ -42,8 +42,8 @@ export default async function EmbedDemoPage() {
           Add booking to an existing website with one script.
         </h1>
         <p className="max-w-2xl text-muted-foreground text-sm">
-          The loader opens Kalendr in a responsive, isolated iframe. Booking details
-          stay inside Kalendr. Your page only learns that a booking was completed, through
+          The loader opens Khanect Kalendr in a responsive, isolated iframe. Booking details
+          stay inside Khanect Kalendr. Your page only learns that a booking was completed, through
           a reference code.
         </p>
       </section>

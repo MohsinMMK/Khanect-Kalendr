@@ -60,7 +60,7 @@ export function useEmbedEvents({ service, slot, success }: { service: Service | 
         if (bridge) requestHostRedirect(bridge, url);
         else window.location.assign(url);
       } catch {
-        // The customer stays on Kalendr's confirmation if the address could not be fetched.
+        // The customer stays on Khanect Kalendr's confirmation if the address could not be fetched.
       }
     })();
     return () => controller.abort();

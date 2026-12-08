@@ -138,7 +138,7 @@ export async function patchGroup(context: ScimContext, teamId: string, operation
 export async function removeGroup(context: ScimContext, teamId: string): Promise<void> {
   await withTenant(context.tenantId, async (transaction) => {
     const [child] = await transaction.select({ id: teams.id }).from(teams).where(and(eq(teams.tenantId, context.tenantId), eq(teams.parentTeamId, teamId))).limit(1);
-    if (child) throw new ScimError(409, "This group has sub-teams in Kalendr. Remove those first.");
+    if (child) throw new ScimError(409, "This group has sub-teams in Khanect Kalendr. Remove those first.");
     const removed = await transaction.delete(teams).where(and(eq(teams.tenantId, context.tenantId), eq(teams.id, teamId))).returning({ id: teams.id });
     if (removed.length === 0) throw new ScimError(404, "That group does not exist.");
     await record(transaction, context, teamId, "deleted");

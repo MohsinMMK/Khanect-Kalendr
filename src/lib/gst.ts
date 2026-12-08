@@ -2,7 +2,7 @@
  * GST rules for a business's invoices to its own customers (feature 24). Pure functions, no database, so the same code
  * runs in the issuing transaction, the live preview on screen and the tests.
  *
- * This is not Kalendr's own subscription invoicing (see `billing-rules.ts`). Nothing here decides a business's tax
+ * This is not Khanect Kalendr's own subscription invoicing (see `billing-rules.ts`). Nothing here decides a business's tax
  * treatment: `defaultTaxFor` only offers a starting point, the owner confirms it, and the screen tells them to check
  * it with their accountant. All amounts are whole paise.
  */

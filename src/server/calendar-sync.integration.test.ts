@@ -277,7 +277,7 @@ describeLocal("calendar sync", () => {
     await drain();
   });
 
-  it("(b) a Kalendr booking appears in Outlook, moves when rescheduled, and is removed when cancelled", async () => {
+  it("(b) a Khanect Kalendr booking appears in Outlook, moves when rescheduled, and is removed when cancelled", async () => {
     await saveConnection(asStaff, staffMembership, "microsoft", "stylist@outlook.test", {
       kind: "oauth", provider: "microsoft", refreshToken: "refresh-outlook", accessToken: "access-outlook", expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
     });
@@ -296,7 +296,7 @@ describeLocal("calendar sync", () => {
     expect(event.startsAt).toBe(at(14));
     // Default text is just "Busy": no name, service or contact detail.
     expect(event.writtenTitle).toBe("Busy");
-    // Kalendr's own event never blocks its own slot, and a re-read does not turn it into busy time.
+    // Khanect Kalendr's own event never blocks its own slot, and a re-read does not turn it into busy time.
     const outlookChannel = outlook.channelsFor("main")[0]!;
     await pushOutlook(outlookChannel.channelId);
     await drain();
@@ -321,7 +321,7 @@ describeLocal("calendar sync", () => {
     expect((await owner`select status from appointment_event_links where appointment_id = ${appointmentId}`)[0]!.status).toBe("deleted");
   });
 
-  it("(c) deleting the event outside Kalendr raises a Needs-a-person item and leaves the appointment alone; both actions work", async () => {
+  it("(c) deleting the event outside Khanect Kalendr raises a Needs-a-person item and leaves the appointment alone; both actions work", async () => {
     const appointmentId = await book(15);
     await drain();
     const [link] = await owner<{ event_id: string }[]>`select event_id from appointment_event_links where tenant_id = ${tenantA} and appointment_id = ${appointmentId} and status = 'active'`;
@@ -437,7 +437,7 @@ describeLocal("calendar sync", () => {
     expect(overview.connections.find((connection) => connection.provider === "google")).toMatchObject({ status: "needs_reconnect", lastErrorCode: "revoked" });
     const alerts = await owner<{ title: string }[]>`select title from staff_notifications where tenant_id = ${tenantA} and membership_id = ${staffMembership} and title like '%reconnecting%'`;
     expect(alerts).toHaveLength(1);
-    // Availability falls back to Kalendr's own data, so the slot the dead calendar blocked is open and bookable.
+    // Availability falls back to Khanect Kalendr's own data, so the slot the dead calendar blocked is open and bookable.
     expect(await slotsAt(18)).toBe(true);
     expect(await getExternalBusy(practitionerId, { from: new Date(at(9)), to: new Date(at(23)) }, { tenantId: tenantA })).toEqual([]);
     await expect(book(18)).resolves.toBeTypeOf("string");

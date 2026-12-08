@@ -1,10 +1,10 @@
 ---
-name: Kalendr marketing site
+name: Khanect Kalendr marketing site
 description: Six public pages that show the product working, each with a filmed Stageshow demo.
 scope: Public routes /, /online-booking, /front-desk, /industries, /clinics, /trust
 ---
 
-# Kalendr marketing site
+# Khanect Kalendr marketing site
 
 ## Overview
 
@@ -14,7 +14,7 @@ The [root design system](../../DESIGN.md) owns the tokens. This guide covers onl
 
 | Route | Page | What it shows |
 | --- | --- | --- |
-| `/` | Home | What Kalendr does across the day, how a business starts, and that the words change per business type. |
+| `/` | Home | What Khanect Kalendr does across the day, how a business starts, and that the words change per business type. |
 | `/online-booking` | Online booking | The booking page, the website embed, forms and booking rules. |
 | `/front-desk` | Front desk | Today, Schedule, walk-ins and the waiting-room screen, the waitlist offer, and tables. |
 | `/industries` | Businesses | Salons, tutors, studios and clinics in their own words, plus rooms and chairs. |
@@ -95,4 +95,4 @@ The [root design system](../../DESIGN.md) owns the tokens. This guide covers onl
   - "seamless", "all-in-one" or "AI-powered"
 
   Each page test checks the rendered HTML for the worst of these.
-- **Clinics:** Kalendr holds visit documents and notes. It is not a full medical records system, and the clinics page says so.
+- **Clinics:** Khanect Kalendr holds visit documents and notes. It is not a full medical records system, and the clinics page says so.

@@ -43,7 +43,7 @@ test("an owner picks a yellow accent, sees dark text on it in the preview and on
   await expect(shell).toHaveCSS("--primary-foreground", "#000000");
   const book = page.getByRole("link", { name: /book/i }).first();
   await expect(book).toBeVisible();
-  // The staff screens keep Kalendr's own colours.
+  // The staff screens keep Khanect Kalendr's own colours.
   await page.goto("/settings");
   await expect(page.locator("body")).not.toHaveCSS("--primary", "#f5b800");
 });
@@ -75,7 +75,7 @@ test("a business's own address serves its pages, refuses staff pages and unknown
   expect((await check(hostname)).status()).toBe(200);
   expect((await check("random.example.org")).status()).toBe(404);
 
-  // Its own address shows the business page and the booking flow, not Kalendr's staff screens.
+  // Its own address shows the business page and the booking flow, not Khanect Kalendr's staff screens.
   await page.goto(`${own}/`);
   await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
   await expect(page).toHaveURL(`${own}/`);
@@ -97,7 +97,7 @@ test("a business's own address serves its pages, refuses staff pages and unknown
   for (const path of ["/sign-in", "/dashboard", "/settings", "/api/staff/snapshot", "/api/auth/get-session", `/b/some-other-business`]) {
     expect((await request.get(`${own}${path}`)).status(), path).toBe(404);
   }
-  // A host nobody owns gets a plain 404 with nothing about Kalendr in it.
+  // A host nobody owns gets a plain 404 with nothing about Khanect Kalendr in it.
   const unknown = await request.get(`http://nobody-${unique().slice(0, 6)}.localhost:${port}/`);
   expect(unknown.status()).toBe(404);
   expect(await unknown.text()).toBe("Not found");

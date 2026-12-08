@@ -45,7 +45,7 @@ export function SiteFooter() {
         <div className="flex flex-col items-start gap-2">
           <Brand size={20} className="text-base" />
           <p className="text-sm text-muted-foreground">Online booking and scheduling for businesses that run on appointments.</p>
-          <p className="text-xs text-muted-foreground">Kalendr by Khanect</p>
+          <p className="text-xs text-muted-foreground">Khanect Kalendr</p>
         </div>
         <nav aria-label="Product">
           <h2 className="mb-3 text-sm font-medium">Product</h2>

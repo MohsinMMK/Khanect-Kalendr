@@ -3,7 +3,7 @@ import { z } from "zod";
 /**
  * The extension's only storage: the sign-in and, while connecting, the code being shown. Kept in `chrome.storage.local`,
  * which only this extension can read. A password is never stored, because there is none: the extension holds a token that
- * Kalendr can revoke, or an API key the person pasted.
+ * Khanect Kalendr can revoke, or an API key the person pasted.
  */
 
 export const sessionSchema = z.discriminatedUnion("kind", [

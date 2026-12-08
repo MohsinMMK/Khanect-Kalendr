@@ -36,7 +36,7 @@ test.beforeAll(() => {
     env: {
       PATH: process.env.PATH, NODE_ENV: "development", KALENDR_WORKER_MODE: "local_capture", KALENDR_PREVIEW_MODE: "false",
       DATABASE_URL: runtime.DATABASE_URL, WORKER_DATABASE_URL: runtime.WORKER_DATABASE_URL, KALENDR_RECORDS_KEY: runtime.KALENDR_RECORDS_KEY,
-      BETTER_AUTH_SECRET: runtime.BETTER_AUTH_SECRET, BETTER_AUTH_URL: appUrl, EMAIL_FROM: "Kalendr Tests <tests@example.com>",
+      BETTER_AUTH_SECRET: runtime.BETTER_AUTH_SECRET, BETTER_AUTH_URL: appUrl, EMAIL_FROM: "Khanect Kalendr Tests <tests@example.com>",
       RESEND_API_KEY: "e2e-capture-only", EMAIL_API_URL: `${captureUrl}/emails`, LOG_LEVEL: "warn",
     },
   });

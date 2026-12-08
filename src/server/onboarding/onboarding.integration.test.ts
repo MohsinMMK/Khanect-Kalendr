@@ -401,7 +401,7 @@ describeLocal("onboarding 2.0 (feature 11)", () => {
       const business = await register("welcome", "salon");
       emails.reset();
       await drainTenantOutbox(worker, business.tenantId, handlers);
-      expect(emails.sent.some((message) => message.subject.includes("Welcome to Kalendr"))).toBe(true);
+      expect(emails.sent.some((message) => message.subject.includes("Welcome to Khanect Kalendr"))).toBe(true);
       expect(emails.sent.at(-1)?.to).toContain(business.email);
     });
 
@@ -420,7 +420,7 @@ describeLocal("onboarding 2.0 (feature 11)", () => {
           expect(outcome).toBe("delivered");
         });
       }
-      const welcomes = emails.sent.filter((message) => message.subject.includes("Welcome to Kalendr"));
+      const welcomes = emails.sent.filter((message) => message.subject.includes("Welcome to Khanect Kalendr"));
       expect(welcomes.map((message) => message.to).sort()).toEqual([first.email, second.email].sort());
       expect(new Set(welcomes.map((message) => message.idempotencyKey)).size).toBe(2);
     });

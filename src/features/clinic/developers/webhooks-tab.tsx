@@ -35,7 +35,7 @@ function lastDeliveryText(endpoint: WebhookEndpoint): string {
 
 type Confirm = { kind: "delete" | "rotate"; endpoint: WebhookEndpoint };
 
-/** Developers > Webhooks: the addresses Kalendr sends events to, each with its delivery log. */
+/** Developers > Webhooks: the addresses Khanect Kalendr sends events to, each with its delivery log. */
 export function WebhooksTab() {
   const query = useWebhooks(true);
   const setStatus = useSetWebhookStatus();
@@ -108,7 +108,7 @@ export function WebhooksTab() {
           <EmptyHeader>
             <EmptyMedia variant="icon"><Webhook aria-hidden="true" /></EmptyMedia>
             <EmptyTitle>No webhook addresses yet</EmptyTitle>
-            <EmptyDescription>Add an address and Kalendr will tell it when something happens, such as a booking being made or cancelled.</EmptyDescription>
+            <EmptyDescription>Add an address and Khanect Kalendr will tell it when something happens, such as a booking being made or cancelled.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>{addButton}</EmptyContent>
         </Empty>
@@ -135,7 +135,7 @@ export function WebhooksTab() {
                 </div>
                 {endpoint.status === "disabled" && endpoint.disabledReason === "repeated_failure" ? (
                   <Alert variant="warning">
-                    <AlertTitle>Kalendr stopped sending here</AlertTitle>
+                    <AlertTitle>Khanect Kalendr stopped sending here</AlertTitle>
                     <AlertDescription>
                       <p>This address failed {endpoint.consecutiveFailures} times in a row, so we turned it off. Fix the problem on your side, then turn it back on.</p>
                       <Button type="button" size="sm" className="mt-2" disabled={setStatus.isPending} onClick={() => void toggle(endpoint, "active")}><Power aria-hidden="true" /> Turn back on</Button>
@@ -186,7 +186,7 @@ export function WebhooksTab() {
       <SecretRevealDialog
         open={secret !== null}
         title={secret?.title ?? ""}
-        description="Use it to check that a message really came from Kalendr."
+        description="Use it to check that a message really came from Khanect Kalendr."
         label="Signing secret"
         secret={secret?.secret ?? ""}
         onDone={() => setSecret(null)}
@@ -197,7 +197,7 @@ export function WebhooksTab() {
             <AlertDialogTitle>{confirm?.kind === "delete" ? "Delete this address?" : "Make a new secret?"}</AlertDialogTitle>
             <AlertDialogDescription>
               {confirm?.kind === "delete"
-                ? "Kalendr will stop sending events here, and its delivery log goes with it. This cannot be undone."
+                ? "Khanect Kalendr will stop sending events here, and its delivery log goes with it. This cannot be undone."
                 : "The old secret stops working at once, so update your side with the new one straight away."}
             </AlertDialogDescription>
           </AlertDialogHeader>

@@ -419,7 +419,7 @@ export const demoAuditEvents: AuditEvent[] = [
     id: "audit_hold_created",
     clinicId: demoClinic.id,
     appointmentId: "apt_ankit_request",
-    actorLabel: "Kalendr scheduling engine",
+    actorLabel: "Khanect Kalendr scheduling engine",
     action: "Held the time slot",
     outcome: "success",
     occurredAt: "2026-08-31T09:13:00+05:30",

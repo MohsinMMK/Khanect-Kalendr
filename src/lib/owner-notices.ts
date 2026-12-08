@@ -1,5 +1,5 @@
 /**
- * Kalendr's own mail to a business owner about their setup (features 11 and 13): the words, in one place so they can be
+ * Khanect Kalendr's own mail to a business owner about their setup (features 11 and 13): the words, in one place so they can be
  * read and tested without sending anything. Each notice names a kind; the handler puts the kind and a few plain fields
  * (a hostname, a count) in the message body as JSON, and the email adapter turns that into one `owner_notice` email.
  * No customer name, phone or email ever goes through here.
@@ -38,7 +38,7 @@ export function ownerNoticeContent(kind: OwnerNoticeKind, fields: OwnerNoticeFie
         heading: "We can't find your web address records",
         paragraphs: [
           `The DNS records for ${host} are missing or have changed. Your booking page still works there for now.`,
-          "Put the records back within 7 days to keep it live. After that the address stops showing your booking page. Your Kalendr link keeps working either way.",
+          "Put the records back within 7 days to keep it live. After that the address stops showing your booking page. Your Khanect Kalendr link keeps working either way.",
         ],
         button: { label: "Check my address", url: fields.settingsUrl },
       };
@@ -48,7 +48,7 @@ export function ownerNoticeContent(kind: OwnerNoticeKind, fields: OwnerNoticeFie
         heading: "Your web address is switched off",
         paragraphs: [
           `The DNS records for ${host} were missing for 7 days, so the address no longer shows your booking page.`,
-          "Add the records again and check the address to bring it back. Your Kalendr link has kept working the whole time.",
+          "Add the records again and check the address to bring it back. Your Khanect Kalendr link has kept working the whole time.",
         ],
         button: { label: "Set it up again", url: fields.settingsUrl },
       };
@@ -64,7 +64,7 @@ export function ownerNoticeContent(kind: OwnerNoticeKind, fields: OwnerNoticeFie
       };
     case "onboarding_welcome":
       return {
-        subject: "Welcome to Kalendr: your booking page is ready",
+        subject: "Welcome to Khanect Kalendr: your booking page is ready",
         heading: "Your booking page is ready",
         paragraphs: [
           "We filled your account with typical services and opening hours so you do not start from a blank page. Change anything you like.",

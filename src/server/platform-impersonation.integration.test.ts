@@ -75,7 +75,7 @@ describeLocal("platform admin: View as this business, pause, rollout, resend", (
       const started = await startImpersonation(support.id, tenantA.id, "Customer cannot see their bookings", false);
       const headers = withCookie(supportSession, impersonationCookieName, started.token, { "x-pathname": `/clinic/${randomUUID()}` });
       const context = await getStaffContext(headers);
-      expect(context).toMatchObject({ tenantId: tenantA.id, role: "owner", userId: support.id, userName: "Kalendr support", impersonation: { sessionId: started.sessionId, writeAccess: false, businessName: "Business imp-a" } });
+      expect(context).toMatchObject({ tenantId: tenantA.id, role: "owner", userId: support.id, userName: "Khanect Kalendr support", impersonation: { sessionId: started.sessionId, writeAccess: false, businessName: "Business imp-a" } });
       expect(context.userEmail).not.toBe(support.email);
       expect(context.permissions).toEqual(["records.view", "schedule.read", "audit.view"]);
       expect(() => requirePermission(context, "settings.manage")).toThrow(expect.objectContaining({ code: "read_only_support_session" }));
@@ -120,7 +120,7 @@ describeLocal("platform admin: View as this business, pause, rollout, resend", (
       await endImpersonation(support.id, started.sessionId);
     });
 
-    it("shows the session in the business's own Activity log, with the reason, as Kalendr support and without the operator's name", async () => {
+    it("shows the session in the business's own Activity log, with the reason, as Khanect Kalendr support and without the operator's name", async () => {
       const started = await startImpersonation(support.id, tenantA.id, "Why was the reminder not sent?", false);
       await endImpersonation(support.id, started.sessionId);
       const ownerContext = await getStaffContext(ownerSession.headers).catch(() => null);
@@ -130,9 +130,9 @@ describeLocal("platform admin: View as this business, pause, rollout, resend", (
         tenantId: tenantA.id, clinicSlug: tenantA.slug, clinicName: "Business imp-a", role: "owner", permissions: [...permissionKeys],
         membershipId: null, userId: owner.id, userName: owner.name, userEmail: owner.email, preview: false,
       });
-      const begun = page.entries.find((entry) => entry.summary.startsWith("Kalendr support started a session") && entry.changes.includes("Reason: Why was the reminder not sent?"));
-      expect(begun).toMatchObject({ actor: "Kalendr support", support: true });
-      expect(page.entries.some((entry) => entry.summary === "Kalendr support ended a session" && entry.support)).toBe(true);
+      const begun = page.entries.find((entry) => entry.summary.startsWith("Khanect Kalendr support started a session") && entry.changes.includes("Reason: Why was the reminder not sent?"));
+      expect(begun).toMatchObject({ actor: "Khanect Kalendr support", support: true });
+      expect(page.entries.some((entry) => entry.summary === "Khanect Kalendr support ended a session" && entry.support)).toBe(true);
       expect(JSON.stringify(page.entries)).not.toContain(support.name);
       expect(JSON.stringify(page.entries)).not.toContain(support.email);
     });

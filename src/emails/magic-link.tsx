@@ -6,13 +6,13 @@ export interface MagicLinkEmailProps {
 }
 
 export function subject(): string {
-  return "Your Kalendr sign-in link";
+  return "Your Khanect Kalendr sign-in link";
 }
 
 export default function MagicLinkEmail({ url }: MagicLinkEmailProps) {
   return (
     <EmailLayout brand={kalendrBrand} preview="Use this link to sign in">
-      <Title>Sign in to Kalendr</Title>
+      <Title>Sign in to Khanect Kalendr</Title>
       <Paragraph>Use this link to sign in. It works once and expires in 10 minutes. You can open it on any device.</Paragraph>
       <ActionButton href={url} accent={kalendrBrand.accentColor}>Sign in</ActionButton>
       <Paragraph>If you didn&apos;t ask for this, ignore this email. Nobody can sign in without the link.</Paragraph>

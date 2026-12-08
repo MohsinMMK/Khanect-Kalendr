@@ -28,7 +28,7 @@ describe("formatCountdown", () => {
 describe("ImpersonationBanner", () => {
   it("names the business, says read-only and counts down every second", () => {
     render(<ImpersonationBanner impersonation={facts()} />);
-    expect(screen.getByText(/Viewing City Clinic as Kalendr support\. Read-only\./)).toBeInTheDocument();
+    expect(screen.getByText(/Viewing City Clinic as Khanect Kalendr support\. Read-only\./)).toBeInTheDocument();
     expect(screen.getByText("27:41")).toBeInTheDocument();
     act(() => { vi.advanceTimersByTime(1000); });
     expect(screen.getByText("27:40")).toBeInTheDocument();

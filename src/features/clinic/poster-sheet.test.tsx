@@ -40,9 +40,9 @@ describe("poster sheet", () => {
     expect(screen.getByRole("link", { name: "A5" })).toHaveAttribute("aria-current", "page");
   });
 
-  it("leaves out the Kalendr badge when the plan hides it, and says when it is only a sample", () => {
+  it("leaves out the Khanect Kalendr badge when the plan hides it, and says when it is only a sample", () => {
     render(<PosterSheet {...props} size="a4" showBadge={false} preview />);
-    expect(screen.queryByText("Bookings by Kalendr")).not.toBeInTheDocument();
+    expect(screen.queryByText("Bookings by Khanect Kalendr")).not.toBeInTheDocument();
     expect(screen.getByText(/A sample/)).toBeInTheDocument();
   });
 });

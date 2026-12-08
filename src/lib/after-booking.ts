@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * What a customer sees once the booking is made (feature 52): Kalendr's own confirmation page, optionally with the
+ * What a customer sees once the booking is made (feature 52): Khanect Kalendr's own confirmation page, optionally with the
  * business's message and without the booking details, or the business's own thank-you page.
  */
 export const afterBookingModes = ["kalendr_page", "redirect"] as const;

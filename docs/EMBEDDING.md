@@ -1,9 +1,9 @@
-# Connect Kalendr to a business website
+# Connect Khanect Kalendr to a business website
 
 > The newer one-script embed (`/embed.js`: inline, popup and floating, with events, redirects and tracking) is described in [developers/embed.md](developers/embed.md). The modes below keep working.
 
-Kalendr supports four integration modes. Replace `booking.example.com` with the
-deployed Kalendr booking origin and replace `indiranagar-dental` (the sample dental business) with the
+Khanect Kalendr supports four integration modes. Replace `booking.example.com` with the
+deployed Khanect Kalendr booking origin and replace `indiranagar-dental` (the sample dental business) with the
 business's verified slug. The same options work for every business type.
 
 ## 1. Hosted booking link
@@ -84,7 +84,7 @@ The customer must choose a returned slot before the backend sends
 `POST /api/public/appointments` with the required customer and slot fields and
 an `Idempotency-Key` header. Reuse the same key for a retry of one booking
 attempt. The Settings > Website connection guide generates a copyable server
-example against the configured Kalendr origin and current public route contracts.
+example against the configured Khanect Kalendr origin and current public route contracts.
 
 Collect explicit privacy-notice acceptance and a valid email address before
 submitting. Handle field errors and a slot conflict by refreshing availability.
@@ -98,9 +98,9 @@ live business unless you intend to create a booking.
    saves it), or add exact HTTPS origins to the operator-wide, comma-separated
    `KALENDR_BOOKING_FRAME_ANCESTORS` value for every business. Do not use wildcards.
    Details: [branding-and-address.md](branding-and-address.md).
-2. If the business website has a Content Security Policy, allow the Kalendr origin in
+2. If the business website has a Content Security Policy, allow the Khanect Kalendr origin in
    `frame-src` and the versioned loader URL in `script-src`.
-3. Keep staff routes outside iframes. Kalendr sends `X-Frame-Options: DENY` on the
+3. Keep staff routes outside iframes. Khanect Kalendr sends `X-Frame-Options: DENY` on the
    staff workspaces.
 4. For shared custom-domain infrastructure, narrow `frame-ancestors` per
    verified tenant at the edge rather than relying only on the deployment-wide

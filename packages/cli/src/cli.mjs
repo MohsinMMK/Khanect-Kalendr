@@ -1,7 +1,7 @@
-// The Kalendr command line. It is a thin wrapper over /api/v1, so it can do exactly what the key's scopes allow
+// The Khanect Kalendr command line. It is a thin wrapper over /api/v1, so it can do exactly what the key's scopes allow
 // and nothing more. The key comes from KALENDR_API_KEY and is never printed. Answers are JSON, one document per call.
 
-const HELP = `kalendr: talk to the Kalendr API from a terminal
+const HELP = `kalendr: talk to the Khanect Kalendr API from a terminal
 
 Set KALENDR_API_KEY (an API key from Settings > Developers) and, if you do not use the hosted app, KALENDR_URL.
 

@@ -100,7 +100,7 @@ export default defineConfig({
         // Own web addresses (feature 13). Any other host is looked up as a business's own address, e.g. http://book-e2e.localhost:3100.
         KALENDR_CNAME_TARGET: "edge.e2e.test",
         TRUSTED_PROXY_HOPS: "1",
-        EMAIL_FROM: "Kalendr Tests <tests@example.com>",
+        EMAIL_FROM: "Khanect Kalendr Tests <tests@example.com>",
         RESEND_API_KEY: "e2e-capture-only",
         EMAIL_API_URL: `${captureUrl}/emails`,
         // A test-only svix secret; e2e/booking-email.spec.ts signs its webhooks with it.

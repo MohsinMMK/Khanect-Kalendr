@@ -1,7 +1,7 @@
 # Online payments, deposits and policies (feature 23)
 
 Customers can pay a deposit or the full price when they book. Each business connects **its own**
-payment account, so money goes straight to the business and Kalendr never holds it. Online payments
+payment account, so money goes straight to the business and Khanect Kalendr never holds it. Online payments
 are written to the same ledger as desk payments (`payments`, `payment_refunds`); there is no second one.
 
 Shared shapes live in `src/lib/payments.ts` (zod schemas, types, the pure rules). Read that file first.

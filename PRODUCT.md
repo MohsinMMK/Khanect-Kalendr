@@ -6,7 +6,7 @@ product
 
 ## Users
 
-Kalendr serves customers and business teams in small appointment-led businesses: clinics and dental practices, salons, spas and gyms, estate agencies, consultants and other professional firms, shops that book fittings or consultations, tutors and coaching centres, and any other business that runs on appointments. It starts in India, with an architecture that can later be localized for other jurisdictions.
+Khanect Kalendr serves customers and business teams in small appointment-led businesses: clinics and dental practices, salons, spas and gyms, estate agencies, consultants and other professional firms, shops that book fittings or consultations, tutors and coaching centres, and any other business that runs on appointments. It starts in India, with an architecture that can later be localized for other jurisdictions.
 
 Each business picks a business type when it signs up. The type sets the words every screen uses (a clinic has patients, doctors and visits; a salon has clients, stylists and stations; an estate agency has clients, agents and viewings), its starter services, and which features are on. The owner can rename any word and switch features in Settings > Business profile. This document uses the neutral words: customer, provider, business, appointment, service, resource and location.
 
@@ -21,7 +21,7 @@ The primary task on a booking or manage-booking screen is to secure or manage on
 
 ## Product Purpose
 
-Kalendr, by Khanect, is a multi-tenant appointment platform that any appointment-led business can set up from one link. It combines customer self-service booking with business-controlled approvals, provider and resource availability, confirmations, rescheduling, cancellation, check-in, waitlists, follow-ups, custom booking forms, reminders, and auditable operations. A customer portal lets people see and change their appointments. For healthcare and dental businesses, a separate records area lets the practice hand patients their visit notes, reports and prescriptions.
+Khanect Kalendr is a multi-tenant appointment platform that any appointment-led business can set up from one link. It combines customer self-service booking with business-controlled approvals, provider and resource availability, confirmations, rescheduling, cancellation, check-in, waitlists, follow-ups, custom booking forms, reminders, and auditable operations. A customer portal lets people see and change their appointments. For healthcare and dental businesses, a separate records area lets the practice hand patients their visit notes, reports and prescriptions.
 
 An owner signs up at `/start`, picks a business type, and finishes setup with a live booking link at `/book/<slug>` that can be copied or shared straight away. That link can later be connected to an existing website as a normal link, a responsive iframe, or a small loader that opens the booking flow in a modal. A business without a website can take bookings from the hosted page within minutes.
 
@@ -31,12 +31,12 @@ Success means customers can complete a valid booking without calling the busines
 
 ## Product Boundary
 
-Kalendr is an appointment system. It is not a point-of-sale, billing, marketplace, or customer-relationship platform, and it does not claim compliance with any privacy or sector law or standard.
+Khanect Kalendr is an appointment system. It is not a point-of-sale, billing, marketplace, or customer-relationship platform, and it does not claim compliance with any privacy or sector law or standard.
 
 - Booking form answers are seen only on the appointment page by staff who can open that appointment, each view is logged, and answers never appear in notifications, the message outbox, or the activity log.
-- A business collects only what it asks for. Kalendr's own fields stay minimal, and medical wording appears only when the business type is healthcare or dental.
+- A business collects only what it asks for. Khanect Kalendr's own fields stay minimal, and medical wording appears only when the business type is healthcare or dental.
 
-When the business type is healthcare or dental, Kalendr can also hold and share visit documents. Even then it is not a full EHR or EMR, a diagnostic system, a telemedicine system, or an emergency-care channel.
+When the business type is healthcare or dental, Khanect Kalendr can also hold and share visit documents. Even then it is not a full EHR or EMR, a diagnostic system, a telemedicine system, or an emergency-care channel.
 
 - Records live in their own area with their own permissions, and the area exists only when the records feature is on. Front-desk screens, the schedule, the Today board, and patient messages carry no clinical content.
 - Receptionist, billing, and read-only roles cannot open records. Doctors see records for their own patients. Owners and admins see all of the practice's records and the access log.

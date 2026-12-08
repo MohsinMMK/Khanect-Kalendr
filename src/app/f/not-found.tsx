@@ -19,7 +19,7 @@ export default function RoutingFormNotFound() {
           <EmptyDescription>Check the link you were given, or ask the business for a new one.</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          <Button size="lg" render={<Link href="/" />}>Return to Kalendr</Button>
+          <Button size="lg" render={<Link href="/" />}>Return to Khanect Kalendr</Button>
         </EmptyContent>
       </Empty>
     </BookingShell>

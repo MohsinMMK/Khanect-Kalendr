@@ -1,6 +1,6 @@
 /*!
- * Kalendr booking embed (feature 52). One script for three ways to show booking on a website: inline, a popup behind a
- * button, and a floating button. Booking details stay inside Kalendr: the page learns only ids and times, through
+ * Khanect Kalendr booking embed (feature 52). One script for three ways to show booking on a website: inline, a popup behind a
+ * button, and a floating button. Booking details stay inside Khanect Kalendr: the page learns only ids and times, through
  * Kalendr.on("booked", fn) or a "kalendr:booked" event on window. See docs/developers/embed.md.
  */
 (function kalendrEmbed() {
@@ -48,10 +48,10 @@
   }
 
   function bookingUrl(options, id) {
-    if (!scriptOrigin) throw new Error("Kalendr embed needs to be loaded from its script address.");
+    if (!scriptOrigin) throw new Error("Khanect Kalendr embed needs to be loaded from its script address.");
     var business = options.business || options.clinic || "";
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(business)) throw new Error("Kalendr embed needs a valid business name.");
-    if (options.service && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(options.service)) throw new Error("Kalendr embed needs a valid service name.");
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(business)) throw new Error("Khanect Kalendr embed needs a valid business name.");
+    if (options.service && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(options.service)) throw new Error("Khanect Kalendr embed needs a valid service name.");
     var url = new URL("/book/" + encodeURIComponent(business) + (options.service ? "/" + encodeURIComponent(options.service) : ""), scriptOrigin);
     var p = url.searchParams;
     p.set("embed", "1");
@@ -80,7 +80,7 @@
     var url = bookingUrl(options, id);
     var mode = options.mode === "popup" || options.mode === "floating" ? options.mode : "inline";
     var target = typeof options.mount === "string" ? document.querySelector(options.mount) : options.mount;
-    if (mode !== "floating" && !target) throw new Error("Kalendr embed could not find the element to put booking in.");
+    if (mode !== "floating" && !target) throw new Error("Khanect Kalendr embed could not find the element to put booking in.");
 
     var frame = document.createElement("iframe");
     frame.title = options.title || "Appointment booking";

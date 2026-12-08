@@ -13,7 +13,7 @@ Date: 19 November 2026. Built against the in-memory fake adapter and scripted tr
 | Done-when | Result |
 | --- | --- |
 | An event added in Google removes that slot from the public booking page after a webhook-triggered read | Passed (also refuses the booking itself) |
-| A Kalendr booking appears in Outlook and moves when rescheduled | Passed (also removed on cancel; text follows the setting) |
+| A Khanect Kalendr booking appears in Outlook and moves when rescheduled | Passed (also removed on cancel; text follows the setting) |
 | Deleting the event in the calendar raises "Needs a person" and does not cancel the appointment | Passed (both actions work) |
 | A revoked token shows "Needs reconnecting" and booking still works | Passed |
 | A channel about to expire is renewed by the job | Passed |
@@ -43,7 +43,7 @@ A retry never makes a second meeting: the Google event id, the Graph `transactio
 - Adapter tests: `conferenceDataVersion=1` and `createRequest` bodies, `createRequest.status` pending, success and failure, same ids on a retry, `isOnlineMeeting` bodies, join address reading, no body rewrite on a Teams update.
 - Calendar files: `REQUEST` and `CANCEL` with organiser, attendee, stable UID and rising `SEQUENCE`; downloads stay `PUBLISH`; feed refresh headers and cancelled rows; guest copies.
 - Apple: refused, blocked, unreachable and empty accounts; nothing saved on failure; pasted password formats; tsdav's 401 and 403 wording.
-- Database tests on PostgreSQL 18.6 (`src/server/video/meetings.integration.test.ts`, with the calendar, wording, video and email files): link pending then stored and sent once, kept across a reschedule, one meeting after a lost save, Teams refusal and repeated outage falling back to Kalendr video, person default, offering video with Kalendr video off, another business refused, feed with hidden names and cancelled rows, Apple choices kept by the worker.
+- Database tests on PostgreSQL 18.6 (`src/server/video/meetings.integration.test.ts`, with the calendar, wording, video and email files): link pending then stored and sent once, kept across a reschedule, one meeting after a lost save, Teams refusal and repeated outage falling back to Khanect Kalendr video, person default, offering video with Khanect Kalendr video off, another business refused, feed with hidden names and cancelled rows, Apple choices kept by the worker.
 - Browser (`e2e/calendar-connect.spec.ts`, production build, desktop and phone, accessibility scan): Google connect, two-step Apple connect, subscribe button and QR code, hide names, default video app. Screenshots checked for these and for the service editor's "Video app" field. Not clicked through in a browser: the join pages for a Meet or Teams booking, the link in the staff booking page and the portal.
 
 ### Not done, and known limits
@@ -51,10 +51,10 @@ A retry never makes a second meeting: the Google event id, the Graph `transactio
 - Real providers: needs the Google OAuth client, the Microsoft app registration and an Apple ID with an app-specific password. Not checked on real devices: `webcal://` and QR subscribe, and how Apple Mail, Gmail and Outlook treat the invites.
 - Customers are not added as guests on the Google or Outlook event, so they may wait in the meeting's lobby until the host lets them in.
 - A booking moved to another team member keeps its first link, which still belongs to the first person's account. Make a new booking if the new person must be the host.
-- Teams needs a work or school account; others fall back to Kalendr video. Description changes are not written to a Teams booking's event, because rewriting the body turns the meeting off.
+- Teams needs a work or school account; others fall back to Khanect Kalendr video. Description changes are not written to a Teams booking's event, because rewriting the body turns the meeting off.
 - The Teams behaviour on a repeated `transactionId` follows Microsoft's documentation and was not observed.
 - A declined or expired request sends `CANCEL`; a booking marked "entered in error" sends no email, so its invite stays in the customer's calendar.
-- With Kalendr video off (production today), a video booking with someone who cannot host the chosen meeting is stored as "no video link" and **no staff alert is raised**. The alert covers only a meeting that was tried and failed.
+- With Khanect Kalendr video off (production today), a video booking with someone who cannot host the chosen meeting is stored as "no video link" and **no staff alert is raised**. The alert covers only a meeting that was tried and failed.
 - The "Your video call link is ready" message is email only. A customer without email gets the link through the booking's join page (in text and WhatsApp reminders that use `{join_link}`) and the manage page.
 - Declined, expired and cancelled bookings on a service that hides its address until approval leave the place out of the emailed calendar file.
 

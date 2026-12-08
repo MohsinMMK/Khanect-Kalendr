@@ -335,7 +335,7 @@ export const tenants = pgTable("tenants", {
   /** 1 is Monday, 7 is Sunday. The booking page's first day of the week unless a service says otherwise. */
   weekStart: smallint("week_start").notNull().default(1),
   isActive: boolean("is_active").notNull().default(true),
-  /** Set by a Kalendr operator (feature 15). Public pages show a neutral notice while this is set. Staff can still sign in. */
+  /** Set by a Khanect Kalendr operator (feature 15). Public pages show a neutral notice while this is set. Staff can still sign in. */
   pausedAt: timestamp("paused_at", { withTimezone: true, mode: "date" }),
   /** The business's look on public pages and emails (feature 13): accent colour, corner style, hide-badge flag. Checked on read by parseBrand; the logo and cover are media_assets rows. */
   brand: jsonb("brand").$type<Record<string, unknown>>().notNull().default({}),
@@ -435,7 +435,7 @@ export const memberships = pgTable("memberships", {
   summaryFrequency: varchar("summary_frequency", { length: 8 }),
   /** The first day of the last period a summary went out for, so a period is never sent twice. */
   summarySentFor: date("summary_sent_for", { mode: "string" }),
-  /** This person's default video app: google_meet, microsoft_teams, kalendr_video or none. Empty means Kalendr video. */
+  /** This person's default video app: google_meet, microsoft_teams, kalendr_video or none. Empty means Khanect Kalendr video. */
   defaultConferencing: varchar("default_conferencing", { length: 20 }),
   invitedAt: timestamp("invited_at", { withTimezone: true, mode: "date" }),
   isActive: boolean("is_active").notNull().default(true),
@@ -1547,7 +1547,7 @@ export const messageDeliveryEvents = pgTable("message_delivery_events", {
 
 /**
  * Approved provider templates (WhatsApp templates, DLT-registered SMS templates). Not business
- * data: Kalendr's own number and DLT entity send for every business today, so one row serves
+ * data: Khanect Kalendr's own number and DLT entity send for every business today, so one row serves
  * all and there is no tenant_id. The webhook flips `status` when the provider approves or
  * rejects one. The SMS `body` is the exact approved wording: the adapter sends variables only.
  */
@@ -1584,7 +1584,7 @@ export const tenantChannelSettings = pgTable("tenant_channel_settings", {
     .references(() => tenants.id, { onDelete: "cascade" }),
   whatsappEnabled: boolean("whatsapp_enabled").notNull().default(true),
   smsEnabled: boolean("sms_enabled").notNull().default(true),
-  /** Later: the business's own WhatsApp number (Embedded Signup). Null means Kalendr's shared number. */
+  /** Later: the business's own WhatsApp number (Embedded Signup). Null means Khanect Kalendr's shared number. */
   whatsappAccountId: text("whatsapp_account_id"),
   updatedAt: updatedAt(),
 });
@@ -2892,7 +2892,7 @@ export const externalBusy = pgTable("external_busy", {
   index("external_busy_lookup_idx").on(table.tenantId, table.membershipId, table.startsAt, table.endsAt),
 ]);
 
-/** The outside event Kalendr wrote for an appointment, with the times it pushed so a later change can be told apart. */
+/** The outside event Khanect Kalendr wrote for an appointment, with the times it pushed so a later change can be told apart. */
 export const appointmentEventLinks = pgTable("appointment_event_links", {
   id: id(),
   tenantId: text("tenant_id")
@@ -2905,7 +2905,7 @@ export const appointmentEventLinks = pgTable("appointment_event_links", {
   fieldsHash: varchar("fields_hash", { length: 64 }).notNull(),
   pushedStartsAt: timestamp("pushed_starts_at", { withTimezone: true, mode: "date" }).notNull(),
   pushedEndsAt: timestamp("pushed_ends_at", { withTimezone: true, mode: "date" }).notNull(),
-  /** active, or deleted once Kalendr removed the event itself. */
+  /** active, or deleted once Khanect Kalendr removed the event itself. */
   status: varchar("status", { length: 12 }).notNull().default("active"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
@@ -2965,7 +2965,7 @@ export const calendarFeedTokens = pgTable("calendar_feed_tokens", {
   unique("calendar_feed_tokens_hash_uq").on(table.tokenHash),
 ]);
 
-/** "Needs a person": a calendar event Kalendr wrote was moved or deleted outside Kalendr. The appointment is never changed by it. */
+/** "Needs a person": a calendar event Khanect Kalendr wrote was moved or deleted outside Khanect Kalendr. The appointment is never changed by it. */
 export const calendarConflicts = pgTable("calendar_conflicts", {
   id: id(),
   tenantId: text("tenant_id")
@@ -3438,7 +3438,7 @@ export const importRows = pgTable("import_rows", {
 ]);
 
 /**
- * Kalendr's own operators (feature 15). Not tenant data: no tenant_id. The runtime role cannot read or
+ * Khanect Kalendr's own operators (feature 15). Not tenant data: no tenant_id. The runtime role cannot read or
  * write this table (forced row-level security, no policy); only the named `admin_*` definer functions
  * touch it, and each of those checks the caller's role first.
  */
@@ -3546,7 +3546,7 @@ export const tenantSubscriptions = pgTable("tenant_subscriptions", {
   pastDueSince: timestamp("past_due_since", { withTimezone: true, mode: "date" }),
   /** stop_marketing or bill_overage: what happens to marketing messages past the included amount. */
   overageMode: varchar("overage_mode", { length: 16 }).notNull().default("stop_marketing"),
-  /** The business's own GSTIN, printed on Kalendr's invoices to it when given. */
+  /** The business's own GSTIN, printed on Khanect Kalendr's invoices to it when given. */
   billingGstin: varchar("billing_gstin", { length: 15 }),
   /** Alerts already sent, such as `2026-11:whatsapp:80`, so each goes out once. */
   usageAlertsSent: text("usage_alerts_sent").array().notNull().default(sql`'{}'::text[]`),
@@ -3600,7 +3600,7 @@ export const usageCounters = pgTable("usage_counters", {
 ]);
 
 /**
- * Kalendr's own invoices to businesses. Money rows: a trigger refuses any update or delete, and a correction is a new
+ * Khanect Kalendr's own invoices to businesses. Money rows: a trigger refuses any update or delete, and a correction is a new
  * row. Numbers come from `kalendr_next_platform_invoice_number()` inside the same transaction, so they have no gaps.
  */
 export const platformInvoices = pgTable("platform_invoices", {
@@ -3635,7 +3635,7 @@ export const platformInvoices = pgTable("platform_invoices", {
 
 /**
  * Online payments (feature 23). Each business connects its own account, so customer money goes
- * straight to the business and Kalendr never holds it. Keys are sealed with the business's data key
+ * straight to the business and Khanect Kalendr never holds it. Keys are sealed with the business's data key
  * (src/server/keys/secrets.ts); `public_id` is the unguessable part of the webhook address.
  * One account per business. `fake` exists only outside production, for tests and local runs.
  */
@@ -3773,7 +3773,7 @@ export const paymentMismatches = pgTable("payment_mismatches", {
   tenantId: text("tenant_id").notNull(),
   accountId: text("account_id").notNull(),
   day: date("day", { mode: "string" }).notNull(),
-  /** `missing_here` (paid at the provider, not in Kalendr), `missing_at_provider`, or `amount_differs`. */
+  /** `missing_here` (paid at the provider, not in Khanect Kalendr), `missing_at_provider`, or `amount_differs`. */
   kind: varchar("kind", { length: 20 }).notNull(),
   providerPaymentId: varchar("provider_payment_id", { length: 80 }).notNull(),
   providerAmountMinor: integer("provider_amount_minor"),
@@ -5205,7 +5205,7 @@ export const oauthTokens = pgTable("oauth_tokens", {
 
 /**
  * A device sign-in in progress (feature 57, RFC 8628): the browser extension asks for a code, shows it to the person, and
- * the person types it on their signed-in Kalendr page. The request comes from a browser that has no business yet, so these
+ * the person types it on their signed-in Khanect Kalendr page. The request comes from a browser that has no business yet, so these
  * rows have none until someone approves: that is why the table sits behind a deny-all policy and is reached only through
  * the kalendr_device_* functions. Both codes are stored as hashes and the row is deleted soon after use.
  */

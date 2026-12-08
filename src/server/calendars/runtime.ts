@@ -59,8 +59,8 @@ export function providerStates(): ProviderState[] {
       provider,
       available: false,
       reason: provider === "google"
-        ? "Google Calendar has not been set up for this site yet. Ask whoever runs Kalendr to add the Google keys."
-        : "Outlook has not been set up for this site yet. Ask whoever runs Kalendr to add the Microsoft keys.",
+        ? "Google Calendar has not been set up for this site yet. Ask whoever runs Khanect Kalendr to add the Google keys."
+        : "Outlook has not been set up for this site yet. Ask whoever runs Khanect Kalendr to add the Microsoft keys.",
     };
   });
 }

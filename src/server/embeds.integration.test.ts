@@ -110,7 +110,7 @@ describeScratch("embeds and conversion against a real database (feature 52)", ()
     const bare = new URL((await afterBookingRedirect(booked.manageToken)).url!);
     expect([...bare.searchParams.keys()].sort()).toEqual(["kalendr_booking", "src"]);
 
-    // A service that shows Kalendr's confirmation redirects nowhere; an unknown manage link is a plain 404.
+    // A service that shows Khanect Kalendr's confirmation redirects nowhere; an unknown manage link is a plain 404.
     await fixture.owner`update services set after_booking = 'kalendr_page' where id = ${fixture.serviceId}`;
     expect((await afterBookingRedirect(booked.manageToken)).url).toBeNull();
     await expect(afterBookingRedirect("no-such-manage-token")).rejects.toMatchObject({ status: 404 });

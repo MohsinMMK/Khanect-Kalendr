@@ -75,7 +75,7 @@ describe("connecting with a code", () => {
     expect(await t.client.pollConnect()).toEqual({ state: "expired" });
   });
 
-  it("says plainly when Kalendr cannot be reached", async () => {
+  it("says plainly when Khanect Kalendr cannot be reached", async () => {
     const offline = createClient({ origin: ORIGIN, store: memoryStore(), fetch: (async () => { throw new TypeError("network"); }) as typeof fetch, now: () => 0 });
     await expect(offline.startConnect()).rejects.toMatchObject({ code: "network" });
   });
@@ -110,14 +110,14 @@ describe("using the API", () => {
     expect(t.store.dump().session).toMatchObject({ refreshToken: "krt_1" });
   });
 
-  it("renews and retries when Kalendr says the token is no good", async () => {
+  it("renews and retries when Khanect Kalendr says the token is no good", async () => {
     let first = true;
     t.on("GET", "/api/ext/services", (call) => (first && call.headers.Authorization === "Bearer kat_0" ? ((first = false), json({ error: { code: "invalid_api_key", message: "no" } }, 401)) : json(services)));
     t.on("POST", "/api/oauth/token", json(token(1)));
     expect(await t.client.services()).toEqual(services.data);
   });
 
-  it("signs out, and forgets everything, when Kalendr has ended the connection", async () => {
+  it("signs out, and forgets everything, when Khanect Kalendr has ended the connection", async () => {
     t.on("GET", "/api/ext/services", json({ error: { code: "invalid_api_key", message: "no" } }, 401));
     t.on("POST", "/api/oauth/token", json({ error: "invalid_grant", error_description: "gone" }, 400));
     await expect(t.client.services()).rejects.toBeInstanceOf(SignedOutError);
@@ -126,7 +126,7 @@ describe("using the API", () => {
     await expect(t.client.today()).rejects.toMatchObject({ reason: "never" });
   });
 
-  it("keeps the connection when a renewal fails only because Kalendr is busy", async () => {
+  it("keeps the connection when a renewal fails only because Khanect Kalendr is busy", async () => {
     t.advance(3_600_000);
     t.on("POST", "/api/oauth/token", json({ error: "server_error" }, 503));
     await expect(t.client.services()).rejects.toBeInstanceOf(ApiFailure);
@@ -141,7 +141,7 @@ describe("using the API", () => {
     expect((await t.client.emailTimes("s1")).times).toHaveLength(1);
   });
 
-  it("disconnects here first, then tells Kalendr so the token stops working", async () => {
+  it("disconnects here first, then tells Khanect Kalendr so the token stops working", async () => {
     t.on("POST", "/api/oauth/revoke", new Response(null, { status: 200 }));
     await t.client.disconnect();
     expect(await t.client.connected()).toBe(false);
@@ -149,7 +149,7 @@ describe("using the API", () => {
     expect(t.calls.at(-1)!.body).toBe("token=krt_0");
   });
 
-  it("still disconnects when Kalendr cannot be reached", async () => {
+  it("still disconnects when Khanect Kalendr cannot be reached", async () => {
     const down = createClient({ origin: ORIGIN, store: t.store, fetch: (async () => { throw new TypeError("offline"); }) as typeof fetch, now: () => 0 });
     await down.disconnect();
     expect(await down.connected()).toBe(false);

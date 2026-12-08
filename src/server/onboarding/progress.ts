@@ -48,7 +48,7 @@ export interface OnboardingState {
   /** The owner's test booking or sample rows are in, so "Remove test data" has something to do. */
   testRows: number;
   goLive: { checks: GoLiveCheck[]; clear: boolean };
-  /** The address to share: the business's own live address if it has one, otherwise its Kalendr page. */
+  /** The address to share: the business's own live address if it has one, otherwise its Khanect Kalendr page. */
   bookingUrl: string;
   /** For pre-filling the owner's test booking. Returned only to the signed-in owner. */
   owner: { name: string; email: string; phone: string };

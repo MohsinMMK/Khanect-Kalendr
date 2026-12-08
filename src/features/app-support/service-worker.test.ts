@@ -191,7 +191,7 @@ describe("service worker: push alerts", () => {
     const ctx = makeWorker();
     await ctx.worker.onPush(null);
     await ctx.worker.onPush({ json: () => { throw new SyntaxError("bad"); } });
-    expect(ctx.shown.map((entry) => entry.title)).toEqual(["Kalendr", "Kalendr"]);
+    expect(ctx.shown.map((entry) => entry.title)).toEqual(["Khanect Kalendr", "Khanect Kalendr"]);
     expect(ctx.shown[0]!.options.data).toEqual({ link: "/dashboard" });
   });
 

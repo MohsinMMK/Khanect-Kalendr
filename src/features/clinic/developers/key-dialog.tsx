@@ -91,7 +91,7 @@ export function CreateKeyDialog({ open, onOpenChange, onCreated }: { open: boole
         <form onSubmit={(event) => void submit(event)} noValidate className="flex min-h-0 flex-col">
           <DialogHeader>
             <DialogTitle>Create an API key</DialogTitle>
-            <DialogDescription>A key lets other software use Kalendr for you. Choose only what it needs.</DialogDescription>
+            <DialogDescription>A key lets other software use Khanect Kalendr for you. Choose only what it needs.</DialogDescription>
           </DialogHeader>
           <DialogPanel className="flex flex-col gap-5">
             {formError ? <Alert variant="error"><AlertDescription>{formError}</AlertDescription></Alert> : null}

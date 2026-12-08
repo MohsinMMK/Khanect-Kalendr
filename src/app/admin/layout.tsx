@@ -5,7 +5,7 @@ import { AdminShell } from "@/features/admin/admin-shell";
 import { requireAdminPageContext } from "@/server/admin-context";
 
 export const metadata: Metadata = {
-  title: { default: "Operators", template: "%s · Kalendr operators" },
+  title: { default: "Operators", template: "%s · Khanect Kalendr operators" },
   robots: { index: false, follow: false },
 };
 

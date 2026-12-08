@@ -15,7 +15,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     const { id } = await params;
     const browser = newBrowserBinding();
     const target = await startCompanySignIn("saml", id, browser.binding);
-    // A provider address is absolute; a Kalendr path (an error) is not.
+    // A provider address is absolute; a Khanect Kalendr path (an error) is not.
     const response = NextResponse.redirect(target.startsWith("/") ? absolute(target) : target, 303);
     response.cookies.set(SSO_BROWSER_COOKIE, browser.cookie, browserCookieOptions());
     return response;

@@ -23,7 +23,7 @@ interface RedirectRow extends Record<string, unknown> {
 }
 
 /**
- * Where to send a customer who just booked a service set to "go to my own page", or null to stay on Kalendr's confirmation.
+ * Where to send a customer who just booked a service set to "go to my own page", or null to stay on Khanect Kalendr's confirmation.
  * The booking's own manage link is the proof the caller made this booking. The address holds the booking id, and only when
  * the owner chose "pass details", the service, start time and a signed 15-minute summary. Never a name, email or phone.
  */

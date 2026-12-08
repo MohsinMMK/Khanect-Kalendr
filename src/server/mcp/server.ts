@@ -19,7 +19,7 @@ import {
 } from "./staff-tools";
 
 /**
- * The Kalendr MCP server (feature 54). One is built per request, because the transport is stateless: it holds the
+ * The Khanect Kalendr MCP server (feature 54). One is built per request, because the transport is stateless: it holds the
  * request's headers so a staff tool can read the caller's API key, and nothing else.
  */
 
@@ -29,7 +29,7 @@ export const publicToolNames = ["list_services", "list_people", "find_open_times
 export const staffToolNames = ["list_todays_bookings", "reschedule_booking", "cancel_booking", "add_booking_note"] as const;
 
 const instructions = [
-  "Kalendr books appointments. Use `business` (the link name from the booking page address) with the public tools.",
+  "Khanect Kalendr books appointments. Use `business` (the link name from the booking page address) with the public tools.",
   "start_booking only holds a time and returns a link: tell the customer to open it and confirm.",
   "Staff tools need an API key sent as `Authorization: Bearer <key>` and the scope noted in each tool's description.",
 ].join(" ");

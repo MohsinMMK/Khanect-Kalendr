@@ -1,6 +1,6 @@
 # MCP server and command line
 
-Kalendr runs a Model Context Protocol server so an AI assistant can find open times and hand a customer a booking link, and so a business's own assistant can read and manage its day. It is part of the web app at `POST /api/mcp` (streamable HTTP, stateless, plain JSON answers; no sessions).
+Khanect Kalendr runs a Model Context Protocol server so an AI assistant can find open times and hand a customer a booking link, and so a business's own assistant can read and manage its day. It is part of the web app at `POST /api/mcp` (streamable HTTP, stateless, plain JSON answers; no sessions).
 
 ## Connect an assistant
 

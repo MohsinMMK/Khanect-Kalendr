@@ -138,7 +138,7 @@ test("the extension connects with a code, reads only what it was given, and disc
   const slots = page.getByRole("group", { name: "Code from the extension" }).getByRole("textbox");
   await expect.poll(() => slots.evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value).join(""))).toBe(device.user_code.replace("-", ""));
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByText("Kalendr browser extension")).toBeVisible();
+  await expect(page.getByText("Khanect Kalendr browser extension")).toBeVisible();
   await expect(page.getByText("Make single-use booking links")).toBeVisible();
   await expect(page.getByText("See today's bookings")).toBeVisible();
   await expectAccessible(page, testInfo, "device-approval");
@@ -160,7 +160,7 @@ test("the extension connects with a code, reads only what it was given, and disc
 
   await openApps(page);
   await page.getByRole("tab", { name: "Signed in" }).click();
-  await expect(page.getByText("Kalendr browser extension")).toBeVisible();
+  await expect(page.getByText("Khanect Kalendr browser extension")).toBeVisible();
   await page.getByRole("button", { name: "Disconnect" }).first().click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Disconnect" }).click();
   await expect(page.getByRole("alertdialog")).toBeHidden();

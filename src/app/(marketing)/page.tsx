@@ -14,7 +14,7 @@ import { businessTypes, type BusinessTypeId } from "@/lib/business-types";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: { absolute: "Kalendr · Online booking and scheduling for any business" },
+  title: { absolute: "Khanect Kalendr · Online booking and scheduling for any business" },
   description:
     "Online booking and scheduling for salons, tutors, studios and clinics: a booking page, a front desk for the day, and your own words for customers and staff.",
 };
@@ -28,12 +28,12 @@ const steps = [
 const wordTypes = ["wellness", "education", "healthcare", "real_estate"] as const satisfies readonly BusinessTypeId[];
 
 const questions = [
-  ["Who is Kalendr for?", "Any business that runs on appointments: salons, clinics, tutors, studios, consultants and more."],
+  ["Who is Khanect Kalendr for?", "Any business that runs on appointments: salons, clinics, tutors, studios, consultants and more."],
   ["Do my customers need an account?", "No. They book and manage their booking with a private link."],
   ["What do I need to start?", "Your business, one service, one team member and working hours. Add a room or a piece of equipment if a booking needs one."],
   ["Can I use my own words?", "Yes. Your business type sets the words, and you can rename any of them in Settings."],
-  ["Can Kalendr send reminders?", "Once you connect an email or SMS account and check delivery. Until then nothing is sent."],
-  ["Does Kalendr keep medical records?", "For clinics, Kalendr holds visit documents such as reports and prescriptions, and notes. It is not a full medical records system."],
+  ["Can Khanect Kalendr send reminders?", "Once you connect an email or SMS account and check delivery. Until then nothing is sent."],
+  ["Does Khanect Kalendr keep medical records?", "For clinics, Khanect Kalendr holds visit documents such as reports and prescriptions, and notes. It is not a full medical records system."],
 ] as const;
 
 export default function HomePage() {
@@ -90,7 +90,7 @@ export default function HomePage() {
         title="Your words."
         lead={
           <>
-            Your business type sets what Kalendr calls people and visits. Rename any of it in Settings.{" "}
+            Your business type sets what Khanect Kalendr calls people and visits. Rename any of it in Settings.{" "}
             <Link href="/industries" className="font-medium text-primary underline-offset-4 hover:underline">
               See each business type
             </Link>

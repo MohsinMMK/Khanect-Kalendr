@@ -29,7 +29,7 @@ export function previewEntitlements(now: Date = new Date()): Entitlements {
 const subjectLabels: Record<PlanFeature | PlanMetric, string> = {
   onlinePayments: "Online payments",
   customDomain: "Your own web address",
-  removeBadge: "Removing the Kalendr badge",
+  removeBadge: "Removing the Khanect Kalendr badge",
   calendarSync: "Calendar sync",
   reports: "Reports",
   api: "The API",

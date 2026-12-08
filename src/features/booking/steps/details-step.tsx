@@ -375,7 +375,7 @@ export function DetailsStep({
               <p className="flex gap-2 pt-1 pb-1 text-muted-foreground text-sm">
                 <ShieldCheck className="mt-0.5 size-4 shrink-0 text-success-foreground" aria-hidden="true" />
                 <span>
-                  Kalendr shares these scheduling details with {businessName}. They are used to arrange and communicate about this {t.appointment}. Avoid entering sensitive {clinical ? "clinical" : "personal"} information here.
+                  Khanect Kalendr shares these scheduling details with {businessName}. They are used to arrange and communicate about this {t.appointment}. Avoid entering sensitive {clinical ? "clinical" : "personal"} information here.
                 </span>
               </p>
             </CollapsiblePanel>

@@ -19,7 +19,7 @@ import { sendOwnerSummaries } from "./owner-summary-jobs";
 import { sendStaffDigests } from "./staff-digest-jobs";
 import { backfillMedia, reEncryptStorage, rotateDueKeys, storageHealth } from "./storage-jobs";
 
-/** pg-boss keeps its own tables in this schema, apart from Kalendr's. The migration creates it. */
+/** pg-boss keeps its own tables in this schema, apart from Khanect Kalendr's. The migration creates it. */
 export const JOBS_SCHEMA = "kalendr_jobs";
 
 export type JobLog = (job: string, fields: Record<string, number>) => void;

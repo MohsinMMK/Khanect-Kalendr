@@ -1,6 +1,6 @@
-# Kalendr end-to-end journeys
+# Khanect Kalendr end-to-end journeys
 
-> Kalendr now serves any appointment-led business. This audit was written for clinics and uses healthcare words (patient, doctor, visit, clinic); other business types see their own words on screen, and records apply only where the records feature is on (healthcare and dental by default). Rows in section 1 and section 5 were updated after the generalization; the rest is the 10–11 November audit.
+> Khanect Kalendr now serves any appointment-led business. This audit was written for clinics and uses healthcare words (patient, doctor, visit, clinic); other business types see their own words on screen, and records apply only where the records feature is on (healthcare and dental by default). Rows in section 1 and section 5 were updated after the generalization; the rest is the 10–11 November audit.
 
 Status: audit of 10 November 2026, traced from code and the running local database app.
 Each step is marked **Works** (saved in the clinic database), **Preview** (browser-only demo state) or **Missing**.

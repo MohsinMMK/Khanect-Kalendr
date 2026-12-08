@@ -13,7 +13,7 @@ export interface EmailBrand {
   logoUrl: string | null;
   /** A #rrggbb colour for the button and the top rule. */
   accentColor: string;
-  /** False when the business's plan lets it hide the "using Kalendr" line and it chose to (feature 13). Missing means show it. */
+  /** False when the business's plan lets it hide the "using Khanect Kalendr" line and it chose to (feature 13). Missing means show it. */
   showBadge?: boolean;
   words: EmailWords;
 }
@@ -61,9 +61,9 @@ export const previewAppointment: EmailAppointment = {
   businessPhone: "+91 20 5555 0100",
 };
 
-/** Account emails (password reset, verification) come from Kalendr itself, not a business. */
+/** Account emails (password reset, verification) come from Khanect Kalendr itself, not a business. */
 export const kalendrBrand: Pick<EmailBrand, "businessName" | "logoUrl" | "accentColor"> = {
-  businessName: "Kalendr",
+  businessName: "Khanect Kalendr",
   logoUrl: null,
   accentColor: DEFAULT_ACCENT,
 };

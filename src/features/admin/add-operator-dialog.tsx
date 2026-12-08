@@ -63,7 +63,7 @@ export function AddOperatorDialog({ open, onOpenChange, onSave }: {
         <form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
           <DialogHeader>
             <DialogTitle>Add or change an operator</DialogTitle>
-            <DialogDescription>Use their sign-in email. They need a Kalendr account and a second factor. To switch someone off, enter their email and turn Active off.</DialogDescription>
+            <DialogDescription>Use their sign-in email. They need a Khanect Kalendr account and a second factor. To switch someone off, enter their email and turn Active off.</DialogDescription>
           </DialogHeader>
           <DialogPanel className="flex flex-col gap-4">
             <TextField label="Sign-in email" type="email" autoComplete="off" error={errors.email?.message} {...form.register("email")} />

@@ -1,6 +1,6 @@
 # Cal.com gap analysis
 
-What Cal.com offers that Kalendr does not, grouped by area so it can be added in order.
+What Cal.com offers that Khanect Kalendr does not, grouped by area so it can be added in order.
 Researched 19 Nov 2026 from Cal.com's own docs, help centre, pricing page and release posts.
 Every feature is described in our own words; no Cal.com code was read or copied.
 
@@ -314,7 +314,7 @@ None of this exists today, and it is not in the plan.
 | **Event ID for de-duplication** | None | **#34+** |
 | Webhooks **per service**, per team and per business | None | **#34+** |
 | **Zapier, Make and n8n** apps | None | **#34** |
-| **MCP server** so AI assistants can book and manage through Kalendr | None | NEW → F54 |
+| **MCP server** so AI assistants can book and manage through Khanect Kalendr | None | NEW → F54 |
 | **Drop-in booking components** for other developers' sites (booker, availability editor) | None | NEW → F54 |
 | **OpenAPI spec and docs site** | None | **#34+** |
 
@@ -413,7 +413,7 @@ Each is sized like the existing plan items, and each can run as its own session.
 4. **Wave D:** F51, F52, F56.
 5. **Wave E:** F46, F53, F54, F55, F57, after #20 and #34.
 
-## What Kalendr has that Cal.com doesn't
+## What Khanect Kalendr has that Cal.com doesn't
 
 Keep these as the selling points:
 

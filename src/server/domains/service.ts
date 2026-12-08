@@ -97,7 +97,7 @@ export async function listDomains(context: StaffContext): Promise<DomainOverview
 
 function requireConfigured(): string {
   const target = cnameTarget();
-  if (!target) throw new ApiError(409, "domains_not_configured", "Own web addresses are not set up on this Kalendr yet. Ask the person who runs it to set the CNAME target.");
+  if (!target) throw new ApiError(409, "domains_not_configured", "Own web addresses are not set up on this Khanect Kalendr yet. Ask the person who runs it to set the CNAME target.");
   return target;
 }
 

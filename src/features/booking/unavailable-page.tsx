@@ -27,7 +27,7 @@ export async function unavailablePage(slug: string): Promise<ReactNode> {
           <EmptyDescription>Please check again later, or contact the business directly.</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          <Button size="lg" render={<Link href="/" />}>Return to Kalendr</Button>
+          <Button size="lg" render={<Link href="/" />}>Return to Khanect Kalendr</Button>
         </EmptyContent>
       </Empty>
     </BookingShell>

@@ -125,7 +125,7 @@ describeLocal("branding, own web address and embed sites (feature 13)", () => {
       expect(message?.subject).toContain("book.acme.test");
       expect(message?.html).toContain("#f5b800");
       expect(message?.html).toMatch(/color:#000000/);
-      expect(message?.html).not.toContain("using Kalendr");
+      expect(message?.html).not.toContain("using Khanect Kalendr");
     });
   });
 

@@ -10,7 +10,7 @@ export interface NewDeviceSignInEmailProps {
 }
 
 export function subject(): string {
-  return "New sign-in to your Kalendr account";
+  return "New sign-in to your Khanect Kalendr account";
 }
 
 export default function NewDeviceSignInEmail({ name, device, when }: NewDeviceSignInEmailProps) {

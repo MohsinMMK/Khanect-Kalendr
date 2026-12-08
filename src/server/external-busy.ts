@@ -7,8 +7,8 @@ import { withTenant, type KalendrTransaction } from "@/db/client";
 /**
  * SQL for "this staff member is busy in a calendar they connected during [starts, ends)". Meant to sit inside a
  * `where` of the availability query or the booking check, next to the schedule-block clause. It only counts
- * calendars the person ticked as blocking, on connections that are working, and never an event Kalendr wrote
- * itself. Busy time from a connection that needs reconnecting is ignored, so availability falls back to Kalendr's own data.
+ * calendars the person ticked as blocking, on connections that are working, and never an event Khanect Kalendr wrote
+ * itself. Busy time from a connection that needs reconnecting is ignored, so availability falls back to Khanect Kalendr's own data.
  */
 export function externalBusyClash(tenantId: string, practitionerId: SQL | string, starts: SQL, ends: SQL): SQL {
   return sql`exists (

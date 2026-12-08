@@ -1,5 +1,5 @@
 /**
- * Kalendr's own tax invoices to businesses (feature 14). One row per successful provider charge, made by the worker
+ * Khanect Kalendr's own tax invoices to businesses (feature 14). One row per successful provider charge, made by the worker
  * inside the same transaction that applies the charge. No "server-only": the worker imports this.
  *
  * GST: charges in rupees are tax-inclusive (the plan price is what the customer pays), so for INR the invoice splits
@@ -19,7 +19,7 @@ export interface IssuedInvoice {
 }
 
 export interface InvoiceParties {
-  /** Kalendr's GSTIN from `KALENDR_GSTIN`, printed only on rupee invoices. */
+  /** Khanect Kalendr's GSTIN from `KALENDR_GSTIN`, printed only on rupee invoices. */
   kalendrGstin: string | null;
   buyerGstin: string | null;
 }

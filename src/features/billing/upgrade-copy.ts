@@ -11,7 +11,7 @@ export interface UpgradeWords {
 const featureNames: Record<string, string> = {
   onlinePayments: "online payments",
   customDomain: "your own web address",
-  removeBadge: "removing the Kalendr badge",
+  removeBadge: "removing the Khanect Kalendr badge",
   calendarSync: "calendar sync",
   reports: "reports",
   api: "the API",

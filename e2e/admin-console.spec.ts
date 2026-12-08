@@ -87,7 +87,7 @@ test("an operator finds a business, views it read-only with the banner, is refus
 
   const banner = page.getByTestId("impersonation-banner");
   await expect(page).toHaveURL(/\/dashboard/);
-  await expect(banner).toContainText("Viewing Lotus Dental Studio as Kalendr support. Read-only.");
+  await expect(banner).toContainText("Viewing Lotus Dental Studio as Khanect Kalendr support. Read-only.");
   await expect(banner).toContainText(/Ends in (2[789]|30):\d\d/);
   await expectAccessible(page, testInfo, "business home with the support banner");
 

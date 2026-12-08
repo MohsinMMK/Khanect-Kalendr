@@ -209,7 +209,7 @@ export function ColumnHeaderMenu({ id, title, sort, className, disabled }: Colum
               <MenuSeparator />
               <MenuItem disabled>
                 <LockIcon aria-hidden="true" />
-                <span className="grow text-xs">Can&apos;t be deleted, Kalendr needs it</span>
+                <span className="grow text-xs">Can&apos;t be deleted, Khanect Kalendr needs it</span>
               </MenuItem>
             </>
           ) : null}

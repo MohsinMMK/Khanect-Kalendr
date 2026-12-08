@@ -19,7 +19,7 @@ function tokenMatches(supplied: string | null, expected: string): boolean {
 /**
  * Asked by the certificate host (Caddy's `on_demand_tls ask`, or the equivalent) before it issues a certificate:
  * 200 only for an address that is live for some business, 404 for everything else. This is what stops anyone from
- * pointing a random domain at Kalendr and getting a certificate. No body, so nothing is revealed about who owns what.
+ * pointing a random domain at Khanect Kalendr and getting a certificate. No body, so nothing is revealed about who owns what.
  * When KALENDR_DOMAIN_CHECK_TOKEN is set the caller must send it as ?token=, so only your certificate host can ask.
  */
 export async function GET(request: Request): Promise<Response> {

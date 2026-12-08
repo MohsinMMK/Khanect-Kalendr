@@ -5,7 +5,7 @@ import { staffOrSignIn } from "@/server/approval-page";
 
 export const metadata: Metadata = {
   title: "Connect a device",
-  description: "Type the code from the Kalendr browser extension to connect it.",
+  description: "Type the code from the Khanect Kalendr browser extension to connect it.",
   robots: { index: false, follow: false },
 };
 

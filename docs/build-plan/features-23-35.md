@@ -10,7 +10,7 @@ Read `STANDARDS.md` first. Each feature has six parts: **Why it matters**, **Use
 
 **Size:** XL (three sessions)
 
-**Why it matters.** No-shows are the biggest cost a booking business carries, and a deposit is the one thing proven to cut them. Taking payment at booking also means the business is paid before the visit. Today a service has only a price label in text; no money moves through Kalendr.
+**Why it matters.** No-shows are the biggest cost a booking business carries, and a deposit is the one thing proven to cut them. Taking payment at booking also means the business is paid before the visit. Today a service has only a price label in text; no money moves through Khanect Kalendr.
 
 **Use.** `razorpay` 2.9.8 (Orders, Checkout, Payment Links, refunds) for India; `stripe` 23.1.0 (Checkout Sessions, Connect) elsewhere.
 
@@ -33,7 +33,7 @@ Read `STANDARDS.md` first. Each feature has six parts: **Why it matters**, **Use
 
 *Session 1: accounts, prices and the hold.*
 
-1. Each business connects **its own** payment account, so money goes straight to the business and Kalendr never holds customer funds. Razorpay: the owner pastes a key id, secret and webhook secret; store them encrypted and test them with one harmless API call before saving. Stripe: the Connect onboarding link. Changing these needs a recent second-factor check (feature 6).
+1. Each business connects **its own** payment account, so money goes straight to the business and Khanect Kalendr never holds customer funds. Razorpay: the owner pastes a key id, secret and webhook secret; store them encrypted and test them with one harmless API call before saving. Stripe: the Connect onboarding link. Changing these needs a recent second-factor check (feature 6).
 2. Services get a real price and a payment mode. Show the business a live example: "Customers pay ₹200 now and ₹600 at the visit."
 3. The policy has three plain settings: how long before the visit a customer can cancel for a full refund; what happens after that (no refund, or refund minus the deposit); and what a no-show forfeits. Show the policy to the customer **before** they pay, and store the exact wording they agreed to on the appointment.
 4. Paying must never double-book. The order of events:
@@ -60,7 +60,7 @@ Read `STANDARDS.md` first. Each feature has six parts: **Why it matters**, **Use
 12. Reconcile nightly: fetch the provider's payments for the day and compare with `payments`. Mismatches go to a list for the owner. This catches a missed webhook.
 13. Test mode: every account has a test/live switch, and test payments are clearly marked and left out of reports.
 14. Add the provider's script and frame domains to the CSP for the booking pages only.
-15. Never store card numbers, UPI ids or bank details. Kalendr stores provider ids, amounts and statuses only.
+15. Never store card numbers, UPI ids or bank details. Khanect Kalendr stores provider ids, amounts and statuses only.
 
 **Done when.** In test mode: a customer books a ₹800 service with a ₹200 deposit, pays by UPI, and the appointment is confirmed by the webhook, not the browser. Closing the checkout releases the slot after 10 minutes. The same webhook delivered twice confirms once. A forged webhook is rejected. Cancelling inside the window refunds ₹200; outside it does not. Two customers cannot both pay for the same slot. Changing the amount in the browser has no effect.
 
@@ -147,7 +147,7 @@ Read `STANDARDS.md` first. Each feature has six parts: **Why it matters**, **Use
 
 **Size:** L
 
-**Why it matters.** Owners ask four questions every week: how busy were we, how much did we make, who did not turn up, and where did customers come from. Without answers in the product they cannot tell whether Kalendr is working for them, and they have no reason to open it beyond the diary.
+**Why it matters.** Owners ask four questions every week: how busy were we, how much did we make, who did not turn up, and where did customers come from. Without answers in the product they cannot tell whether Khanect Kalendr is working for them, and they have no reason to open it beyond the diary.
 
 **Use.** `recharts` 3.10.1 through the coss chart composition, `@tanstack/react-table` 9.3.1.
 
@@ -456,7 +456,7 @@ Read `STANDARDS.md` first. Each feature has six parts: **Why it matters**, **Use
 
 **Size:** L
 
-**Why it matters.** Most of Kalendr's first customers serve people who would rather read Hindi, Marathi or Tamil than English. A booking page and a reminder in the customer's own language lifts completion and cuts missed visits. It also opens every market beyond English speakers.
+**Why it matters.** Most of Khanect Kalendr's first customers serve people who would rather read Hindi, Marathi or Tamil than English. A booking page and a reminder in the customer's own language lifts completion and cuts missed visits. It also opens every market beyond English speakers.
 
 **Use.** `next-intl` 4.15.0. **Check its guide for the Next.js version in this repo, and how it works with `src/proxy.ts`.**
 
@@ -495,7 +495,7 @@ Read `STANDARDS.md` first. Each feature has six parts: **Why it matters**, **Use
 
 **Size:** L
 
-**Why it matters.** Larger businesses and their developers need to connect Kalendr to what they already run: a website, a CRM, accounting, a hospital system. An API and webhooks turn Kalendr from an app into a platform, and let tools like Zapier, Make and n8n connect it to thousands of others with no work from Kalendr.
+**Why it matters.** Larger businesses and their developers need to connect Khanect Kalendr to what they already run: a website, a CRM, accounting, a hospital system. An API and webhooks turn Khanect Kalendr from an app into a platform, and let tools like Zapier, Make and n8n connect it to thousands of others with no work from Khanect Kalendr.
 
 **Use.** `zod-openapi` 6.0.2, `@scalar/nextjs-api-reference` 0.12.17.
 

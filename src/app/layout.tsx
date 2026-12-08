@@ -12,12 +12,12 @@ const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
 export const metadata: Metadata = {
   metadataBase: new URL(publicAppUrl()),
   title: {
-    default: "Kalendr — Appointments for any business",
-    template: "%s · Kalendr",
+    default: "Khanect Kalendr — Appointments for any business",
+    template: "%s · Khanect Kalendr",
   },
   description:
     "Online booking, team schedules, and reminders for salons, clinics, tutors, agencies, and any business that runs on appointments.",
-  applicationName: "Kalendr",
+  applicationName: "Khanect Kalendr",
   authors: [{ name: "Khanect" }],
   creator: "Khanect",
   publisher: "Khanect",

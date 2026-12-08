@@ -11,7 +11,7 @@ import { copyMeetingLink } from "./external-meeting";
 import { videoCall } from "./video-api";
 
 /**
- * The Meet or Teams address on a booking's staff page. Renders nothing for other visits, for Kalendr video (its own
+ * The Meet or Teams address on a booking's staff page. Renders nothing for other visits, for Khanect Kalendr video (its own
  * "Join video visit" button covers it), or when the link cannot be read.
  */
 export function StaffMeetingLink({ appointmentId, deliveryMode }: { appointmentId: string; deliveryMode?: string | undefined }) {

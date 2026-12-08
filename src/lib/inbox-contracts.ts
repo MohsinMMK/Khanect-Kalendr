@@ -74,7 +74,7 @@ export interface ChannelSettings {
 
 export interface ChannelState {
   enabled: boolean;
-  /** False until Kalendr's account for this channel is set up. The switch still works; nothing sends until then. */
+  /** False until Khanect Kalendr's account for this channel is set up. The switch still works; nothing sends until then. */
   configured: boolean;
   templates: Array<{ key: string; language: string; status: "pending" | "approved" | "rejected" | "paused"; reason: string | null }>;
 }

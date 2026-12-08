@@ -7,7 +7,7 @@ import type { BillingProvider, PlanLimitDetails } from "@/lib/billing-contracts"
  * arguments so it can be tested without either. The server and the worker call these and do the reading and writing.
  */
 
-/** GST on Kalendr's own subscription invoices, in basis points (18%). */
+/** GST on Khanect Kalendr's own subscription invoices, in basis points (18%). */
 export const gstRateBps = 1800;
 
 // --- Which provider a business pays through ---------------------------------------------------------------------

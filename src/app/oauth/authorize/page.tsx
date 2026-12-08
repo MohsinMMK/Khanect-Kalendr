@@ -5,7 +5,7 @@ import { staffOrSignIn } from "@/server/approval-page";
 
 export const metadata: Metadata = {
   title: "Connect an app",
-  description: "Approve what an app may do in your Kalendr account.",
+  description: "Approve what an app may do in your Khanect Kalendr account.",
   robots: { index: false, follow: false },
 };
 

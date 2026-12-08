@@ -13,7 +13,7 @@ export interface EventContentInput {
   lastName: string;
   serviceName: string;
   locationName: string;
-  /** A path-free absolute address back to the appointment in Kalendr; staff only. */
+  /** A path-free absolute address back to the appointment in Khanect Kalendr; staff only. */
   appointmentUrl: string;
 }
 
@@ -33,7 +33,7 @@ export function eventContent(setting: EventTextSetting, input: EventContentInput
   if (setting === "first_name_service") return { title: `${input.firstName} – ${input.serviceName}` };
   return {
     title: `${input.serviceName} – ${input.firstName} ${input.lastName}`.trim(),
-    description: `Open in Kalendr: ${input.appointmentUrl}`,
+    description: `Open in Khanect Kalendr: ${input.appointmentUrl}`,
     location: input.locationName,
   };
 }
@@ -70,7 +70,7 @@ export interface BusyPlan {
 
 /**
  * Turns a provider read into cache changes. Cancelled events, events marked "free" and events whose
- * times are missing never block. Events Kalendr wrote itself (their ids are in `ownEventIds`) are
+ * times are missing never block. Events Khanect Kalendr wrote itself (their ids are in `ownEventIds`) are
  * dropped so an appointment never blocks its own slot. A snapshot is the whole window, so anything
  * cached but not in it is removed; a delta only touches the events it names.
  */
@@ -112,15 +112,15 @@ export interface AppointmentState {
 
 export type ExternalChange =
   | { kind: "none" }
-  /** The event is back where Kalendr put it: an open item about it no longer applies. */
+  /** The event is back where Khanect Kalendr put it: an open item about it no longer applies. */
   | { kind: "in_place" }
   | { kind: "moved"; eventStartsAt: Date; eventEndsAt: Date }
   | { kind: "deleted" };
 
 /**
- * Decides whether a read of a linked event means a person changed it outside Kalendr. Never changes
- * the appointment; the caller only records a "needs a person" item. It stays quiet when Kalendr
- * itself is about to write (`writePending`), when Kalendr deleted the event, and when the appointment
+ * Decides whether a read of a linked event means a person changed it outside Khanect Kalendr. Never changes
+ * the appointment; the caller only records a "needs a person" item. It stays quiet when Khanect Kalendr
+ * itself is about to write (`writePending`), when Khanect Kalendr deleted the event, and when the appointment
  * is already finished or cancelled.
  */
 export function classifyExternalChange(
@@ -135,7 +135,7 @@ export function classifyExternalChange(
   const ends = new Date(event.endsAt);
   const samePlace = (a: Date, b: Date) => a.getTime() === b.getTime();
   if (samePlace(starts, link.pushedStartsAt) && samePlace(ends, link.pushedEndsAt)) return { kind: "in_place" };
-  // Already matches the appointment: someone moved both, or Kalendr's own write is arriving.
+  // Already matches the appointment: someone moved both, or Khanect Kalendr's own write is arriving.
   if (samePlace(starts, appointment.startsAt) && samePlace(ends, appointment.endsAt)) return { kind: "none" };
   return { kind: "moved", eventStartsAt: starts, eventEndsAt: ends };
 }

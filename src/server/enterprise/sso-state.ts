@@ -104,7 +104,7 @@ export interface SsoTicket {
   binding: string;
 }
 
-/** A 256-bit one-time ticket, valid for two minutes: the bridge between the identity provider's reply and a Kalendr session. */
+/** A 256-bit one-time ticket, valid for two minutes: the bridge between the identity provider's reply and a Khanect Kalendr session. */
 export async function issueSsoTicket(ticket: SsoTicket): Promise<string> {
   const raw = randomBytes(32).toString("base64url");
   await put(`sso:ticket:${hash(raw)}`, JSON.stringify(ticket), 2 * 60_000);

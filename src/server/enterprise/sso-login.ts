@@ -105,7 +105,7 @@ export async function refuseSso(tenantId: string, connectionId: string, reason: 
 }
 
 /**
- * Turns a checked identity into a one-time ticket for a Kalendr session, or refuses. The connection decides the business: a
+ * Turns a checked identity into a one-time ticket for a Khanect Kalendr session, or refuses. The connection decides the business: a
  * provider can only ever sign someone into the business that owns its verified domain, and only for an address on that domain.
  * A person who was removed stays removed; a stranger is let in only when the owner turned auto-join on for the domain.
  */

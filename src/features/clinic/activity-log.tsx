@@ -291,7 +291,7 @@ function ActivityRow({ entry }: { entry: ActivityEntry }) {
       <PersonAvatar name={entry.actor} />
       <div className="min-w-0 flex-1">
         {entry.support ? (
-          // The summary already names Kalendr support, so it is not repeated as the actor.
+          // The summary already names Khanect Kalendr support, so it is not repeated as the actor.
           <p className="text-sm font-medium">{entry.summary}</p>
         ) : (
           <p className="text-sm">
@@ -310,7 +310,7 @@ function ActivityRow({ entry }: { entry: ActivityEntry }) {
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1">
         <time dateTime={entry.occurredAt} className="text-xs text-muted-foreground tabular-nums">{timeFormat.format(new Date(entry.occurredAt))}</time>
-        {entry.support ? <StatusBadge tone="info">Kalendr support</StatusBadge> : null}
+        {entry.support ? <StatusBadge tone="info">Khanect Kalendr support</StatusBadge> : null}
         {entry.outcome === "denied" ? <StatusBadge tone="danger">Refused</StatusBadge> : null}
         {entry.outcome === "failed" ? <StatusBadge tone="attention">Failed</StatusBadge> : null}
       </div>

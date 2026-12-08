@@ -29,7 +29,7 @@ Written 20 November 2026. For hospital groups and chains: departments with their
 
 ## Needs your credentials
 
-- An identity provider for each business that wants company sign-in: for **Okta**, **Azure AD (Entra ID)** or **Google Workspace**: the SAML sign-in address, entity id and signing certificate, or the OIDC issuer, client id and secret. Kalendr's side (entity id, reply address, metadata address, redirect address) is shown on the Sign-in tab.
+- An identity provider for each business that wants company sign-in: for **Okta**, **Azure AD (Entra ID)** or **Google Workspace**: the SAML sign-in address, entity id and signing certificate, or the OIDC issuer, client id and secret. Khanect Kalendr's side (entity id, reply address, metadata address, redirect address) is shown on the Sign-in tab.
 - A real domain with DNS access to publish the verification record: lookups are proved with a fake resolver, never real DNS.
 - A directory tool (Okta, Azure AD, Google Workspace) configured with the SCIM address and a token from the Provisioning tab.
 
@@ -38,12 +38,12 @@ Nothing here was tried against a real Okta, Azure AD or Google Workspace: the te
 ## Known limits
 
 - A person who belongs to two businesses always opens the first one the app finds: the staff app has no business switcher yet (`getStaffContext` is called without a business name), so company sign-in cannot choose the landing business either. The ticket does carry the business for when a switcher exists.
-- Company sign-in does not satisfy the second-factor rule by itself; owners and admins still use Kalendr's own. (A provider's MFA is not visible to us.)
-- IdP-initiated SAML (starting from the provider's tile) is not accepted; people start from Kalendr's sign-in page. SAML single logout is not implemented.
+- Company sign-in does not satisfy the second-factor rule by itself; owners and admins still use Khanect Kalendr's own. (A provider's MFA is not visible to us.)
+- IdP-initiated SAML (starting from the provider's tile) is not accepted; people start from Khanect Kalendr's sign-in page. SAML single logout is not implemented.
 - OIDC needs two calls to the provider while the person waits (discovery, token exchange), the one place a sign-in calls out inside a request. Tests cover the sign-in address (PKCE, state, nonce, our own reply address), a reply with a missing, unknown, reused or other connection's state, a refused code and an unreachable provider, against a stand-in provider. **The success path (a signed ID token read into an email address) was not tested**, and nothing was tried against a real provider.
 - Auto-join works through company sign-in only, not for people who arrive by password, link or Google.
 - Organisation defaults are stored and served (`orgDefaultsFor`), but no branch-creation path or service message field exists yet to apply them to, so nothing reads them today except the Defaults screen. They are ready for the first screen that creates a branch.
-- The read, create, update and delete ticks in the spec map to Kalendr's existing permission keys (which are not per-verb); the role editor groups them by area. There is no separate "see payments" key: the payments screens are guarded by the take and refund payments keys.
+- The read, create, update and delete ticks in the spec map to Khanect Kalendr's existing permission keys (which are not per-verb); the role editor groups them by area. There is no separate "see payments" key: the payments screens are guarded by the take and refund payments keys.
 - Alerts, the morning digest and request reminders now read a person's custom role, like every screen. Teams do not yet feed feature 38's limit pools or feature 20's pools; those keep their own hand-picked pools.
 - SCIM `emails`, `phoneNumbers`, `roles` and `title` are ignored; only name, email, active and externalId matter. Bulk, sort and ETags are not supported.
 

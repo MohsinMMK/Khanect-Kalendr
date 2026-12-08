@@ -1,4 +1,4 @@
-# Kalendr business page, profiles and reviews plan
+# Khanect Kalendr business page, profiles and reviews plan
 
 Written 11 November 2026. Branch: `kalendr-generalization`. Follows `docs/BOOKING_EXPERIENCE_PLAN.md`; its guardrails (section 4), building blocks (section 5) and motion rules apply here unchanged.
 
@@ -206,4 +206,4 @@ Each has a default; none blocks the work.
 1. **Publish reviews straight away, or hold them for approval?** Default: straight away, with Hide.
 2. **Owner replies to reviews?** Default: later.
 3. **Review request by text message as well as email?** Default: email only (text messages cost money per message).
-4. **A directory across all Kalendr businesses later?** The page is built so one can sit on top, but nothing is listed publicly across businesses now.
+4. **A directory across all Khanect Kalendr businesses later?** The page is built so one can sit on top, but nothing is listed publicly across businesses now.

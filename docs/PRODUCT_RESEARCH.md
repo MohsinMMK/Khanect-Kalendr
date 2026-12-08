@@ -1,8 +1,8 @@
-# Kalendr product research and decisions
+# Khanect Kalendr product research and decisions
 
-> Note: Kalendr now serves any appointment-led business, not only clinics (see [PRODUCT.md](../PRODUCT.md) and [KALENDR_PLAN.md](KALENDR_PLAN.md)). This document is kept as history and still describes the clinic-only product.
+> Note: Khanect Kalendr now serves any appointment-led business, not only clinics (see [PRODUCT.md](../PRODUCT.md) and [KALENDR_PLAN.md](KALENDR_PLAN.md)). This document is kept as history and still describes the clinic-only product.
 
-Research snapshot: 31 August 2026. This document records the operating assumptions behind the prototype and the decisions that should remain visible when Kalendr is adapted for a real clinic. It is product and engineering guidance, not legal or clinical advice.
+Research snapshot: 31 August 2026. This document records the operating assumptions behind the prototype and the decisions that should remain visible when Khanect Kalendr is adapted for a real clinic. It is product and engineering guidance, not legal or clinical advice.
 
 ## 1. Problem framing
 
@@ -11,7 +11,7 @@ Small clinics do not only need a public calendar. An appointment touches patient
 1. A patient must be able to book or request an appropriate visit, understand its status, and change it without repeatedly calling the clinic.
 2. A clinic team must be able to protect capacity, assess requests, communicate changes, run the day, and preserve an attributable history.
 
-The NHS e-Referral Service is much larger than Kalendr's target market, but its public workflow is useful evidence: patients can choose a service, date, time, and location, review before booking, then check, change, or cancel online; when no slot exists, a provider worklist takes over rather than abandoning the request. It also preserves telephone support for people who cannot use the online route. Kalendr adopts those interaction principles without copying the NHS referral or clinical-information scope.
+The NHS e-Referral Service is much larger than Khanect Kalendr's target market, but its public workflow is useful evidence: patients can choose a service, date, time, and location, review before booking, then check, change, or cancel online; when no slot exists, a provider worklist takes over rather than abandoning the request. It also preserves telephone support for people who cannot use the online route. Khanect Kalendr adopts those interaction principles without copying the NHS referral or clinical-information scope.
 
 ## 2. Patient journey
 
@@ -69,7 +69,7 @@ Authorization is clinic-scoped and deny-by-default. A role label in the interfac
 
 ### Appointment state model
 
-Kalendr's operational states are aligned with the semantics in HL7 FHIR Appointment while remaining small enough for independent practices:
+Khanect Kalendr's operational states are aligned with the semantics in HL7 FHIR Appointment while remaining small enough for independent practices:
 
 ```text
 requested -> booked -> checked_in -> completed
@@ -126,7 +126,7 @@ Calendar export follows iCalendar (RFC 5545) with a persistent globally unique `
 
 ## 5. Existing-website connection
 
-Kalendr supports three deliberately incremental modes:
+Khanect Kalendr supports three deliberately incremental modes:
 
 1. **Link:** the clinic adds a normal button pointing to its hosted booking page. This is the most compatible and easiest to audit.
 2. **Iframe:** the complete public booking route is embedded in a responsive frame. Parent origins are allowlisted and frame ancestors are restricted.
@@ -138,7 +138,7 @@ The embedded application and parent page exchange only versioned, allowlisted me
 
 ### Current legal posture
 
-India notified the Digital Personal Data Protection Rules, 2025 and the matching Act commencement schedule on 13 November 2025. The commencement is phased: some institutional provisions began on publication, another set begins after one year, and the major processing obligations and Rules 3, 5–16, 22, and 23 begin eighteen months after publication (13 May 2027). Kalendr should build toward those duties now, but a clinic must not represent future-phase compliance as already legally certified.
+India notified the Digital Personal Data Protection Rules, 2025 and the matching Act commencement schedule on 13 November 2025. The commencement is phased: some institutional provisions began on publication, another set begins after one year, and the major processing obligations and Rules 3, 5–16, 22, and 23 begin eighteen months after publication (13 May 2027). Khanect Kalendr should build toward those duties now, but a clinic must not represent future-phase compliance as already legally certified.
 
 Until the transition is complete, the Information Technology Act/section 43A and the Information Technology (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011 remain an important operational baseline for health and medical information handled by a body corporate. Final applicability and the effect of later notifications require Indian counsel for the particular clinic and operating model.
 
@@ -161,11 +161,11 @@ ABDM's Health Data Management Policy informs privacy-respecting health-data desi
 
 ### International adaptation
 
-For a US deployment, whether Kalendr is a HIPAA business associate depends on the customer and data flow; a signed business associate agreement, HIPAA risk analysis, administrative/physical safeguards, and provider contracts are external requirements. For EEA/UK use, controllers must define a lawful basis, processor terms, data-subject workflows, retention, international transfer mechanisms, and breach procedures. The architecture supplies isolation, minimization, access control, and audit foundations but does not itself confer compliance.
+For a US deployment, whether Khanect Kalendr is a HIPAA business associate depends on the customer and data flow; a signed business associate agreement, HIPAA risk analysis, administrative/physical safeguards, and provider contracts are external requirements. For EEA/UK use, controllers must define a lawful basis, processor terms, data-subject workflows, retention, international transfer mechanisms, and breach procedures. The architecture supplies isolation, minimization, access control, and audit foundations but does not itself confer compliance.
 
 ## 7. Accessibility and inclusion
 
-Kalendr targets WCAG 2.2 Level AA. The practical requirements that matter most to these flows are:
+Khanect Kalendr targets WCAG 2.2 Level AA. The practical requirements that matter most to these flows are:
 
 - visible and unobscured focus;
 - keyboard-complete operation with no drag-only calendar action;

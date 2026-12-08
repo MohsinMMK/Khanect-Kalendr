@@ -1,6 +1,6 @@
 # Booker components
 
-`packages/booker` is a small React package that puts Kalendr booking inside your own app without an iframe. It talks only to the public API, with no API key, so it is safe to ship to a browser.
+`packages/booker` is a small React package that puts Khanect Kalendr booking inside your own app without an iframe. It talks only to the public API, with no API key, so it is safe to ship to a browser.
 
 ```tsx
 import { Booker } from "@kalendr/booker";

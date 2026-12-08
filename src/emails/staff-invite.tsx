@@ -6,22 +6,22 @@ export interface StaffInviteEmailProps {
   inviterName: string;
   brand: Pick<EmailBrand, "businessName" | "logoUrl" | "accentColor">;
   url: string;
-  /** The email already has a Kalendr login: they sign in as usual and accept, instead of choosing a password. */
+  /** The email already has a Khanect Kalendr login: they sign in as usual and accept, instead of choosing a password. */
   existingLogin?: boolean;
 }
 
 export function subject({ inviterName, brand }: StaffInviteEmailProps): string {
-  return `${inviterName} invited you to ${brand.businessName} on Kalendr`;
+  return `${inviterName} invited you to ${brand.businessName} on Khanect Kalendr`;
 }
 
 export default function StaffInviteEmail({ name, inviterName, brand, url, existingLogin }: StaffInviteEmailProps) {
   return (
-    <EmailLayout brand={brand} preview={`Join ${brand.businessName} on Kalendr`}>
+    <EmailLayout brand={brand} preview={`Join ${brand.businessName} on Khanect Kalendr`}>
       <Title>{`Join ${brand.businessName}`}</Title>
       <Paragraph>Hi {name},</Paragraph>
       {existingLogin ? (
         <>
-          <Paragraph>{`${inviterName} invited you to join ${brand.businessName}. You already have a Kalendr login, so there is no new password: sign in as usual and choose Accept or Decline.`}</Paragraph>
+          <Paragraph>{`${inviterName} invited you to join ${brand.businessName}. You already have a Khanect Kalendr login, so there is no new password: sign in as usual and choose Accept or Decline.`}</Paragraph>
           <ActionButton href={url} accent={brand.accentColor}>Sign in to answer</ActionButton>
           <Paragraph>{`${brand.businessName} can't see your other businesses or use your login until you accept. The invite expires in 7 days. If you weren't expecting it, decline it or ignore this email.`}</Paragraph>
         </>

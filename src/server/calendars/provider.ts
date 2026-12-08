@@ -193,7 +193,7 @@ export interface CalendarProvider {
     input: EventInput,
     options?: WriteOptions,
   ): Promise<EventWriteResult>;
-  /** The meeting of an event Kalendr wrote, with its current etag. Throws `unsupported` where meetings do not exist. */
+  /** The meeting of an event Khanect Kalendr wrote, with its current etag. Throws `unsupported` where meetings do not exist. */
   readMeeting(credentials: ProviderCredentials, calendarId: string, eventId: string): Promise<EventWriteResult & { meeting: MeetingState }>;
   /** A missing event counts as deleted. */
   deleteEvent(credentials: ProviderCredentials, calendarId: string, eventId: string, options?: WriteOptions): Promise<void>;

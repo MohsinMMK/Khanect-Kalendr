@@ -106,16 +106,16 @@ describe("the popup when connected", () => {
 
     cleanup();
     let failing = true;
-    handlers.services = () => (failing ? { ok: false, error: { kind: "api", message: "Kalendr could not be reached. Check your connection.", code: "network", status: 0 } } : ok<"services">(services));
+    handlers.services = () => (failing ? { ok: false, error: { kind: "api", message: "Khanect Kalendr could not be reached. Check your connection.", code: "network", status: 0 } } : ok<"services">(services));
     renderApp();
-    expect(await screen.findByRole("alert")).toHaveTextContent("Kalendr could not be reached");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Khanect Kalendr could not be reached");
     failing = false;
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByRole("list", { name: "Services" })).toBeInTheDocument();
   });
 
-  it("goes back to Connect the moment Kalendr says it was signed out (a revoked key)", async () => {
-    handlers.services = () => ({ ok: false, error: { kind: "signed_out", message: "Kalendr signed this extension out. Connect it again." } });
+  it("goes back to Connect the moment Khanect Kalendr says it was signed out (a revoked key)", async () => {
+    handlers.services = () => ({ ok: false, error: { kind: "signed_out", message: "Khanect Kalendr signed this extension out. Connect it again." } });
     renderApp();
     expect(await screen.findByRole("button", { name: "Connect" })).toBeInTheDocument();
   });
@@ -149,7 +149,7 @@ describe("the popup when not connected", () => {
     renderApp();
     await userEvent.click(await screen.findByRole("button", { name: "Connect" }));
     expect(await screen.findByText("BCDF-GHJK")).toBeInTheDocument();
-    const link = screen.getByRole("link", { name: "Open Kalendr" });
+    const link = screen.getByRole("link", { name: "Open Khanect Kalendr" });
     expect(link).toHaveAttribute("href", "https://k.test/oauth/device?code=BCDF-GHJK");
     expect(link).toHaveAttribute("rel", "noreferrer");
 
@@ -174,7 +174,7 @@ describe("the popup when not connected", () => {
   }, 10_000);
 
   it("connects with a pasted API key, and shows why a bad one was refused", async () => {
-    let answer: Reply<"connect.key"> = { ok: false, error: { kind: "api", message: "Kalendr does not recognise that key.", code: "invalid_api_key", status: 401 } };
+    let answer: Reply<"connect.key"> = { ok: false, error: { kind: "api", message: "Khanect Kalendr does not recognise that key.", code: "invalid_api_key", status: 401 } };
     handlers["connect.key"] = (request) => { expect(request.key).toMatch(/^kal_live_/); return answer; };
     renderApp();
     await userEvent.click(await screen.findByRole("button", { name: "Use an API key instead" }));

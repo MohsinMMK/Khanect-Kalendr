@@ -152,7 +152,7 @@ function ActivityView({ emailConnected, query, channel }: { emailConnected: bool
         <Card>
           <CardHeader>
             <h2 className="flex items-center gap-2 text-sm font-semibold"><TriangleAlert aria-hidden="true" className="size-4 text-warning-foreground" /> Needs a person ({needingPerson.length})</h2>
-            <CardDescription className="text-xs">Kalendr found no opening with the same {t.practitioner}, so these bookings stayed where they were.</CardDescription>
+            <CardDescription className="text-xs">Khanect Kalendr found no opening with the same {t.practitioner}, so these bookings stayed where they were.</CardDescription>
           </CardHeader>
           <CardPanel className="p-0">
             <Table>

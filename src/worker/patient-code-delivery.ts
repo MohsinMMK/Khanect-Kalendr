@@ -129,7 +129,7 @@ export async function deliverOne(
   if (payload.email && deps.email) {
     attempted = true;
     try {
-      const brand = { businessName: payload.business ?? "Kalendr", logoUrl: null, accentColor: DEFAULT_ACCENT };
+      const brand = { businessName: payload.business ?? "Khanect Kalendr", logoUrl: null, accentColor: DEFAULT_ACCENT };
       const rendered = purpose === "contact_changed"
         ? await renderEmail("contact_changed", { brand })
         : await renderEmail("sign_in_code", { code: code!, purpose: purpose === "step_up" ? "booking_change" : "sign_in" });

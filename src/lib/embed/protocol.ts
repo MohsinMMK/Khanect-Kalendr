@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * What a Kalendr booking page tells the website that embeds it (feature 52). Every message carries ids and times only:
+ * What a Khanect Kalendr booking page tells the website that embeds it (feature 52). Every message carries ids and times only:
  * never a name, email, phone or note. `parseEmbedEvent` drops any field it does not know, so a detail added by mistake
  * somewhere in the booking flow cannot reach the host page.
  */

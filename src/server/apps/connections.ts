@@ -50,18 +50,18 @@ function calendarStatus(provider: CalendarProviderName, total: number, mine: num
     return { state: "connected", text: mine > 0 ? `${own}, and ${others} more in your team` : `${plural(total, "account", "accounts")} connected by your team, none of yours` };
   }
   const ready = providerStates().find((item) => item.provider === provider)?.available ?? false;
-  return ready ? { state: "not_connected", text: "Nobody has connected one yet" } : { state: "needs_keys", text: "Not set up on this Kalendr yet" };
+  return ready ? { state: "not_connected", text: "Nobody has connected one yet" } : { state: "needs_keys", text: "Not set up on this Khanect Kalendr yet" };
 }
 
 /**
  * Meet and Teams links are made through the person's own Google or Outlook calendar connection, so they are ready exactly
- * when that calendar is connected and its keys are set on this Kalendr.
+ * when that calendar is connected and its keys are set on this Khanect Kalendr.
  */
 function meetingLinkStatus(provider: "google" | "microsoft", mine: number): Status {
   const calendarName = provider === "google" ? "Google Calendar" : "Outlook Calendar";
   if (mine > 0) return { state: "connected", text: `Ready through your ${calendarName}` };
   const ready = providerStates().find((item) => item.provider === provider)?.available ?? false;
-  return ready ? { state: "not_connected", text: `Connect your ${calendarName} first` } : { state: "needs_keys", text: "Not set up on this Kalendr yet" };
+  return ready ? { state: "not_connected", text: `Connect your ${calendarName} first` } : { state: "needs_keys", text: "Not set up on this Khanect Kalendr yet" };
 }
 
 const calendarData = [
@@ -94,13 +94,13 @@ export async function connectedCards(context: StaffContext, canUseApi: boolean):
   const smsReady = settings.SMS_PROVIDER === "msg91" ? Boolean(settings.MSG91_AUTH_KEY && settings.MSG91_SENDER_ID)
     : settings.SMS_PROVIDER === "twilio" ? Boolean(settings.TWILIO_ACCOUNT_SID && settings.TWILIO_AUTH_TOKEN && settings.TWILIO_FROM) : false;
   const channelStatus = (ready: boolean, enabled: boolean | null | undefined): Status =>
-    !ready ? { state: "needs_keys", text: "Not set up on this Kalendr yet" }
+    !ready ? { state: "needs_keys", text: "Not set up on this Khanect Kalendr yet" }
       : enabled === false ? { state: "paused", text: "Switched off for your business" }
         : { state: "connected", text: "On for your business" };
   const mode = videoMode();
   const video: Status = mode === "daily" ? { state: "default", text: "Video visits are on" }
     : mode === "test" ? { state: "default", text: "On in test mode: no real rooms are made" }
-      : { state: "needs_keys", text: "Not set up on this Kalendr yet" };
+      : { state: "needs_keys", text: "Not set up on this Khanect Kalendr yet" };
   const payments: Status = (counts?.payments_active ?? 0) > 0 ? { state: "connected", text: "A payment account is connected" } : { state: "not_connected", text: "No payment account yet" };
 
   /** The way to an app's own screen, only for someone who may open it. */
@@ -128,11 +128,11 @@ export async function connectedCards(context: StaffContext, canUseApi: boolean):
     calendar("apple", "apple-calendar", "Apple (iCloud) Calendar", "Keep bookings and busy time in step.",
       "Connect iCloud Calendar with an app-specific password from your Apple account. Never your normal Apple password."),
     make({ key: "calendar-feed", name: "Calendar feed (any app)", tagline: "Subscribe to your day from any calendar app.", category: "calendar", calendar: "feed", manage: null,
-      description: "A private link that any calendar app able to subscribe can read. It shows your Kalendr bookings and updates by itself. It does not block times in Kalendr.",
+      description: "A private link that any calendar app able to subscribe can read. It shows your Khanect Kalendr bookings and updates by itself. It does not block times in Khanect Kalendr.",
       dataSent: ["Your own bookings, with as much detail as your business chose for calendars.", "Anyone who has the link can read it, so keep it private."] },
       { state: "default", text: (counts?.my_feed ?? 0) > 0 ? "Your private link is on" : "Make your private link when you want it" }),
     make({ key: "video-visits", name: "Video visits", tagline: "A private room for each online visit.", category: "video", manage: manageWith("settings.manage", { href: "/services", label: "Choose which services" }),
-      description: "Kalendr's own video visits. Switch a service to online and each booking gets a private room that opens around its time.",
+      description: "Khanect Kalendr's own video visits. Switch a service to online and each booking gets a private room that opens around its time.",
       dataSent: ["A room is made for each online visit and ends with it.", "The customer's name is shown in the room."] }, video),
     make({ key: "google-meet", name: "Google Meet", tagline: "A Meet link on each online booking.", category: "video", manage: videoDefault,
       description: "Online bookings get a Google Meet link, made in your connected Google Calendar. Choose Meet as your default video app, or for one service in its settings. If a link cannot be made, the booking falls back to Video visits.",
@@ -142,7 +142,7 @@ export async function connectedCards(context: StaffContext, canUseApi: boolean):
       dataSent: ["The booking is written to your Outlook calendar as a Teams meeting.", "The customer gets the same link in their confirmation."] }, meetingLinkStatus("microsoft", counts?.mine_microsoft ?? 0)),
     make({ key: "online-payments", name: "Online payments", tagline: "Take deposits and full payment at booking.", category: "payments", manage: payment,
       description: "Connect your Razorpay or Stripe account to take a deposit or the full price while someone books.",
-      dataSent: ["The amount and the booking reference go to your payment provider.", "Card details never reach Kalendr."] }, payments),
+      dataSent: ["The amount and the booking reference go to your payment provider.", "Card details never reach Khanect Kalendr."] }, payments),
     make({ key: "whatsapp", name: "WhatsApp", tagline: "Reminders and replies on WhatsApp.", category: "messaging", manage: messageSettings,
       description: "Send approved reminder messages on WhatsApp and answer replies in Messages.",
       dataSent: ["Approved message templates with the booking time.", "The customer's WhatsApp number."] }, channelStatus(whatsappReady, counts?.whatsapp_enabled)),
@@ -150,7 +150,7 @@ export async function connectedCards(context: StaffContext, canUseApi: boolean):
       description: "Send reminders as text messages through your approved sender.",
       dataSent: ["Reminder text with the booking time.", "The customer's mobile number."] }, channelStatus(smsReady, counts?.sms_enabled)),
     make({ key: "webhooks", name: "Webhooks", tagline: "Send events to your own software.", category: "automation", needsUpgrade: !canUseApi, manage: developers,
-      description: "Kalendr calls your address when a booking changes, with a signature you can check.",
+      description: "Khanect Kalendr calls your address when a booking changes, with a signature you can check.",
       dataSent: ["Ids, times and numbers for each booking event. No names, phones or emails."] },
       detailFor("api.manage", (counts?.webhooks_active ?? 0) > 0 ? { state: "connected", text: `${plural(counts?.webhooks_active ?? 0, "address", "addresses")} receiving events` } : { state: "not_connected", text: "No address yet" })),
     make({ key: "ai-assistants", name: "AI assistants (MCP)", tagline: "Let an AI assistant check times and book.", category: "automation", needsUpgrade: !canUseApi, manage: { href: "/developers", label: "Read the guide" },
@@ -159,8 +159,8 @@ export async function connectedCards(context: StaffContext, canUseApi: boolean):
       { state: canUseApi ? "available" : "unavailable", text: canUseApi ? "Uses an API key you make" : "Comes with the Growth plan" }),
     make({ key: "wordpress", name: "WordPress", tagline: "A shortcode and a block for your WordPress site.", category: "website", manage: manageWith("settings.manage", { section: "website", label: "Get the embed code" }),
       description: "Add booking to a WordPress page with a block or a shortcode.",
-      dataSent: ["Nothing leaves your site until a visitor opens the booking form.", "The plugin keeps only your Kalendr address and business name."] },
-      { state: "available", text: "Plugin: integrations/wordpress in the Kalendr repository" }),
+      dataSent: ["Nothing leaves your site until a visitor opens the booking form.", "The plugin keeps only your Khanect Kalendr address and business name."] },
+      { state: "available", text: "Plugin: integrations/wordpress in the Khanect Kalendr repository" }),
     make({ key: "website-embed", name: "Website booking widget", tagline: "Put booking on your own website.", category: "website", manage: manageWith("settings.manage", { section: "website", label: "Get the code" }),
       description: "Show your booking page inside your own website, or open it from a button.",
       dataSent: ["Nothing leaves your site until a visitor opens the booking form."] },

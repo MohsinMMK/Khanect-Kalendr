@@ -5,7 +5,7 @@ import { tidyKey } from "../lib/format";
 import { useBridge } from "./bridge";
 
 /**
- * Connecting. The person presses Connect, sees an eight-letter code, opens Kalendr, types it and says yes. The popup checks
+ * Connecting. The person presses Connect, sees an eight-letter code, opens Khanect Kalendr, types it and says yes. The popup checks
  * every few seconds while it is open; if it is closed and reopened, the same code is picked up again until it runs out.
  */
 export function Connect({ initial, onConnected }: { initial: ConnectStart | null; onConnected: () => void }) {
@@ -56,9 +56,9 @@ export function Connect({ initial, onConnected }: { initial: ConnectStart | null
   if (code) {
     return (
       <main className="screen">
-        <h1>Connect to Kalendr</h1>
+        <h1>Connect to Khanect Kalendr</h1>
         <ol className="steps">
-          <li>Open Kalendr and sign in if it asks. <a href={code.verificationUri} target="_blank" rel="noreferrer">Open Kalendr</a></li>
+          <li>Open Khanect Kalendr and sign in if it asks. <a href={code.verificationUri} target="_blank" rel="noreferrer">Open Khanect Kalendr</a></li>
           <li>Check this code is shown, then press Allow.</li>
         </ol>
         <p className="code" aria-label={`Your code is ${code.userCode.split("").join(" ")}`}>{code.userCode}</p>
@@ -71,16 +71,16 @@ export function Connect({ initial, onConnected }: { initial: ConnectStart | null
 
   return (
     <main className="screen">
-      <h1>Kalendr</h1>
+      <h1>Khanect Kalendr</h1>
       <p>Copy your booking links and see today&apos;s bookings from the toolbar.</p>
       {message ? <p role="alert" className="error">{message}</p> : null}
       <button type="button" className="primary" disabled={busy} onClick={() => void start()}>{busy ? "Starting…" : "Connect"}</button>
-      <p className="muted">It asks Kalendr for a code. You approve it in your own Kalendr, so this extension never sees your password.</p>
+      <p className="muted">It asks Khanect Kalendr for a code. You approve it in your own Khanect Kalendr, so this extension never sees your password.</p>
       {useKey ? (
         <form onSubmit={(event) => void connectWithKey(event)} className="key-form">
           <label htmlFor="key">API key</label>
           <input id="key" type="password" autoComplete="off" spellCheck={false} value={key} onChange={(event) => setKey(event.target.value)} placeholder="kal_live_…" />
-          <p className="muted">Make one in Kalendr under Settings, Developers, with Read services, See today&apos;s bookings and Make single-use links.</p>
+          <p className="muted">Make one in Khanect Kalendr under Settings, Developers, with Read services, See today&apos;s bookings and Make single-use links.</p>
           <button type="submit" className="secondary" disabled={busy || key.trim() === ""}>Use this key</button>
         </form>
       ) : (

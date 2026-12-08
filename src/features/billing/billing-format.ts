@@ -50,7 +50,7 @@ export function planLines(plan: BillingPlanView, words: { practitioner: string; 
       : "Email reminders only",
   ];
   if (limits.features.onlinePayments) lines.push("Online payments");
-  if (limits.features.customDomain) lines.push("Your own web address, no Kalendr badge");
+  if (limits.features.customDomain) lines.push("Your own web address, no Khanect Kalendr badge");
   if (limits.features.calendarSync !== "none") lines.push(limits.features.calendarSync === "full" ? "Calendar sync" : "Calendar sync, limited");
   if (limits.features.reports) lines.push("Reports");
   return lines;

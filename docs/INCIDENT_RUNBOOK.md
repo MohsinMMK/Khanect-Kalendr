@@ -1,6 +1,6 @@
 # Incident runbook: a breach of personal information
 
-For the person running Kalendr (the platform operator) when customer or staff information may have been seen, copied or changed by someone who should not have had it. It is a working checklist, not legal advice: have a lawyer review it and fill in the names and contacts before launch.
+For the person running Khanect Kalendr (the platform operator) when customer or staff information may have been seen, copied or changed by someone who should not have had it. It is a working checklist, not legal advice: have a lawyer review it and fill in the names and contacts before launch.
 
 Fill in (TODO before launch): incident lead, deputy, legal adviser, the regulator's reporting address, and each business's contact for incidents.
 
@@ -11,7 +11,7 @@ Fill in (TODO before launch): incident lead, deputy, legal adviser, the regulato
 | Incident lead (the operator's founder or on-call engineer) | Declares the incident, owns the clock, signs off every message. |
 | Engineer on call | Contains the problem (section 3) and runs the lookups (section 4). |
 | Legal adviser | Decides whether and when the regulator and the customers must be told, and approves the wording. |
-| Each business's owner | Is told first, because the business is responsible to its own customers. Kalendr tells customers directly only when the business asks or cannot. |
+| Each business's owner | Is told first, because the business is responsible to its own customers. Khanect Kalendr tells customers directly only when the business asks or cannot. |
 
 Declare an incident when any of these is true: a database, backup, key or token may have leaked; someone saw another business's data; a staff or customer account was taken over; a file store was exposed; a provider tells you they were breached. When in doubt, declare it. A false alarm costs an hour; a late one costs far more.
 
@@ -60,7 +60,7 @@ Search the web host's and the file store's access logs, in the same window, for:
 
 ### What is not in the log
 
-The log shows what Kalendr's own code did. A database dump or a stolen backup does not show up in it. For those, assume everything in the database for the affected period was exposed: every business, every customer. Record fields are sealed with each business's data key; names, phone numbers and email addresses are not.
+The log shows what Khanect Kalendr's own code did. A database dump or a stolen backup does not show up in it. For those, assume everything in the database for the affected period was exposed: every business, every customer. Record fields are sealed with each business's data key; names, phone numbers and email addresses are not.
 
 ## 5. The 72-hour report
 
@@ -86,7 +86,7 @@ Templates (edit and have a lawyer review; angle brackets are filled in):
 >
 > On <date and time> we found that <one sentence, no jargon>. It may have exposed <kinds of information> for about <number> of your customers between <start> and <end>. We have <what you did>. We have attached a list of the affected customer ids for your records; we have not sent any names. We are reporting this to <regulator> by <date>. Please <what the owner should do, for example change passwords, watch for odd calls>. Call <name and number> at any time. We will update you by <date>.
 
-**To a customer** (when the business asks Kalendr to send it, or cannot)
+**To a customer** (when the business asks Khanect Kalendr to send it, or cannot)
 
 > Subject: A security incident at <business name>
 >

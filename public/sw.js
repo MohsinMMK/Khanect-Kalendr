@@ -1,5 +1,5 @@
 /*
- * Kalendr service worker (hand-written; no build step, so it is served as is).
+ * Khanect Kalendr service worker (hand-written; no build step, so it is served as is).
  *
  * What it does, and the rules it keeps:
  *  1. Keeps the app's own files (scripts, styles, icons) so the app opens at once. These hold no customer data.
@@ -66,7 +66,7 @@ function readPush(data) {
   } catch {
     parsed = null;
   }
-  const title = parsed && typeof parsed.title === "string" && parsed.title.trim() ? parsed.title.slice(0, 140) : "Kalendr";
+  const title = parsed && typeof parsed.title === "string" && parsed.title.trim() ? parsed.title.slice(0, 140) : "Khanect Kalendr";
   const body = parsed && typeof parsed.body === "string" ? parsed.body.slice(0, 140) : undefined;
   const link = parsed && typeof parsed.link === "string" ? parsed.link : DEFAULT_LINK;
   const kind = parsed && typeof parsed.kind === "string" ? parsed.kind.slice(0, 40) : "alert";

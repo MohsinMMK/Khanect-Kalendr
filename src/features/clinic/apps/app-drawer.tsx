@@ -168,11 +168,11 @@ function DrawerBody({ appKey, database, onClose }: { appKey: string; database: b
     try {
       if (!installed) {
         await install.mutateAsync({ credentials: values.credentials, settings: values.settings });
-        toastManager.add({ title: `${detail.name} is connected`, description: "Kalendr is checking the connection. The result shows under Activity.", type: "success" });
+        toastManager.add({ title: `${detail.name} is connected`, description: "Khanect Kalendr is checking the connection. The result shows under Activity.", type: "success" });
       } else if (replacing) {
         await replace.mutateAsync({ credentials: values.credentials, expectedVersion: detail.version ?? 1 });
         setReplacing(false);
-        toastManager.add({ title: "New key saved", description: "Kalendr is checking it.", type: "success" });
+        toastManager.add({ title: "New key saved", description: "Khanect Kalendr is checking it.", type: "success" });
       } else {
         await save.mutateAsync({ settings: values.settings, expectedVersion: detail.version ?? 1 });
         toastManager.add({ title: "Saved", type: "success" });
@@ -240,7 +240,7 @@ function DrawerBody({ appKey, database, onClose }: { appKey: string; database: b
         <AlertDialogPopup>
           <AlertDialogHeader>
             <AlertDialogTitle>Remove {detail.name}?</AlertDialogTitle>
-            <AlertDialogDescription>It stops at once. Kalendr revokes the key where it can and deletes the saved key and choices. The activity log stays.</AlertDialogDescription>
+            <AlertDialogDescription>It stops at once. Khanect Kalendr revokes the key where it can and deletes the saved key and choices. The activity log stays.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogClose render={<Button type="button" variant="ghost" size="lg" />}>Keep it</AlertDialogClose>

@@ -30,7 +30,7 @@ export interface ProcessingSummary {
 }
 
 /**
- * What the business collects, why, and who receives it. The list of services comes from the providers Kalendr is built
+ * What the business collects, why, and who receives it. The list of services comes from the providers Khanect Kalendr is built
  * to use (docs/build-plan/LIBRARIES_AND_APIS.md); `active` reflects this server's settings. It is a starting point for
  * the owner's own privacy notice, not a finished legal document.
  */
@@ -52,7 +52,7 @@ export function buildProcessingSummary(settings: ReturnType<typeof env>, emailOn
       { provider: "WhatsApp Business (Meta)", receives: "The customer's phone number and the text of the message.", why: "To send reminders on WhatsApp. Only after the customer agrees.", active: false },
       { provider: "Bot protection (Cloudflare Turnstile)", receives: "The visitor's network address and a browser check.", why: "To stop automated sign-ups on public forms.", active: Boolean(settings.TURNSTILE_SECRET_KEY) },
       { provider: "File storage (S3-compatible)", receives: "Record files and pictures, encrypted before they leave the server.", why: "To keep files safe and available.", active: settings.KALENDR_FILE_STORE === "s3" },
-      { provider: "Virus scanning (ClamAV, run by Kalendr)", receives: "Uploaded files, in memory only.", why: "To block harmful files.", active: Boolean(settings.CLAMAV_HOST) },
+      { provider: "Virus scanning (ClamAV, run by Khanect Kalendr)", receives: "Uploaded files, in memory only.", why: "To block harmful files.", active: Boolean(settings.CLAMAV_HOST) },
       { provider: "Error reports (Sentry)", receives: "Technical error details with names, contacts and message text removed.", why: "To find and fix faults.", active: Boolean(settings.SENTRY_DSN) },
       { provider: "Online payments (Razorpay)", receives: "The amount and the customer's payment details, entered on Razorpay's own page.", why: "To take payments online. Not part of this version.", active: false },
     ],

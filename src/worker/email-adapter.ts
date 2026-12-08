@@ -318,7 +318,7 @@ export function createEmailAdapter({ provider, origin, fallbackReplyTo }: EmailA
         logoUrl: tenant.logo_id
           ? `${origin}/api/public/media/${encodeURIComponent(tenant.slug)}/${encodeURIComponent(tenant.logo_id)}`
           : null,
-        // The business's own colour, and whether its plan lets it drop the "using Kalendr" line (feature 13).
+        // The business's own colour, and whether its plan lets it drop the "using Khanect Kalendr" line (feature 13).
         accentColor: brandSettings.accent ?? DEFAULT_ACCENT,
         showBadge: !(brandSettings.hideBadge && canUse(entitlements, "removeBadge")),
         words,
@@ -339,7 +339,7 @@ export function createEmailAdapter({ provider, origin, fallbackReplyTo }: EmailA
         if (!privacy) return { status: "rejected", code: "invalid_event" };
         rendered = await privacy(brand);
       } else if (templateKey.startsWith("billing.")) {
-        // Kalendr's own billing mail to the business owner (feature 14); the body is plan names and counts as JSON.
+        // Khanect Kalendr's own billing mail to the business owner (feature 14); the body is plan names and counts as JSON.
         const billing = renderBillingEmail(templateKey, request.body);
         if (!billing) return { status: "rejected", code: "invalid_event" };
         rendered = await billing(brand);
@@ -349,7 +349,7 @@ export function createEmailAdapter({ provider, origin, fallbackReplyTo }: EmailA
         if (!staff) return { status: "rejected", code: "invalid_event" };
         rendered = await staff(brand);
       } else if (templateKey.startsWith("owner.")) {
-        // Kalendr's own mail to the owner about their setup (features 11 and 13); the body is a kind and a few plain fields as JSON.
+        // Khanect Kalendr's own mail to the owner about their setup (features 11 and 13); the body is a kind and a few plain fields as JSON.
         const owner = renderOwnerEmail(templateKey, request.body);
         if (!owner) return { status: "rejected", code: "invalid_event" };
         rendered = await owner(brand);
