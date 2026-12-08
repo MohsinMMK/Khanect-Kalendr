@@ -40,7 +40,10 @@ test("a service capped at two a day stops offering the day, refuses a third, and
   expect(saved.status()).toBe(200);
   expect((await saved.json()).data.limits).toHaveLength(1);
 
-  const date = localDate(Date.now() + 5 * DAY);
+  // The seeded clinic is closed on Sundays, so step past one if five days ahead lands on it.
+  const fiveAhead = Date.now() + 5 * DAY;
+  const isSunday = new Intl.DateTimeFormat("en-US", { timeZone: ZONE, weekday: "short" }).format(new Date(fiveAhead)) === "Sun";
+  const date = localDate(isSunday ? fiveAhead + DAY : fiveAhead);
   const before = await availability(page, { locationId, serviceId }, date);
   expect(before.slots.length).toBeGreaterThan(3);
   expect(before.fullDays).toEqual([]);
