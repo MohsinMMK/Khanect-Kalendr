@@ -6,7 +6,7 @@ This file is the source of truth for the work. Re-read it at the start of every 
 
 ## Decisions already made by the owner (do not reopen)
 
-- Product name: **Khanect Kalendr**. Company / umbrella brand: **Khanect**. Use "Khanect Kalendr" in the UI and "Khanect Kalendr" where a full attribution fits (footer, about, metadata). The old product name must disappear completely.
+- Product name: **Khanect Kalendr**. Company / umbrella brand: **Khanect**. Use the full name "Khanect Kalendr" everywhere the product is named (UI, emails, docs, metadata). Only the home-screen short label may say "Kalendr". Public API names (`window.Kalendr`, `X-Kalendr-*` headers) and registered SMS templates keep their existing spelling. The old product name must disappear completely.
 - Wording adapts per business: the owner picks a **business type** at setup, which sets the words, starter services and which features are on. The owner can then **rename any word** in Settings.
 - Work happens on branch `kalendr-generalization` (already created and checked out; `master` holds a checkpoint commit). Commit per phase. Never push, never merge to `master`, never switch branches.
 

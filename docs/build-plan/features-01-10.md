@@ -110,7 +110,7 @@ Each feature has six parts: **Why it matters**, **Use** (libraries and services)
 
 **How.**
 
-1. **Start with one Kalendr-owned number** that sends for every business, with the business name in the message. Businesses that want their own number come later through Meta's Embedded Signup; design the tables with a nullable `tenant_whatsapp_accounts` reference so this is an addition, not a rewrite.
+1. **Start with one Khanect Kalendr-owned number** that sends for every business, with the business name in the message. Businesses that want their own number come later through Meta's Embedded Signup; design the tables with a nullable `tenant_whatsapp_accounts` reference so this is an addition, not a rewrite.
 2. Submit these templates for approval: booking confirmed, reminder (with **Confirm** and **Reschedule** quick-reply buttons), rescheduled, cancelled, waitlist offer, review request, and an authentication template for sign-in codes. Store the approved names and languages in `message_templates`. Handle `message_template_status_update` so a rejected template is flagged in Settings.
 3. Normalise every number to E.164 with `libphonenumber-js` using the business's country as the default. Refuse to send to a number that does not parse.
 4. Send only when `patients.messagingConsentAt` is set. `src/lib/notification-routing.ts` already falls back to email without it; keep that rule.

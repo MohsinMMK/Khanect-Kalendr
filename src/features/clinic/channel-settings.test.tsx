@@ -42,7 +42,7 @@ const renderPanel = () => render(<TestQueryProvider><ChannelSettingsPanel /></Te
 describe("ChannelSettingsPanel", () => {
   it("shows the not-connected banner and each template's status, with a rejected reason", async () => {
     renderPanel();
-    expect(await screen.findByText(/Kalendr's WhatsApp number isn't connected yet; messages go by email until it is/)).toBeInTheDocument();
+    expect(await screen.findByText(/Khanect Kalendr's WhatsApp number isn't connected yet; messages go by email until it is/)).toBeInTheDocument();
     expect(screen.getByText("Approved")).toBeInTheDocument();
     expect(screen.getByText("Waiting for approval")).toBeInTheDocument();
     expect(screen.getByText("Rejected: Wording looks promotional")).toBeInTheDocument();

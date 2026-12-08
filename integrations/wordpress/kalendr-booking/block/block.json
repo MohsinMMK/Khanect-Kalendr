@@ -2,10 +2,10 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "kalendr/booking",
-	"title": "Kalendr booking",
+	"title": "Khanect Kalendr booking",
 	"category": "widgets",
 	"icon": "calendar-alt",
-	"description": "Shows your Kalendr booking page, one service, or a booking button.",
+	"description": "Shows your Khanect Kalendr booking page, one service, or a booking button.",
 	"textdomain": "kalendr-booking",
 	"attributes": {
 		"service": { "type": "string", "default": "" },
