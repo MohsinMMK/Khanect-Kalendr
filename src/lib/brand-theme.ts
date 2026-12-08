@@ -86,7 +86,7 @@ export function readAccent(accent: string): AccentReading {
 
 /**
  * The CSS variables that give a public page the business's look: the coss `--primary` pair, the focus ring, and the
- * corner radius. Set as an inline style on the page wrapper, so staff screens keep Kalendr's own colours.
+ * corner radius. Set as an inline style on the page wrapper, so staff screens keep Khanect Kalendr's own colours.
  */
 export function brandStyle(brand: BrandSettings): Record<string, string> {
   const style: Record<string, string> = { "--radius": radiusFor[brand.corners] };

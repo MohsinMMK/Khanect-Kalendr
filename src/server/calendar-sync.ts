@@ -307,7 +307,7 @@ export async function updateSelection(context: StaffContext, selectionId: string
     if (!row || row.membershipId !== membershipId) throw new ApiError(404, "calendar_not_found", "That calendar was not found.");
     if (row.version !== patch.version) throw new ApiError(409, "version_conflict", "This changed on another screen. Reloaded.");
     if (patch.writesHere === true && !row.canWrite) {
-      throw new ApiError(409, "calendar_read_only", "This calendar is read-only, so Kalendr cannot add bookings to it.");
+      throw new ApiError(409, "calendar_read_only", "This calendar is read-only, so Khanect Kalendr cannot add bookings to it.");
     }
     if (patch.writesHere === true) {
       await transaction.update(calendarSelections).set({ writesHere: false, version: sql`${calendarSelections.version} + 1`, updatedAt: new Date() })

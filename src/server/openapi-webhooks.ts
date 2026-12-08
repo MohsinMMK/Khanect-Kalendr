@@ -83,7 +83,7 @@ export const webhookEvents: readonly WebhookEventDoc[] = [
   {
     type: "webhook.test", description: "Sent when you press \"Send test\" for an address. It is not a subscription; every address can receive it.",
     schema: envelope("webhook.test", webhookTestData, "WebhookEvent_webhook_test"),
-    example: { id: "evt_9c22", type: "webhook.test", apiVersion: "v1", createdAt: "2026-11-20T08:00:00.000Z", data: { message: "This is a test from Kalendr." } },
+    example: { id: "evt_9c22", type: "webhook.test", apiVersion: "v1", createdAt: "2026-11-20T08:00:00.000Z", data: { message: "This is a test from Khanect Kalendr." } },
   },
 ];
 

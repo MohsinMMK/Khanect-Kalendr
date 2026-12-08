@@ -8,7 +8,7 @@ app gets install, settings, delivery, retries, an activity log and removal witho
 
 | Tab | What it holds |
 | --- | --- |
-| App store | Category cards with counts (Calendars, Video, Payments, Messaging, Analytics, CRM, Automation, Website, Developer), search, and a card per app with its logo, one line and a state: Installed, Default (comes with Kalendr), Needs keys (whoever runs this Kalendr has not added the other service's keys), Paused, Needs attention, Removing or Not available. |
+| App store | Category cards with counts (Calendars, Video, Payments, Messaging, Analytics, CRM, Automation, Website, Developer), search, and a card per app with its logo, one line and a state: Installed, Default (comes with Khanect Kalendr), Needs keys (whoever runs this Khanect Kalendr has not added the other service's keys), Paused, Needs attention, Removing or Not available. |
 | Installed | What the business has now, grouped by category, defaults included. |
 | Signed in | Approvals people gave apps through OAuth (the browser extension, apps the owner registered). Anyone can disconnect their own; people with the `apps.manage` permission can disconnect anyone's. Takes effect on the next request. |
 | Your own apps | Owner only, second-factor step-up, Growth plan. Register software you built so it signs in with OAuth instead of holding a key. |

@@ -1,6 +1,6 @@
 # Operations
 
-How to run Kalendr in production: deploy, roll back, migrate, restore, rotate secrets, and what each alert means. Written for the person on call, who may not have written the code.
+How to run Khanect Kalendr in production: deploy, roll back, migrate, restore, rotate secrets, and what each alert means. Written for the person on call, who may not have written the code.
 
 ## What runs
 
@@ -18,7 +18,7 @@ One image serves all three commands. Build it with `docker build -t kalendr:<git
 Every variable is listed with a comment in `.env.example` and checked by `src/server/env.ts` when a process starts. In production the web app stops before serving anything if a required value is missing or unsafe, and the message names the variable, never its value:
 
 ```text
-Kalendr cannot start. Fix these environment variables:
+Khanect Kalendr cannot start. Fix these environment variables:
   - BETTER_AUTH_SECRET is required in production
 ```
 
@@ -94,7 +94,7 @@ Never run a down-migration by hand on production. Drizzle migrations here are fo
 
 ## Restore a backup
 
-Done for real on 2026-11-12 against the local PostgreSQL 18.6 container used by the browser tests (a full seeded Kalendr database). Steps and timings:
+Done for real on 2026-11-12 against the local PostgreSQL 18.6 container used by the browser tests (a full seeded Khanect Kalendr database). Steps and timings:
 
 1. Dump the source database in custom format (0.18 s, 228 KB):
    ```bash

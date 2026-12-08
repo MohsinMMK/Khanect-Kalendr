@@ -6,7 +6,7 @@ export interface EmailVerificationEmailProps {
 }
 
 export function subject(): string {
-  return "Verify your Kalendr owner account";
+  return "Verify your Khanect Kalendr owner account";
 }
 
 export default function EmailVerificationEmail({ url }: EmailVerificationEmailProps) {

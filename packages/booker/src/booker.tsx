@@ -9,7 +9,7 @@ import { emitBookerEvent, type BookerEventHandler } from "./events";
 export interface BookerProps {
   /** The business's link name, the part after /book/ in its booking page address. */
   clinicSlug: string;
-  /** Where Kalendr runs, for example `https://book.example.com`. Defaults to the page's own origin. */
+  /** Where Khanect Kalendr runs, for example `https://book.example.com`. Defaults to the page's own origin. */
   baseUrl?: string;
   /** Start on one service instead of the list. */
   serviceId?: string;

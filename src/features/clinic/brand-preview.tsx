@@ -59,7 +59,7 @@ export function BrandPreview({
         </div>
         <Button size="sm" tabIndex={-1}>Choose a time</Button>
       </div>
-      {brand.hideBadge ? null : <p className="border-t px-3 py-1.5 text-muted-foreground text-[10px]">Scheduling by Kalendr.</p>}
+      {brand.hideBadge ? null : <p className="border-t px-3 py-1.5 text-muted-foreground text-[10px]">Scheduling by Khanect Kalendr.</p>}
     </div>
   );
 }

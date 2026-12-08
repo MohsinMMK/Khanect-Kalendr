@@ -85,8 +85,8 @@ describeScratch("calendar entry wording (feature 50)", () => {
     await updateSelection(staff, selection!.id, { writesHere: true, version: selection!.version });
     await drain();
 
-    const saved = await patch({ customerTitle: "{service} with {person} (Kalendr)", staffTitle: "{customer}: {service}, {length}", description: "Welcome, {customer_first_name}; see you at {branch}.", hideNotes: false, hideDetails: false });
-    expect(saved.calendarEntry).toMatchObject({ customerTitle: "{service} with {person} (Kalendr)" });
+    const saved = await patch({ customerTitle: "{service} with {person} (Khanect Kalendr)", staffTitle: "{customer}: {service}, {length}", description: "Welcome, {customer_first_name}; see you at {branch}.", hideNotes: false, hideDetails: false });
+    expect(saved.calendarEntry).toMatchObject({ customerTitle: "{service} with {person} (Khanect Kalendr)" });
     const start = startIn(21, 10);
     const made = await createAppointment(fixture.bookingInput(start, plusMinutes(start, 30), "w@acme-corp.in", { firstName: "Anna, Maria", lastName: "O'Neil; Jr 🎉" }), randomUUID(), randomUUID().replaceAll("-", ""));
     await drain();
@@ -94,7 +94,7 @@ describeScratch("calendar entry wording (feature 50)", () => {
     // The customer's invite, as the email adapter attached it.
     const confirmation = email.sent.find((message) => message.attachments?.some((file) => file.filename === "appointment.ics"));
     const ics = String(confirmation!.attachments![0]!.content);
-    expect(ics).toContain("SUMMARY:Wording Service with Wording (Kalendr)");
+    expect(ics).toContain("SUMMARY:Wording Service with Wording (Khanect Kalendr)");
     expect(ics).toMatch(/DESCRIPTION:Welcome\\, Anna\\, Maria\; see you at/);
     // The staff calendar got the staff title, with the name's comma left as typed (the provider escapes its own text).
     const [link] = await fixture.owner<{ event_id: string }[]>`select event_id from appointment_event_links where tenant_id = ${fixture.tenantId} and appointment_id = ${made.appointmentId} and status = 'active'`;
@@ -103,7 +103,7 @@ describeScratch("calendar entry wording (feature 50)", () => {
 
     // The same invite from the web route's helper, and an unset service keeps the usual wording.
     const viaRoute = await customerInviteEntry(fixture.tenantId, made.appointmentId);
-    expect(viaRoute?.title).toBe("Wording Service with Wording (Kalendr)");
+    expect(viaRoute?.title).toBe("Wording Service with Wording (Khanect Kalendr)");
     const plain = createAppointmentCalendar({ appointmentId: made.appointmentId, version: 1, status: "booked", startsAt: start, endsAt: plusMinutes(start, 30), clinicName: "Glow, Salon; 1", clinicPhone: "1", serviceName: "Cut", practitionerName: "P", locationName: "", locationAddress: "", locationCity: "" });
     expect(plain).toContain("SUMMARY:Cut · Glow\\, Salon\; 1");
   });

@@ -14,7 +14,7 @@ disclose it, and do not access, change or delete data that is not yours while te
 
 Only the current `main` branch, and the release built from it, receive security fixes.
 
-## How Kalendr is secured
+## How Khanect Kalendr is secured
 
 The controls in place, and the ones each deployment must add, are described in
 [docs/SECURITY.md](docs/SECURITY.md). Incident handling is in

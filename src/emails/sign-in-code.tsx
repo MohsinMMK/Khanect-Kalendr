@@ -13,7 +13,7 @@ export interface SignInCodeEmailProps {
 }
 
 export function subject({ code, purpose }: SignInCodeEmailProps): string {
-  if (purpose === "sign_up") return `${code} is your Kalendr code`;
+  if (purpose === "sign_up") return `${code} is your Khanect Kalendr code`;
   return purpose === "booking_change" ? `${code} is your verification code` : `${code} is your sign-in code`;
 }
 
@@ -21,7 +21,7 @@ export default function SignInCodeEmail({ code, brand = kalendrBrand, purpose = 
   return (
     <EmailLayout brand={brand} preview={`Your sign-in code is ${code}`}>
       <Title>{purpose === "sign_up" ? "Confirm your email" : purpose === "booking_change" ? "Your verification code" : "Your sign-in code"}</Title>
-      <Paragraph>{purpose === "sign_up" ? "Enter this code to create your Kalendr account." : purpose === "booking_change" ? "Enter this code to change your booking." : "Enter this code to see your bookings."} It works for 10 minutes.</Paragraph>
+      <Paragraph>{purpose === "sign_up" ? "Enter this code to create your Khanect Kalendr account." : purpose === "booking_change" ? "Enter this code to change your booking." : "Enter this code to see your bookings."} It works for 10 minutes.</Paragraph>
       <Text style={styles.code}>{code}</Text>
       <Paragraph>If you didn&apos;t ask for it, you can ignore this email. Nobody can sign in without the code.</Paragraph>
     </EmailLayout>

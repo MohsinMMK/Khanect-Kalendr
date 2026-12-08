@@ -27,7 +27,7 @@ export interface StaffBrand {
   notes: string[];
   logoUrl: string | null;
   coverUrl: string | null;
-  /** Whether this plan may hide the Kalendr badge. */
+  /** Whether this plan may hide the Khanect Kalendr badge. */
   canHideBadge: boolean;
 }
 
@@ -79,7 +79,7 @@ export async function saveBrand(context: StaffContext, input: BrandSettings): Pr
   return loadStaffBrand(context);
 }
 
-/** The brand public pages outside the catalog use (manage, offer, pay, portal), by business id. Never throws: a page keeps Kalendr's look if this fails. */
+/** The brand public pages outside the catalog use (manage, offer, pay, portal), by business id. Never throws: a page keeps Khanect Kalendr's look if this fails. */
 export async function loadPublicBrand(tenantId: string): Promise<BrandSettings | undefined> {
   try {
     return await withTenant(tenantId, async (transaction) => {

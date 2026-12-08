@@ -148,7 +148,7 @@ export function WebsiteConnectionWorkspace({ onBack }: { onBack: () => void }) {
     </Button>
     <div>
       <h3 ref={headingRef} tabIndex={-1} className="font-heading text-base font-semibold outline-none">{step === "choose" ? "Connect a website" : step === "configure" ? `Configure ${method?.title.toLowerCase() ?? "website setup"}` : step === "install" ? "Install and test" : step === "review" ? "Review website setup" : step === "remove" ? "Remove website setup" : "Website setup recorded"}</h3>
-      <p className="mt-1 text-sm text-muted-foreground">{step === "choose" ? "Choose the way a website will open booking. A saved setup is a plan in this browser until the website code and deployment settings are installed and tested." : step === "result" ? "The browser preview records setup choices; it cannot connect or verify an external website." : "Keep the website origin separate from the Kalendr booking origin. External installation and any frame approval happen outside this preview."}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{step === "choose" ? "Choose the way a website will open booking. A saved setup is a plan in this browser until the website code and deployment settings are installed and tested." : step === "result" ? "The browser preview records setup choices; it cannot connect or verify an external website." : "Keep the website origin separate from the Khanect Kalendr booking origin. External installation and any frame approval happen outside this preview."}</p>
     </div>
     {progress ? (
       <Progress value={(progress.index / 4) * 100} aria-label="Website setup progress">
@@ -214,9 +214,9 @@ export function WebsiteConnectionWorkspace({ onBack }: { onBack: () => void }) {
           <div className="flex flex-col gap-2">
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField label="Setup name" value={draft.name} onChange={(event) => update("name", event.target.value)} maxLength={80} placeholder={`Main ${t.business} website`} />
-              <TextField label="Kalendr booking origin" value={draft.bookingOriginInput} onChange={(event) => update("bookingOriginInput", event.target.value)} placeholder={`https://booking.${domain}.example`} inputMode="url" />
+              <TextField label="Khanect Kalendr booking origin" value={draft.bookingOriginInput} onChange={(event) => update("bookingOriginInput", event.target.value)} placeholder={`https://booking.${domain}.example`} inputMode="url" />
             </div>
-            <p className="text-xs text-muted-foreground">This app is currently served from {appOrigin || "this browser origin"}. Use your verified deployed Kalendr origin for website code; a localhost URL works only for local tests.</p>
+            <p className="text-xs text-muted-foreground">This app is currently served from {appOrigin || "this browser origin"}. Use your verified deployed Khanect Kalendr origin for website code; a localhost URL works only for local tests.</p>
           </div>
           <TextareaField
             label={`${t.Business} website origins, one per line`}
@@ -224,7 +224,7 @@ export function WebsiteConnectionWorkspace({ onBack }: { onBack: () => void }) {
             onChange={(event) => update("websiteOriginsInput", event.target.value)}
             rows={3}
             placeholder={`https://www.${domain}.example`}
-            hint="Use exact HTTPS origins without paths or wildcards. For iframe and popup, an operator must separately approve these in Kalendr frame-ancestor settings. Localhost HTTP is accepted only in development."
+            hint="Use exact HTTPS origins without paths or wildcards. For iframe and popup, an operator must separately approve these in Khanect Kalendr frame-ancestor settings. Localhost HTTP is accepted only in development."
           />
           {draft.method === "link" || draft.method === "popup" ? <TextField label="Button label" fieldClassName="max-w-md" value={draft.buttonLabel} onChange={(event) => update("buttonLabel", event.target.value)} maxLength={80} /> : null}
           {draft.method === "iframe" ? <TextField label="Minimum iframe height (px)" fieldClassName="max-w-xs" type="number" min={600} max={1600} value={draft.iframeHeightInput} onChange={(event) => update("iframeHeightInput", event.target.value)} /> : null}
@@ -267,7 +267,7 @@ export function WebsiteConnectionWorkspace({ onBack }: { onBack: () => void }) {
         <Frame>
           <FrameHeader>
             <h4 className="text-sm font-semibold">Test the booking flow</h4>
-            <FrameDescription className="text-xs">The local preview opens this app’s real booking page. The configured Kalendr origin in the code above has not been verified here.</FrameDescription>
+            <FrameDescription className="text-xs">The local preview opens this app’s real booking page. The configured Khanect Kalendr origin in the code above has not been verified here.</FrameDescription>
           </FrameHeader>
           <FramePanel className="flex flex-col gap-3">
             <div className="flex flex-wrap gap-2">
@@ -291,7 +291,7 @@ export function WebsiteConnectionWorkspace({ onBack }: { onBack: () => void }) {
             <ol className="mt-2 flex list-decimal flex-col gap-2 ps-5 text-sm text-muted-foreground">
               {setup.method === "link" ? <>
                 <li>Add the link to the website navigation or booking button.</li>
-                <li>Open it from the real website on desktop and mobile; confirm the deployed Kalendr origin serves the {t.business} booking page.</li>
+                <li>Open it from the real website on desktop and mobile; confirm the deployed Khanect Kalendr origin serves the {t.business} booking page.</li>
               </> : setup.method === "api" ? <>
                 <li>Use a backend route on your website. Pass current location and service IDs, then offer only returned slots.</li>
                 <li>Collect the required {t.customer} fields and privacy consent; submit a chosen slot with an Idempotency-Key reused for retries.</li>
@@ -314,13 +314,13 @@ export function WebsiteConnectionWorkspace({ onBack }: { onBack: () => void }) {
     {step === "review" && setup ? (
       <Frame>
         <FrameHeader>
-          <FrameDescription className="text-xs">Saving records this setup in the current browser session only. It does not update the {t.business} website, a deployment origin allowlist, or Kalendr’s production database.</FrameDescription>
+          <FrameDescription className="text-xs">Saving records this setup in the current browser session only. It does not update the {t.business} website, a deployment origin allowlist, or Khanect Kalendr’s production database.</FrameDescription>
         </FrameHeader>
         <FramePanel className="py-1">
           <dl className="flex flex-col divide-y text-sm">
             <div className="grid gap-0.5 py-2.5 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4"><dt className="text-muted-foreground">Setup</dt><dd className="font-medium">{setup.name} · {methods.find((item) => item.id === setup.method)?.title}</dd></div>
             <div className="grid gap-0.5 py-2.5 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4"><dt className="text-muted-foreground">Website origins</dt><dd className="break-all font-medium">{setup.websiteOrigins.join(", ")}</dd></div>
-            <div className="grid gap-0.5 py-2.5 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4"><dt className="text-muted-foreground">Kalendr booking origin</dt><dd className="break-all font-medium">{setup.bookingOrigin}</dd></div>
+            <div className="grid gap-0.5 py-2.5 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4"><dt className="text-muted-foreground">Khanect Kalendr booking origin</dt><dd className="break-all font-medium">{setup.bookingOrigin}</dd></div>
             <div className="grid gap-0.5 py-2.5 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4"><dt className="text-muted-foreground">Installation</dt><dd className="font-medium">Code provided · External installation and test still required</dd></div>
           </dl>
         </FramePanel>

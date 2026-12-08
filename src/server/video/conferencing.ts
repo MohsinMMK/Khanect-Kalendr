@@ -1,7 +1,7 @@
 /**
  * Where a video booking happens, decided in one place for the web app, the planner and the calendar worker.
  *
- * The order is: the service's choice, else the staff member's own default, else Kalendr video. Google Meet and Teams
+ * The order is: the service's choice, else the staff member's own default, else Khanect Kalendr video. Google Meet and Teams
  * only work when that person's bookings are written into a Google or Microsoft calendar, because the meeting is made by
  * writing the event. The answer is stored on the booking the first time, and the meeting link is made once and kept.
  *
@@ -28,8 +28,8 @@ export function canHost(app: MeetingApp, calendar: WriteCalendar): boolean {
 }
 
 /**
- * What to use when `wanted` is asked for. A meeting app the person cannot host falls back to Kalendr video; with
- * Kalendr video switched off, to the meeting app their calendar does support, else no link.
+ * What to use when `wanted` is asked for. A meeting app the person cannot host falls back to Khanect Kalendr video; with
+ * Khanect Kalendr video switched off, to the meeting app their calendar does support, else no link.
  */
 export function usableApp(wanted: ConferencingApp, calendar: WriteCalendar, kalendrVideo: boolean): ConferencingApp {
   if (wanted === "none") return "none";
@@ -82,7 +82,7 @@ export async function resolveMeeting(run: Runner, tenantId: string, appointmentI
     if (!isMeetingApp(stored) || canHost(stored, calendar)) return { deliveryMode, provider: stored, url };
     next = usableApp(stored, calendar, kalendrVideo);
   } else {
-    // A booking that already has a Kalendr room (made before this choice existed) stays there.
+    // A booking that already has a Khanect Kalendr room (made before this choice existed) stays there.
     next = row.has_room === true ? "kalendr_video" : usableApp(appOf(row.service_app) ?? appOf(row.person_app) ?? SYSTEM_CONFERENCING, calendar, kalendrVideo);
   }
   await run(sql`update appointments set meeting_provider = ${next} where tenant_id = ${tenantId} and id = ${appointmentId} and meeting_url is null`);
@@ -90,7 +90,7 @@ export async function resolveMeeting(run: Runner, tenantId: string, appointmentI
 }
 
 /**
- * Services that can be offered as a video visit while Kalendr video is switched off: ones set to "no video link" (the
+ * Services that can be offered as a video visit while Khanect Kalendr video is switched off: ones set to "no video link" (the
  * business sends its own), and ones where somebody who does them can host the chosen Meet or Teams meeting.
  */
 export async function meetingServiceIds(run: Runner, tenantId: string): Promise<Set<string>> {

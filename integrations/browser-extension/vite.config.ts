@@ -9,7 +9,7 @@ const root = import.meta.dirname;
 const packageJson = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")) as { version: string };
 
 /**
- * KALENDR_ORIGIN is the one Kalendr address this build may talk to: it is baked into the code and is the manifest's only
+ * KALENDR_ORIGIN is the one Khanect Kalendr address this build may talk to: it is baked into the code and is the manifest's only
  * host permission. Without it the build is a check build for localhost and cannot be packaged for a store.
  */
 const origin = (process.env.KALENDR_ORIGIN ?? "http://localhost:3000").replace(/\/$/, "");

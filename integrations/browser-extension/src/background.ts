@@ -4,7 +4,7 @@ import { handle, requestSchema, toFailure } from "./lib/messages";
 import { chromeStore } from "./lib/store";
 
 /**
- * The background worker: the only place that talks to Kalendr or holds a token. The popup sends it a request and shows the
+ * The background worker: the only place that talks to Khanect Kalendr or holds a token. The popup sends it a request and shows the
  * answer. It reads no page, injects nothing, and listens only to messages from this extension's own pages.
  */
 

@@ -51,7 +51,7 @@ export function TrackingPanel() {
   const field = (name: keyof TrackingSettings) => form.register(name, { setValueAs: blank });
   return (
     <form noValidate onSubmit={(event) => { void form.handleSubmit(submit)(event); }} className="flex flex-col gap-4">
-      <p className="text-muted-foreground text-sm">Enter your ids. Kalendr adds the official snippet on your booking pages only, after the visitor allows analytics cookies. Nothing loads for visitors who say no, and Kalendr sends the providers no names, emails or phone numbers. Providers read the page address as usual, so keep personal details out of the links you share.</p>
+      <p className="text-muted-foreground text-sm">Enter your ids. Khanect Kalendr adds the official snippet on your booking pages only, after the visitor allows analytics cookies. Nothing loads for visitors who say no, and Khanect Kalendr sends the providers no names, emails or phone numbers. Providers read the page address as usual, so keep personal details out of the links you share.</p>
       <TextField label="Google Analytics" optional placeholder="G-ABC123XYZ" autoCapitalize="characters" spellCheck={false} error={errors.googleAnalyticsId?.message} {...field("googleAnalyticsId")} />
       <TextField label="Google Tag Manager" optional placeholder="GTM-ABC123" autoCapitalize="characters" spellCheck={false} error={errors.tagManagerId?.message} {...field("tagManagerId")} />
       <TextField label="Meta (Facebook) pixel" optional placeholder="123456789012345" inputMode="numeric" spellCheck={false} error={errors.metaPixelId?.message} {...field("metaPixelId")} />

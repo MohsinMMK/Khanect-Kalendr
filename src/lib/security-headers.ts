@@ -62,7 +62,7 @@ export function isPaymentPath(pathname: string): boolean {
   return ["/book", "/manage", "/pay", "/l", "/portal/visits"].some((root) => pathname === root || pathname.startsWith(`${root}/`)) || /^\/b\/[^/]+\/with\//.test(pathname);
 }
 
-/** Settings, where an owner pays Kalendr for a plan: Razorpay's checkout opens there (feature 14). */
+/** Settings, where an owner pays Khanect Kalendr for a plan: Razorpay's checkout opens there (feature 14). */
 export function isBillingPath(pathname: string): boolean {
   return pathname === "/settings" || pathname.startsWith("/settings/");
 }
@@ -125,7 +125,7 @@ function errorReportingOrigins(): string[] {
 }
 
 /**
- * Who may frame public booking: this site, the operator's own list (KALENDR_BOOKING_FRAME_ANCESTORS, for Kalendr's
+ * Who may frame public booking: this site, the operator's own list (KALENDR_BOOKING_FRAME_ANCESTORS, for Khanect Kalendr's
  * demo pages), and the sites this business saved in Settings (`tenant_embed_origins`, feature 13), which the proxy
  * passes in as `businessOrigins`. Anything else is refused by the browser. Saved origins are checked again here, so a
  * bad row can never put anything but an https origin into the header.

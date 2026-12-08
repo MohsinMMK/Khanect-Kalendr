@@ -90,7 +90,7 @@ describe("routes that take secrets refuse every support session", () => {
 function context(overrides: Partial<StaffContext>): StaffContext {
   return {
     tenantId: "tenant", clinicSlug: "lotus", clinicName: "Lotus", role: "owner", permissions: [...permissionKeys],
-    membershipId: null, userId: "operator", userName: "Kalendr support", userEmail: "support@kalendr.invalid", preview: false, ...overrides,
+    membershipId: null, userId: "operator", userName: "Khanect Kalendr support", userEmail: "support@kalendr.invalid", preview: false, ...overrides,
   };
 }
 const banner = (writeAccess: boolean) => ({ sessionId: "session", endsAt: new Date(Date.now() + 600_000).toISOString(), writeAccess, businessName: "Lotus" });

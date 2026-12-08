@@ -1,10 +1,10 @@
-# Kalendr architecture decision record
+# Khanect Kalendr architecture decision record
 
 Status: accepted foundation, 31 August 2026.
 
 ## Decision
 
-Kalendr starts as a portable TypeScript modular monolith: a Next.js 16.3.3 Node
+Khanect Kalendr starts as a portable TypeScript modular monolith: a Next.js 16.3.3 Node
 web/API process, a separate worker built from the same image, and PostgreSQL
 18.6 as the scheduling authority. The checked-in runtime uses React 19.2.8,
 Better Auth 1.7.2, Drizzle ORM 0.45.2, Zod 4.5.4, and Node 24 LTS in production.
@@ -63,7 +63,7 @@ Migration `drizzle/0039_privacy_centre.sql` (number may change at merge). All fi
 
 ## Business profiles and booking forms
 
-Kalendr serves any appointment-led business. Each `tenants` row carries a
+Khanect Kalendr serves any appointment-led business. Each `tenants` row carries a
 `business_type` (default `healthcare`, so older clinics are unchanged), plus
 `terminology` and `features` overrides (migration `0009_business_profiles`).
 `resolveBusinessProfile` in `src/lib/terminology.ts` merges the preset from
@@ -182,13 +182,13 @@ Staff connect their own Google, Outlook or Apple calendars (migration `0031_cale
 | `calendar_connections` | One linked account per staff member (membership). The login is sealed (purpose `calendar.credentials`) with a `key_version`, and re-encrypted by the storage job. Status `pending`, `active`, `needs_reconnect` or `disconnecting`. |
 | `calendar_selections` | One calendar of an account: blocks availability yes/no, writes here yes/no (one per person), the sync token, the watch channel and its expiry. |
 | `external_busy` | Start, end and event id of busy time, per staff member. No titles. Unique per calendar and event id. |
-| `appointment_event_links` | The event Kalendr wrote for an appointment: event id, etag, the fingerprint and times it pushed. |
+| `appointment_event_links` | The event Khanect Kalendr wrote for an appointment: event id, etag, the fingerprint and times it pushed. |
 | `calendar_conflicts` | "Needs a person": a linked event moved or deleted outside. One open item per appointment and calendar. |
 | `calendar_webhook_events`, `calendar_feed_tokens`, `calendar_business_settings` | Webhook dedupe; the private `.ics` feed token (hash only); the business's event-text setting. |
 
-A staff member and a practitioner are joined through `practitioners.auth_user_id = memberships.user_id`; staff with no practitioner row simply have no bookable time to protect. The availability query and the booking commit check (`src/server/appointment-repository.ts`) subtract `external_busy` through `externalBusyClash` in `src/server/external-busy.ts`, ignoring calendars not ticked, connections that need reconnecting, and events Kalendr wrote itself. Providers are reached only by the worker (`src/worker/calendar/`), by the OAuth callback's code exchange and by the Apple connect check (the person waits to learn whether the password works). Adapters live in `src/server/calendars/`; `CALENDAR_PROVIDER_MODE=fake` swaps them for in-memory ones.
+A staff member and a practitioner are joined through `practitioners.auth_user_id = memberships.user_id`; staff with no practitioner row simply have no bookable time to protect. The availability query and the booking commit check (`src/server/appointment-repository.ts`) subtract `external_busy` through `externalBusyClash` in `src/server/external-busy.ts`, ignoring calendars not ticked, connections that need reconnecting, and events Khanect Kalendr wrote itself. Providers are reached only by the worker (`src/worker/calendar/`), by the OAuth callback's code exchange and by the Apple connect check (the person waits to learn whether the password works). Adapters live in `src/server/calendars/`; `CALENDAR_PROVIDER_MODE=fake` swaps them for in-memory ones.
 
-**Meet and Teams (migration `0086_conferencing`, columns only).** `services.conferencing` and `memberships.default_conferencing` hold the choice (`google_meet`, `microsoft_teams`, `kalendr_video`, `none`; empty falls to the next level: service, then person, then Kalendr video). `appointments.meeting_provider` freezes it per booking and `appointments.meeting_url` holds the Meet or Teams address. `calendar_feed_tokens.hide_names` leaves customer names out of one person's feed. `resolveMeeting` (`src/server/video/conferencing.ts`) is the only place that decides: a meeting app needs the practitioner's write calendar to be of that kind, otherwise Kalendr video, or with that off the app the calendar does support, or no link. A stored choice never follows later setting changes, and a stored link is kept for the booking's life.
+**Meet and Teams (migration `0086_conferencing`, columns only).** `services.conferencing` and `memberships.default_conferencing` hold the choice (`google_meet`, `microsoft_teams`, `kalendr_video`, `none`; empty falls to the next level: service, then person, then Khanect Kalendr video). `appointments.meeting_provider` freezes it per booking and `appointments.meeting_url` holds the Meet or Teams address. `calendar_feed_tokens.hide_names` leaves customer names out of one person's feed. `resolveMeeting` (`src/server/video/conferencing.ts`) is the only place that decides: a meeting app needs the practitioner's write calendar to be of that kind, otherwise Khanect Kalendr video, or with that off the app the calendar does support, or no link. A stored choice never follows later setting changes, and a stored link is kept for the booking's life.
 
 ## Jobs, providers, and integrations
 
@@ -249,10 +249,10 @@ Calendar rollout is staged:
   and periodic reconciliation because notifications are not guaranteed.
 - Microsoft Graph uses `transactionId`, `getSchedule`, delta links, validated
   `clientState`, renewable subscriptions, and periodic reconciliation.
-- Kalendr remains authoritative. External busy blocks affect availability;
-  external edits do not silently reschedule a Kalendr appointment.
+- Khanect Kalendr remains authoritative. External busy blocks affect availability;
+  external edits do not silently reschedule a Khanect Kalendr appointment.
 
-Optional deposits use Stripe Checkout/PaymentIntents with an expiring Kalendr hold.
+Optional deposits use Stripe Checkout/PaymentIntents with an expiring Khanect Kalendr hold.
 Confirm payment only from a signature-verified webhook, dedupe provider event
 IDs, and retrieve current provider state when delivery order is uncertain. A
 late successful payment after hold expiry must be refunded rather than
@@ -413,7 +413,7 @@ Migration `0048_platform_admin (and 0049_subscription_billing)` adds `platform_a
 
 ## Plans and subscription billing (feature 14)
 
-Tables (migration 0049): `plans` (global, readable by all), `tenant_subscriptions` (one row per business: plan, status, provider ids, trial and period dates, pending plan, `past_due_since`, overage mode, GSTIN, `usage_alerts_sent`, `version`), `billing_events` (provider webhook events, insert-only, deduped by provider and event id), `usage_counters` (per month and metric), `platform_invoices` (Kalendr's tax invoices, immutable, gapless numbers from `platform_invoice_counter`). All except `plans` have forced row-level security on `app.tenant_id`. Cross-business lookups go through definer functions that return ids only. Pure rules: `src/lib/entitlements.ts`, `src/lib/billing-rules.ts`. Server: `src/server/entitlements.ts`, `src/server/billing/*`. Worker: `src/worker/plan-gate.ts`, `billing-jobs.ts`, `handlers/billing.ts`. See `docs/subscription-billing.md`.
+Tables (migration 0049): `plans` (global, readable by all), `tenant_subscriptions` (one row per business: plan, status, provider ids, trial and period dates, pending plan, `past_due_since`, overage mode, GSTIN, `usage_alerts_sent`, `version`), `billing_events` (provider webhook events, insert-only, deduped by provider and event id), `usage_counters` (per month and metric), `platform_invoices` (Khanect Kalendr's tax invoices, immutable, gapless numbers from `platform_invoice_counter`). All except `plans` have forced row-level security on `app.tenant_id`. Cross-business lookups go through definer functions that return ids only. Pure rules: `src/lib/entitlements.ts`, `src/lib/billing-rules.ts`. Server: `src/server/entitlements.ts`, `src/server/billing/*`. Worker: `src/worker/plan-gate.ts`, `billing-jobs.ts`, `handlers/billing.ts`. See `docs/subscription-billing.md`.
 
 ## Approval, cancel policy and bookings list (features 41 to 43)
 
@@ -435,7 +435,7 @@ Migration `0063_embeds` adds `tracking_settings`, `booking_short_links` and afte
 New tables, all with forced row-level security and the `tenant_isolation` policy: `blocklist_entries` (keyed hashes only), `booking_reports`, `special_links` (token hash only), `combined_links`, `service_templates`. New columns: `appointments.spam_state`, `special_link_id`, `group_ref`; `services.template_id`, `template_version` and the calendar wording columns; `tenants.reply_to_email`, `reply_to_verified_at`. New function `kalendr_resolve_special_link(text)` (security definer, ids only, runtime may execute). Details and limits: `docs/scheduling-trust-and-wording.md`.
 ## Branding and own web address (feature 13)
 
-Migration `0055_branding_domains`: `tenants.brand`, new columns on `tenant_domains` (`last_checked_at`, `last_result`, `check_until`, `missing_since`), the table `tenant_embed_origins` (forced RLS, composite unique, shape check), and the definer functions `kalendr_domain_lookup`, `kalendr_embed_origins`, `kalendr_claim_hostname` and the worker-only `kalendr_domain_tenants`. `src/proxy.ts` (Node runtime in Next 16) resolves a host that is not Kalendr's own through `src/server/host-lookup.ts` (own small pool, bounded cache) and rewrites to that business's public pages, or answers 404. Pure rules: `src/lib/brand-theme.ts`, `src/lib/domain-rules.ts`, `src/lib/host-routing.ts`. Server: `src/server/brand.ts`, `src/server/domains/*`. Worker: `src/worker/domain-jobs.ts`. See `docs/branding-and-address.md`.
+Migration `0055_branding_domains`: `tenants.brand`, new columns on `tenant_domains` (`last_checked_at`, `last_result`, `check_until`, `missing_since`), the table `tenant_embed_origins` (forced RLS, composite unique, shape check), and the definer functions `kalendr_domain_lookup`, `kalendr_embed_origins`, `kalendr_claim_hostname` and the worker-only `kalendr_domain_tenants`. `src/proxy.ts` (Node runtime in Next 16) resolves a host that is not Khanect Kalendr's own through `src/server/host-lookup.ts` (own small pool, bounded cache) and rewrites to that business's public pages, or answers 404. Pure rules: `src/lib/brand-theme.ts`, `src/lib/domain-rules.ts`, `src/lib/host-routing.ts`. Server: `src/server/brand.ts`, `src/server/domains/*`. Worker: `src/worker/domain-jobs.ts`. See `docs/branding-and-address.md`.
 
 ## Onboarding 2.0 (feature 11)
 

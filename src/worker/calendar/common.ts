@@ -122,7 +122,7 @@ export function openSession(
 
 /**
  * The login no longer works. The connection waits for the person to reconnect, the busy time it
- * saved is forgotten (availability goes back to Kalendr's own data), and they are told once.
+ * saved is forgotten (availability goes back to Khanect Kalendr's own data), and they are told once.
  */
 export async function markNeedsReconnect(tenantDb: TenantDb, tenantId: string, connection: ConnectionRow): Promise<void> {
   const changed = await tenantDb`

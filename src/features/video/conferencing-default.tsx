@@ -22,7 +22,7 @@ export function ConferencingDefault({ preview = false }: { preview?: boolean }) 
     <ConferencingSelect
       id="conferencing-default"
       label="Default video app"
-      unsetLabel="Not chosen (Kalendr video)"
+      unsetLabel="Not chosen (Khanect Kalendr video)"
       hint={`Used for your video ${t.appointments} when the ${t.service} has no app of its own. Google Meet and Teams links are made in the calendar your bookings are written to.`}
       blockUnavailable
     />

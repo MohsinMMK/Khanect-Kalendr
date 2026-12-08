@@ -90,7 +90,7 @@ export function DeviceScreen({ businessName, personName }: { businessName: strin
         {step.name === "review" ? (
           <>
             <CardPanel className="flex flex-col gap-4">
-              <p className="text-sm"><strong>{step.consent.clientName}</strong> wants to use your Kalendr account. {step.consent.clientDescription}</p>
+              <p className="text-sm"><strong>{step.consent.clientName}</strong> wants to use your Khanect Kalendr account. {step.consent.clientDescription}</p>
               <section aria-labelledby="may-title" className="flex flex-col gap-2">
                 <h2 id="may-title" className="font-medium text-sm">It will be able to</h2>
                 <ul className="flex flex-col divide-y rounded-lg border">

@@ -13,7 +13,7 @@ describe("public owner registration deployment gate", () => {
     vi.stubEnv("KALENDR_ALLOW_CLINIC_REGISTRATION", "");
     vi.stubEnv("BETTER_AUTH_REQUIRE_EMAIL_VERIFICATION", "true");
     vi.stubEnv("RESEND_API_KEY", "test-provider-key");
-    vi.stubEnv("EMAIL_FROM", "Kalendr <kalendr@example.com>");
+    vi.stubEnv("EMAIL_FROM", "Khanect Kalendr <kalendr@example.com>");
   });
   afterEach(() => vi.unstubAllEnvs());
 

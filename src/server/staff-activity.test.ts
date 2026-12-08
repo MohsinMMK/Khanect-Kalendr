@@ -65,11 +65,11 @@ describe("describeActivity", () => {
     expect(describeActivity("something.new", {})).toEqual({ summary: "something.new", changes: [] });
   });
 
-  it("words Kalendr support sessions and pauses for the business owner", () => {
-    expect(describeActivity("support.session.started", { write: false }).summary).toBe("Kalendr support started a session (read-only)");
-    expect(describeActivity("support.session.started", { write: true }).summary).toBe("Kalendr support started a session (changes allowed)");
-    expect(describeActivity("support.session.ended", {}).summary).toBe("Kalendr support ended a session");
-    expect(describeActivity("support.business.paused", {}).summary).toBe("Kalendr support paused this business");
-    expect(describeActivity("support.business.resumed", {}).summary).toBe("Kalendr support resumed this business");
+  it("words Khanect Kalendr support sessions and pauses for the business owner", () => {
+    expect(describeActivity("support.session.started", { write: false }).summary).toBe("Khanect Kalendr support started a session (read-only)");
+    expect(describeActivity("support.session.started", { write: true }).summary).toBe("Khanect Kalendr support started a session (changes allowed)");
+    expect(describeActivity("support.session.ended", {}).summary).toBe("Khanect Kalendr support ended a session");
+    expect(describeActivity("support.business.paused", {}).summary).toBe("Khanect Kalendr support paused this business");
+    expect(describeActivity("support.business.resumed", {}).summary).toBe("Khanect Kalendr support resumed this business");
   });
 });

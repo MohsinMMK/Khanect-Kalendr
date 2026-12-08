@@ -32,7 +32,7 @@ const parseApp = (value: unknown): ConferencingApp | null => {
 };
 
 const kalendrOption = (): ConferencingOption => videoMode() === "off"
-  ? { app: "kalendr_video", available: false, reason: "Kalendr video is not set up for this site." }
+  ? { app: "kalendr_video", available: false, reason: "Khanect Kalendr video is not set up for this site." }
   : { app: "kalendr_video", available: true, reason: null };
 
 /** Which apps work for somebody whose bookings are written to these kinds of calendar. */

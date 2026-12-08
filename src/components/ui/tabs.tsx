@@ -63,7 +63,7 @@ export function TabsList({
         className={cn(
           "absolute bottom-0 left-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) -translate-y-(--active-tab-bottom) transition-[width,translate] duration-200 ease-in-out motion-reduce:transition-none",
           variant === "underline"
-            ? // Kalendr: the chosen tab gets a slightly darker fill instead of an underline; the others stay as they are.
+            ? // Khanect Kalendr: the chosen tab gets a slightly darker fill instead of an underline; the others stay as they are.
               "-z-1 rounded-md bg-foreground/8 dark:bg-foreground/12"
             : cn("-z-1", segmentedControlIndicatorSurfaceClassName),
         )}

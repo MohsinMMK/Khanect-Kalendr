@@ -28,7 +28,7 @@ export const hubspotApp: AppDefinition<HubspotSettings> = {
   key: "hubspot",
   name: "HubSpot",
   tagline: "Keep customers in HubSpot up to date.",
-  description: "When someone books, Kalendr adds or updates them as a contact in HubSpot, matched on email, so your sales and follow-up lists stay current.",
+  description: "When someone books, Khanect Kalendr adds or updates them as a contact in HubSpot, matched on email, so your sales and follow-up lists stay current.",
   category: "crm",
   dataSent: [
     "The customer's email address, always, to match or create the contact.",
@@ -59,7 +59,7 @@ export const hubspotApp: AppDefinition<HubspotSettings> = {
     fields: { email: { enabled: true, target: "email" }, firstName: { enabled: true, target: "firstname" }, lastName: { enabled: false, target: "lastname" }, phone: { enabled: false, target: "phone" } },
   },
   events: ["appointment.created", "appointment.completed"],
-  uninstallNote: "HubSpot does not let Kalendr revoke the token from here. Delete the private app, or its token, in HubSpot to finish.",
+  uninstallNote: "HubSpot does not let Khanect Kalendr revoke the token from here. Delete the private app, or its token, in HubSpot to finish.",
   listensTo: (settings) => settings.events,
   needsCustomer: () => true,
   build({ event, settings, credentials, facts }) {

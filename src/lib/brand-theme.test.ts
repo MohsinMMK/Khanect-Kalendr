@@ -45,7 +45,7 @@ describe("brand theme", () => {
     expect(parseBrand([1, 2])).toEqual(defaultBrand);
   });
 
-  it("turns the accent into the coss variables with readable foreground, and leaves Kalendr's colours alone without one", () => {
+  it("turns the accent into the coss variables with readable foreground, and leaves Khanect Kalendr's colours alone without one", () => {
     const yellow = brandStyle({ accent: "#f5b800", corners: "square", hideBadge: false });
     expect(yellow["--primary"]).toBe("#f5b800");
     expect(yellow["--primary-foreground"]).toBe("#000000");

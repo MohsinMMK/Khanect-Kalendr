@@ -116,7 +116,7 @@ describe("the own web address screen", () => {
 
   it("explains plainly when the deployment has no target, and disables adding", async () => {
     run((call) => (call.url === "/api/staff/domains" ? ok({ configured: false, cnameTarget: null, domains: [] }) : null), <DomainSettingsPanel />);
-    expect(await screen.findByText(/not set up on this Kalendr yet/)).toBeVisible();
+    expect(await screen.findByText(/not set up on this Khanect Kalendr yet/)).toBeVisible();
     expect(screen.getByLabelText("Address")).toBeDisabled();
   });
 

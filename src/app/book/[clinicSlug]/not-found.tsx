@@ -28,12 +28,12 @@ export default function BookingNotFound() {
             <h1>This booking page is unavailable</h1>
           </EmptyTitle>
           <EmptyDescription>
-            Check the link you were given or return to Kalendr.
+            Check the link you were given or return to Khanect Kalendr.
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button size="lg" render={<Link href="/" />}>
-            Return to Kalendr
+            Return to Khanect Kalendr
           </Button>
         </EmptyContent>
       </Empty>

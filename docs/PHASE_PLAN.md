@@ -1,6 +1,6 @@
-# Kalendr delivery plan
+# Khanect Kalendr delivery plan
 
-> Note: Kalendr now serves any appointment-led business, not only clinics (see [PRODUCT.md](../PRODUCT.md) and [KALENDR_PLAN.md](KALENDR_PLAN.md)). This document is kept as history and still describes the clinic-only product.
+> Note: Khanect Kalendr now serves any appointment-led business, not only clinics (see [PRODUCT.md](../PRODUCT.md) and [KALENDR_PLAN.md](KALENDR_PLAN.md)). This document is kept as history and still describes the clinic-only product.
 
 This plan turns the approved product direction into a production-shaped, testable appointment application. The implementation deliberately keeps clinical records, diagnosis, prescriptions, billing, and emergency care outside the scheduling boundary.
 
@@ -14,7 +14,7 @@ This plan turns the approved product direction into a production-shaped, testabl
 
 ## Phase 2 — Product and experience direction
 
-- [x] Establish the Kalendr product contract in `PRODUCT.md`.
+- [x] Establish the Khanect Kalendr product contract in `PRODUCT.md`.
 - [x] Approve the calm, trustworthy, efficient visual direction.
 - [x] Approve the hybrid operations workspace: vertical calendar, prioritized queues, resource visibility, and persistent context.
 - [x] Define accessibility, responsive, copy, interaction, and motion principles.

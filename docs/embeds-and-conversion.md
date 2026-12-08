@@ -6,7 +6,7 @@ How a business gets people to book from its own website, print and social bios, 
 - **Share and embed sheet** (Settings → Website connection, and each service's ⋯ menu): link and QR code, short links with click counts, the embed builder with a live preview, "times for an email", and tracking ids.
 - **`/embed.js`** (`public/embed.js`): inline, popup and floating modes; the older `/kalendr-widget.js` keeps working.
 - **Events** to the host page: `opened`, `service_selected`, `slot_selected`, `booked`, `rescheduled`, `cancelled`, `failed`; ids and times only.
-- **After booking** (per service): Kalendr's confirmation with an optional message and without details, or the business's own thank-you page with the booking id (and, if chosen, service, start and a signed 15-minute summary).
+- **After booking** (per service): Khanect Kalendr's confirmation with an optional message and without details, or the business's own thank-you page with the booking id (and, if chosen, service, start and a signed 15-minute summary).
 - **Pixels**: Google Analytics, Tag Manager, Meta, Plausible; ids only; booking pages only; after consent.
 - **Short links**: `/s/<7 characters>`; visits counted, no address stored.
 

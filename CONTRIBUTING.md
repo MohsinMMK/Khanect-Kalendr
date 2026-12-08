@@ -1,8 +1,8 @@
-# Contributing to Kalendr
+# Contributing to Khanect Kalendr
 
-Thank you for helping. Kalendr is source-available under the terms in [LICENSE](LICENSE);
+Thank you for helping. Khanect Kalendr is source-available under the terms in [LICENSE](LICENSE);
 by opening a pull request you agree that Khanect may use, change and distribute your
-contribution as part of Kalendr under those or any later terms.
+contribution as part of Khanect Kalendr under those or any later terms.
 
 ## Before you start
 

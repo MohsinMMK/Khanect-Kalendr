@@ -66,7 +66,7 @@ export const googleAnalyticsApp: AppDefinition<GaSettings> = {
   settingsSchema,
   defaultSettings: { measurementId: "", events: ["appointment.created"] },
   events,
-  uninstallNote: "Google does not let Kalendr revoke the secret from here. Delete it under Measurement Protocol API secrets in Analytics to finish.",
+  uninstallNote: "Google does not let Khanect Kalendr revoke the secret from here. Delete it under Measurement Protocol API secrets in Analytics to finish.",
   listensTo: (settings) => settings.events,
   build({ event, settings, credentials, facts }) {
     const name = names[event.type as WebhookEventType];

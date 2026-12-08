@@ -1,6 +1,6 @@
 # Platform admin console (feature 15)
 
-The console is how Kalendr's own team answers "why did this customer not get a reminder?", pauses an abusive business, releases a feature to one business first, and looks at a customer's workspace when a customer asks for help. It never shows a customer's name, contact details, a message body or a record's content, except through "View as this business", which is bounded and logged.
+The console is how Khanect Kalendr's own team answers "why did this customer not get a reminder?", pauses an abusive business, releases a feature to one business first, and looks at a customer's workspace when a customer asks for help. It never shows a customer's name, contact details, a message body or a record's content, except through "View as this business", which is bounded and logged.
 
 This file covers the server side (the part that exists in `src/server/admin*`, `src/app/api/admin/*` and migration `0048_platform_admin.sql`). The screens are in `src/app/admin/*`.
 
@@ -16,7 +16,7 @@ The role is checked twice: in the route (`requireAdminCapability`) and inside ev
 
 ## Making the first operator
 
-Operators are ordinary Kalendr users listed in `platform_admins`. The person must already have an account (an invite creates one) and must have an authenticator app or passkey.
+Operators are ordinary Khanect Kalendr users listed in `platform_admins`. The person must already have an account (an invite creates one) and must have an authenticator app or passkey.
 
 ```bash
 KALENDR_SEED_DATABASE_URL=<schema owner connection> node scripts/make-platform-admin.mjs person@example.com super
@@ -51,14 +51,14 @@ Both are optional and validated at startup. The second-factor rule has no switch
 - A 256-bit random token is made by the app; only its SHA-256 is stored. It travels in the cookie `kalendr_support_session` (HttpOnly, SameSite=Strict, Secure in production, Path `/`, Max-Age 1800). The session ends at 30 minutes; the database caps the window and nothing extends it.
 - `getStaffContext` returns a context for that business with role `owner` only when: the cookie resolves to a live session of this operator, the operator is `support` or `super`, and their second factor is fresh. Otherwise the cookie is ignored (an expired session stops working at once; the operator is then treated as the plain, membership-less user they are).
 - **Read-only** sessions carry only `records.view`, `schedule.read` and `audit.view`. `requirePermission` refuses every other permission with `403 read_only_support_session`, and every staff write route also calls `assertNotReadOnlyImpersonation` (a test lists all `src/app/api/staff/**/route.ts` write handlers and fails on any without a guard). **Write** sessions carry the owner set minus `team.manage` and `privacy.manage`.
-- The context's `userName` is "Kalendr support" and its email is a placeholder, so no operator detail lands on the business's rows.
+- The context's `userName` is "Khanect Kalendr support" and its email is a placeholder, so no operator detail lands on the business's rows.
 - `/api/staff/me` (GET) returns `{ role, clinicName, impersonation }` where `impersonation` is `{ sessionId, endsAt, writeAccess, businessName }` or null, for the banner.
 - Each viewed page or API call is recorded through `admin_record_impersonation_view`: path only (the page's `x-pathname`, set in `src/proxy.ts`, or `via <referring page>` for API calls), at most once a minute per path, never blocking.
-- The business sees the session in its own Activity log: "Kalendr support started a session (read-only)" with the reason, and "ended a session", as actor "Kalendr support". Anything an operator changes while viewing as the business shows the same actor, never the operator's name. The activity entries carry `support: true` for these rows.
+- The business sees the session in its own Activity log: "Khanect Kalendr support started a session (read-only)" with the reason, and "ended a session", as actor "Khanect Kalendr support". Anything an operator changes while viewing as the business shows the same actor, never the operator's name. The activity entries carry `support: true` for these rows.
 
 ## Pause
 
-`POST /api/admin/tenants/{id}/pause` `{ paused, reason }`. A paused business has no public page (`/b/…`, `/book/…` show "This page is not taking bookings right now."), no public availability, holds, email codes or bookings (`409 business_paused`). Its staff sign in and work as usual. The business's own Activity log shows "Kalendr support paused the online booking page".
+`POST /api/admin/tenants/{id}/pause` `{ paused, reason }`. A paused business has no public page (`/b/…`, `/book/…` show "This page is not taking bookings right now."), no public availability, holds, email codes or bookings (`409 business_paused`). Its staff sign in and work as usual. The business's own Activity log shows "Khanect Kalendr support paused the online booking page".
 
 ## Feature rollout
 

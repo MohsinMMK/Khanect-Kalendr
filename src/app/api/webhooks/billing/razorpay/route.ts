@@ -11,7 +11,7 @@ const noStore = { "Cache-Control": "no-store" };
 const unauthorized = () => Response.json({ error: { code: "unauthorized" } }, { status: 401, headers: noStore });
 
 /**
- * Razorpay subscription events for Kalendr's own plans (not customer payments). Five steps in order: read the raw
+ * Razorpay subscription events for Khanect Kalendr's own plans (not customer payments). Five steps in order: read the raw
  * body; check the HMAC-SHA256 signature in constant time (401, no detail, when wrong or when no secret is set);
  * find the business and record the event once; queue the worker's job in the same transaction; answer 200 at once.
  */

@@ -3,7 +3,7 @@ import { z } from "zod";
 /**
  * Own web address rules (feature 13), shared by the routes, the worker and the proxy. No database here.
  *
- * The owner adds two DNS records: a CNAME from the address to Kalendr, and a TXT record at `_kalendr-verify.<address>`
+ * The owner adds two DNS records: a CNAME from the address to Khanect Kalendr, and a TXT record at `_kalendr-verify.<address>`
  * holding `kalendr-verify=<token>`. The TXT record sits on its own name because a name that has a CNAME cannot hold
  * any other record. Only the SHA-256 of the token is stored.
  */
@@ -18,7 +18,7 @@ export const maxEmbedOrigins = 20;
 const labelPattern = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/;
 
 export interface HostnameRules {
-  /** Hosts that are Kalendr's own (the app address and the CNAME target). An owner cannot claim these. */
+  /** Hosts that are Khanect Kalendr's own (the app address and the CNAME target). An owner cannot claim these. */
   reservedHosts: readonly string[];
 }
 

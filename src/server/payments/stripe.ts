@@ -1,5 +1,5 @@
 /**
- * Stripe Connect (outside India). The business connects its own Stripe account (OAuth); Kalendr calls
+ * Stripe Connect (outside India). The business connects its own Stripe account (OAuth); Khanect Kalendr calls
  * the API with the platform key and the `Stripe-Account` header, so money settles with the business.
  * Checkout Sessions are the hosted page. One platform webhook receives every connected account's events,
  * told apart by `event.account`. The signature is `t=<time>,v1=<HMAC-SHA256 of "<time>.<raw body>">`.

@@ -10,7 +10,7 @@ import { nestedRow, type ServiceEditorContext } from "./service-editor-tabs";
 import { SettingRow } from "./setting-row";
 
 /**
- * What the customer sees after booking this service (feature 52): Kalendr's confirmation with an optional message of your own
+ * What the customer sees after booking this service (feature 52): Khanect Kalendr's confirmation with an optional message of your own
  * (and optionally without the details), or your own thank-you page. It is `ServiceSetup.afterBooking` and saves with the editor.
  */
 export function ServiceAfterBooking({ form, terms: t }: Pick<ServiceEditorContext, "form" | "terms">) {

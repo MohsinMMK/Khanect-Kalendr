@@ -286,7 +286,7 @@ describeLocal("outgoing webhooks", () => {
     const [endpoint] = await owner<{ consecutive_failures: number }[]>`select consecutive_failures from webhook_endpoints where id = ${ids.get("main")!}`;
     expect(endpoint!.consecutive_failures).toBe(0);
     const testRequest = transport.to(url("main")).at(-1)!;
-    expect(JSON.parse(testRequest.body)).toMatchObject({ type: "webhook.test", data: { message: "This is a test event from Kalendr." } });
+    expect(JSON.parse(testRequest.body)).toMatchObject({ type: "webhook.test", data: { message: "This is a test event from Khanect Kalendr." } });
 
     const original = (await deliveriesFor("main")).find((row) => row.event_type === "appointment.created")!;
     const resent = await resendDelivery(ctxA, original.id as string);

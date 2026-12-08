@@ -79,7 +79,7 @@ function Services({ onSignedOut, say }: { onSignedOut: () => void; say: (text: s
           <input id={searchId} type="search" placeholder="Search services" value={text} onChange={(event) => setText(event.target.value)} />
         </>
       ) : null}
-      {state.data.length === 0 ? <p className="muted">No services are open for booking yet. Add one in Kalendr.</p> : null}
+      {state.data.length === 0 ? <p className="muted">No services are open for booking yet. Add one in Khanect Kalendr.</p> : null}
       {state.data.length > 0 && shown.length === 0 ? <p className="muted">Nothing matches that.</p> : null}
       <ul className="rows" aria-label="Services">
         {shown.map((service) => (
@@ -142,11 +142,11 @@ export function Home({ onDisconnected }: { onDisconnected: () => void }) {
   return (
     <main className="screen home">
       <header className="bar">
-        <h1>{me.phase === "ready" ? me.data.businessName : "Kalendr"}</h1>
+        <h1>{me.phase === "ready" ? me.data.businessName : "Khanect Kalendr"}</h1>
         <ActionMenu label="More" actions={[{ label: "Disconnect this browser", destructive: true, onSelect: () => void disconnect() }]}>⋯</ActionMenu>
       </header>
       {me.phase === "error" ? <Failed error={me.error} retry={retryMe} /> : null}
-      <div role="tablist" aria-label="Kalendr" className="tabs">
+      <div role="tablist" aria-label="Khanect Kalendr" className="tabs">
         <button type="button" role="tab" id="tab-links" aria-selected={tab === "links"} aria-controls="panel-links" onClick={() => setTab("links")}>Booking links</button>
         <button type="button" role="tab" id="tab-today" aria-selected={tab === "today"} aria-controls="panel-today" onClick={() => setTab("today")}>Today</button>
       </div>

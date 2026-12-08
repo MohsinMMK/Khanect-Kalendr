@@ -1,5 +1,5 @@
 /**
- * Every email Kalendr sends, by name, rendered to HTML and plain text. The templates live in
+ * Every email Khanect Kalendr sends, by name, rendered to HTML and plain text. The templates live in
  * src/emails so `pnpm email:dev` can preview them; this file is the only place that renders them.
  *
  * No "server-only" import: the worker renders appointment emails.

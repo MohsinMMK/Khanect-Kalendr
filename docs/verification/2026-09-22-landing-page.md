@@ -1,12 +1,12 @@
 # Landing page upgrade — 22 September 2026
 
-The `/` landing page now demonstrates a connected patient-to-clinic appointment journey, with the selected example date/time retained across booking, clinic schedule, and private appointment views. It preserves Kalendr’s established forest/ivory identity and adds a clearer clinic-day story, website connection options, sequential setup guidance, native FAQ disclosure, and real setup/sign-in destinations.
+The `/` landing page now demonstrates a connected patient-to-clinic appointment journey, with the selected example date/time retained across booking, clinic schedule, and private appointment views. It preserves Khanect Kalendr’s established forest/ivory identity and adds a clearer clinic-day story, website connection options, sequential setup guidance, native FAQ disclosure, and real setup/sign-in destinations.
 
 ## Design rationale and research
 
 The primary audience is the owner or front-desk team of an independent clinic. The primary action is clinic setup; current staff have a direct sign-in path. An interactive, explicitly illustrative appointment is the central proof, without collecting patient information or making booking requests.
 
-- [Cal.com](https://cal.com/) was inspected in a live browser: a concrete scheduling interface explains the product faster than abstract feature claims. Kalendr uses its own scheduling context, palette, and composition.
+- [Cal.com](https://cal.com/) was inspected in a live browser: a concrete scheduling interface explains the product faster than abstract feature claims. Khanect Kalendr uses its own scheduling context, palette, and composition.
 - [Linear’s interface redesign](https://linear.app/now/how-we-redesigned-the-linear-ui) informed alignment, hierarchy, and reduced chrome.
 - [NHS button guidance](https://service-manual.nhs.uk/design-system/components/buttons) informed primary-action hierarchy and mobile targets.
 - [GOV.UK form structure](https://www.gov.uk/service-manual/design/form-structure) informed a staged story with retained context.

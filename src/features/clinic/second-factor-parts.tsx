@@ -386,7 +386,7 @@ export function BackupCodesView({
   }
 
   function download() {
-    const url = URL.createObjectURL(new Blob([`Kalendr backup codes\nEach code works once.\n\n${text}\n`], { type: "text/plain" }));
+    const url = URL.createObjectURL(new Blob([`Khanect Kalendr backup codes\nEach code works once.\n\n${text}\n`], { type: "text/plain" }));
     const link = document.createElement("a");
     link.href = url;
     link.download = "kalendr-backup-codes.txt";

@@ -154,7 +154,7 @@ export function ConnectionCard({ connection, onReconnectApple }: { connection: C
         open={confirm}
         onOpenChange={setConfirm}
         title={`Disconnect ${provider}?`}
-        description="Your calendar stays as it is. Kalendr stops reading it and forgets the busy times it saved."
+        description="Your calendar stays as it is. Khanect Kalendr stops reading it and forgets the busy times it saved."
         confirmLabel="Disconnect"
         destructive
         busy={disconnect.isPending}

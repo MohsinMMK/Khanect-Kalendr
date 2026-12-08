@@ -23,7 +23,7 @@ export async function planVideoRoom(run: Runner, tenantId: string, appointmentId
   const startsAt = asDate(appointment.starts_at);
   const live = ["requested", "booked", "checked_in"].includes(asString(appointment.status));
   if (asString(appointment.delivery_mode) === "video" && live && asDate(appointment.ends_at) > now) {
-    // Settles where the call happens. Only Kalendr video needs a room: Meet and Teams links come from the calendar write.
+    // Settles where the call happens. Only Khanect Kalendr video needs a room: Meet and Teams links come from the calendar write.
     const meeting = await resolveMeeting(run, tenantId, appointmentId);
     if (meeting && meeting.provider !== "kalendr_video") return meeting;
     const makeAt = new Date(Math.max(now.getTime(), startsAt.getTime() - VISIT_OPENS_BEFORE_MINUTES * 60_000));

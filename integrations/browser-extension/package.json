@@ -2,7 +2,7 @@
   "name": "@kalendr/browser-extension",
   "version": "1.0.0",
   "private": true,
-  "description": "Kalendr toolbar button for Chrome and Edge: copy booking links and see today's bookings.",
+  "description": "Khanect Kalendr toolbar button for Chrome and Edge: copy booking links and see today's bookings.",
   "type": "module",
   "scripts": {
     "build": "vite build",

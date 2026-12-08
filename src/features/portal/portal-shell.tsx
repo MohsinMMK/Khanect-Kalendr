@@ -7,7 +7,7 @@ import type { BusinessProfile } from "@/lib/terminology";
 
 import { BusinessProfileProvider, useBusinessProfile, useTerms } from "../terms/business-profile-context";
 
-/** The patient side of Kalendr: one header and footer for the portal, whichever clinic a visit belongs to. */
+/** The patient side of Khanect Kalendr: one header and footer for the portal, whichever clinic a visit belongs to. */
 export function PortalShell({ contact, actions, profile, children }: {
   contact?: string;
   actions?: ReactNode;

@@ -54,7 +54,7 @@ Before the owner copies the link: no services bookable online, no hours, no remi
 
 ## Emails
 
-Welcome at once (queued at registration), "finish setting up" at day 1 to an owner under half done who has not finished, "share your link" at day 3 while there is no real booking. The sweep (`onboarding-sweep`, every 15 minutes) queues them once each (fixed outbox keys); the handler checks the goal again just before sending. The day-11 "trial ends in 3 days" email is the billing sweep's (feature 14). These are Kalendr's mail to the owner, so they use the owner-notice path (`src/lib/owner-notices.ts`) rather than the customer workflow engine.
+Welcome at once (queued at registration), "finish setting up" at day 1 to an owner under half done who has not finished, "share your link" at day 3 while there is no real booking. The sweep (`onboarding-sweep`, every 15 minutes) queues them once each (fixed outbox keys); the handler checks the goal again just before sending. The day-11 "trial ends in 3 days" email is the billing sweep's (feature 14). These are Khanect Kalendr's mail to the owner, so they use the owner-notice path (`src/lib/owner-notices.ts`) rather than the customer workflow engine.
 
 ## Schema (migration `0056_onboarding_progress`)
 

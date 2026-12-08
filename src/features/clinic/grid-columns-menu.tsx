@@ -33,7 +33,7 @@ export function GridColumnsMenu({ columns, label = "Columns" }: { columns: GridC
             >
               <span className="flex items-center gap-2">
                 {column.title}
-                {column.system ? <LockIcon aria-label="Kalendr needs this field, so it can't be deleted" className="size-3 text-muted-foreground" /> : null}
+                {column.system ? <LockIcon aria-label="Khanect Kalendr needs this field, so it can't be deleted" className="size-3 text-muted-foreground" /> : null}
               </span>
             </MenuCheckboxItem>
           ))}

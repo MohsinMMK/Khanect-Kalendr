@@ -10,7 +10,7 @@ afterEach(() => {
 
 function configure() {
   vi.stubEnv("RESEND_API_KEY", "re_test_key");
-  vi.stubEnv("EMAIL_FROM", "Kalendr <kalendr@example.com>");
+  vi.stubEnv("EMAIL_FROM", "Khanect Kalendr <kalendr@example.com>");
   vi.stubEnv("EMAIL_API_URL", "http://127.0.0.1:3199/emails");
 }
 

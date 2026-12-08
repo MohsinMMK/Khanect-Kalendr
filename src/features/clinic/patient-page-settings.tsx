@@ -135,7 +135,7 @@ function PatientPageView() {
       </FrameHeader>
       <FramePanel className="flex flex-col gap-4">
         <div className="min-w-0">
-          <p className="text-xs text-muted-foreground">Kalendr</p>
+          <p className="text-xs text-muted-foreground">Khanect Kalendr</p>
           <p className="truncate text-sm font-medium">Booking for {catalog.clinic.name}</p>
         </div>
         {catalog.locations.length ? (

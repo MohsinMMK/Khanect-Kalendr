@@ -29,9 +29,9 @@ function staffPassword(email: string): string {
 }
 
 /**
- * Findings that come from the vendored coss components, not from Kalendr's own screens. They are
+ * Findings that come from the vendored coss components, not from Khanect Kalendr's own screens. They are
  * still attached to the report and listed under "Known limits" in the feature 35 doc; they do not
- * fail the journey, so a regression in Kalendr's own markup stays visible. Keep this list short.
+ * fail the journey, so a regression in Khanect Kalendr's own markup stays visible. Keep this list short.
  */
 const knownFindings: Array<{ rule: string; html: RegExp; detail?: RegExp; why: string }> = [
   { rule: "color-contrast", html: /^<th [^>]*text-muted-foreground\/72/, why: "coss calendar weekday header at 72% muted" },
@@ -261,7 +261,7 @@ async function signUpCode(to: string): Promise<string> {
   await expect
     .poll(async () => {
       for (const message of (await capturedEmails(to)).reverse()) {
-        const match = message.subject.match(/^(\d{6}) is your Kalendr code/);
+        const match = message.subject.match(/^(\d{6}) is your Khanect Kalendr code/);
         if (match) {
           code = match[1];
           return true;

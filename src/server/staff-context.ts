@@ -121,7 +121,7 @@ const refusals: Record<Permission, string> = {
  */
 export function assertNotReadOnlyImpersonation(context: Pick<StaffContext, "impersonation">): void {
   if (context.impersonation && !context.impersonation.writeAccess) {
-    throw new ApiError(403, "read_only_support_session", "You are viewing this business as Kalendr support. This session is read-only, so nothing can be changed.");
+    throw new ApiError(403, "read_only_support_session", "You are viewing this business as Khanect Kalendr support. This session is read-only, so nothing can be changed.");
   }
 }
 
@@ -131,7 +131,7 @@ export function assertNotReadOnlyImpersonation(context: Pick<StaffContext, "impe
  */
 export function assertNotImpersonating(context: Pick<StaffContext, "impersonation">): void {
   if (context.impersonation) {
-    throw new ApiError(403, "support_session_restricted", "Kalendr support cannot do this while viewing as your business. Ask the business owner to do it.");
+    throw new ApiError(403, "support_session_restricted", "Khanect Kalendr support cannot do this while viewing as your business. Ask the business owner to do it.");
   }
 }
 

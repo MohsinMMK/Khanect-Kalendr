@@ -36,7 +36,7 @@ export function paymentEventHandler(now: () => Date): EventHandler {
       const lastTry = event.attemptCount >= REFUND_WAIT_ATTEMPTS;
       const applied = await applyRefundProcessed(tenantDb, event.tenantId, stored.account_id, { provider: stored.provider, ...body.data }, lastTry);
       // A few tries (about a minute and a quarter) covers a capture that arrives late or a refund of ours still in flight;
-      // after that it is a payment Kalendr never took (an account also used elsewhere), and is let go.
+      // after that it is a payment Khanect Kalendr never took (an account also used elsewhere), and is let go.
       if (applied === "not_yet" && !lastTry) return { outcome: "retry", code: "refund_waiting" };
     } else if (body.data.kind === "subscription.renewed" || body.data.kind === "subscription.payment_failed" || body.data.kind === "subscription.ended") {
       // Memberships (feature 25): the same rules run for a provider's renewal as for one the desk records.

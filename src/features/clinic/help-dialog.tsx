@@ -69,7 +69,7 @@ export function HelpDialog({
               <Globe aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
               <div className="flex min-w-0 flex-col gap-0.5">
                 <dt className="font-medium">Public booking</dt>
-                <dd className="text-muted-foreground">{t.Customers} book at <code className="break-all">/book/{clinicSlug}</code>. Kalendr handles scheduling.{clinical ? " It is not an emergency service." : null}</dd>
+                <dd className="text-muted-foreground">{t.Customers} book at <code className="break-all">/book/{clinicSlug}</code>. Khanect Kalendr handles scheduling.{clinical ? " It is not an emergency service." : null}</dd>
               </div>
             </div>
           </dl>

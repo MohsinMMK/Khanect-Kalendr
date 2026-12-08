@@ -111,7 +111,7 @@ export function UndeliveredMessages({ patientName }: { patientName: (id: string 
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1 basis-56">
           <CardTitle render={<h2 />} className="text-base">Not sent</CardTitle>
-          <CardDescription>Messages that failed. Kalendr retries on its own; after eight failed tries it gives up until someone tries again.</CardDescription>
+          <CardDescription>Messages that failed. Khanect Kalendr retries on its own; after eight failed tries it gives up until someone tries again.</CardDescription>
         </div>
         <Button ref={refreshButton} variant="outline" size="sm" onClick={() => void load(filter)} disabled={state === "loading"}>
           <RefreshCw aria-hidden="true" />

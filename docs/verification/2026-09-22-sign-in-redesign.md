@@ -1,6 +1,6 @@
 # Staff sign-in redesign
 
-The user requested a premium left/right sign-in page, then supplied [TimeTracker by Rafiqur Rahman / Filllo](https://dribbble.com/shots/20448736-TimeTracker-Sign-Up-Sign-In-Page) as the primary reference. Its white form-left / inset blue preview-right composition was visually inspected in the browser. Kalendr adopts that structure using its shared Manrope and cobalt palette, native UI, and clearly illustrative clinic scheduling content. No third-party artwork, customer claims, social authentication, or password-reset endpoint is introduced.
+The user requested a premium left/right sign-in page, then supplied [TimeTracker by Rafiqur Rahman / Filllo](https://dribbble.com/shots/20448736-TimeTracker-Sign-Up-Sign-In-Page) as the primary reference. Its white form-left / inset blue preview-right composition was visually inspected in the browser. Khanect Kalendr adopts that structure using its shared Manrope and cobalt palette, native UI, and clearly illustrative clinic scheduling content. No third-party artwork, customer claims, social authentication, or password-reset endpoint is introduced.
 
 ## Scope
 

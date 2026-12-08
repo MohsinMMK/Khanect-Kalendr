@@ -520,7 +520,7 @@ export function ClinicFrame({
   sidebarOpen: boolean;
   layout?: WorkspaceLayout;
   initialTheme?: ThemeChoice;
-  /** Set while a Kalendr operator is viewing this business; shows the support banner on every screen. */
+  /** Set while a Khanect Kalendr operator is viewing this business; shows the support banner on every screen. */
   impersonation?: ImpersonationFacts;
   /** Staff data the server loaded with the page, handed to the query cache. */
   prefetched?: DehydratedState;
@@ -642,7 +642,7 @@ export function ClinicFrame({
           onOpenHelp={showHelp}
         />
       ) : null}
-      {preview ? null : <AppSupport scope={`${clinicSlug}:${userId ?? ""}`} appName="Kalendr" />}
+      {preview ? null : <AppSupport scope={`${clinicSlug}:${userId ?? ""}`} appName="Khanect Kalendr" />}
       <CustomizeSidebarDrawer open={sidebarEditorOpen} onOpenChange={setSidebarEditorOpen} />
       {opened.help ? <HelpDialog open={helpOpen} onClose={() => setHelpOpen(false)} clinicSlug={clinicSlug} /> : null}
       {preview ? null : <ProductTour />}

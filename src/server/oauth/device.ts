@@ -24,8 +24,8 @@ import { hashToken, newToken } from "./tokens";
 
 /**
  * Device sign-in for the browser extension (feature 57, RFC 8628). The extension asks for a code and shows it; the person
- * types it on their own signed-in Kalendr page and says yes; the extension collects its tokens. No password and no redirect
- * ever pass through the extension, and the extension needs no browser permission beyond its storage and Kalendr's address.
+ * types it on their own signed-in Khanect Kalendr page and says yes; the extension collects its tokens. No password and no redirect
+ * ever pass through the extension, and the extension needs no browser permission beyond its storage and Khanect Kalendr's address.
  */
 
 async function limit(rule: RateLimitRuleName, key: string): Promise<void> {

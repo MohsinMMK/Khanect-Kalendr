@@ -6,7 +6,7 @@ import { ApiError } from "@/server/api-error";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Public. The provider-facing description of Kalendr as a SAML service: its address, reply address and name format. No secrets. */
+/** Public. The provider-facing description of Khanect Kalendr as a SAML service: its address, reply address and name format. No secrets. */
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }): Promise<Response> {
   const requestId = crypto.randomUUID();
   try {

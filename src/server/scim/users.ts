@@ -177,9 +177,9 @@ export async function createUser(context: ScimContext, input: UserInput, baseUrl
   return resource(created, baseUrl);
 }
 
-/** Applies the fields a directory may change. The owner's own access is never changed from outside Kalendr. */
+/** Applies the fields a directory may change. The owner's own access is never changed from outside Khanect Kalendr. */
 async function applyChanges(transaction: TenantTransaction, context: ScimContext, current: UserRow, changes: { active?: boolean | undefined; externalId?: string | null | undefined; name?: string | undefined; userName?: string | undefined }): Promise<{ deactivated: boolean; timeOffId: string | null; futureBookings: number }> {
-  if (current.role === "owner") throw new ScimError(403, "The owner's access is managed in Kalendr, not by the directory.", "mutability");
+  if (current.role === "owner") throw new ScimError(403, "The owner's access is managed in Khanect Kalendr, not by the directory.", "mutability");
   if (changes.userName !== undefined && changes.userName !== current.email) throw new ScimError(400, "The user name can't be changed. Create a new user instead.", "mutability");
   let outcome = { deactivated: false, timeOffId: null as string | null, futureBookings: 0 };
   if (changes.externalId !== undefined) {

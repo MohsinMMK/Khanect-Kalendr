@@ -44,7 +44,7 @@ export function AdminShell({ role, children }: { role: PlatformRole; children: R
             <a className="skip-link" href="#admin-main">Skip to content</a>
             <aside className="border-b bg-sidebar md:sticky md:top-0 md:h-svh md:w-60 md:shrink-0 md:border-r md:border-b-0">
               <div className="flex items-center justify-between gap-2 px-4 py-3 md:flex-col md:items-start md:gap-1 md:py-5">
-                <p className="font-heading text-base font-semibold">Kalendr operators</p>
+                <p className="font-heading text-base font-semibold">Khanect Kalendr operators</p>
                 <Badge variant="outline" size="lg">{roleLabels[role]}</Badge>
               </div>
               <ScrollAreaPrimitive.Root className="px-2 pb-2 md:pb-4">

@@ -72,7 +72,7 @@ export function PosterSheet({ size, businessName, city, url, shortUrl, accent, t
             </div>
             <p style={{ fontSize: "0.75em", color: "#4b5563", overflowWrap: "anywhere" }}>or go to <strong style={{ color: "#111827" }}>{shortUrl}</strong></p>
           </div>
-          {showBadge ? <footer style={{ padding: "0.6em 1.4em", fontSize: "0.55em", color: "#6b7280", textAlign: "center" }}>Bookings by Kalendr</footer> : null}
+          {showBadge ? <footer style={{ padding: "0.6em 1.4em", fontSize: "0.55em", color: "#6b7280", textAlign: "center" }}>Bookings by Khanect Kalendr</footer> : null}
         </article>
       </div>
     </div>

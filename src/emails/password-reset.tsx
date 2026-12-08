@@ -7,7 +7,7 @@ export interface PasswordResetEmailProps {
 }
 
 export function subject(): string {
-  return "Reset your Kalendr password";
+  return "Reset your Khanect Kalendr password";
 }
 
 export default function PasswordResetEmail({ name, url }: PasswordResetEmailProps) {

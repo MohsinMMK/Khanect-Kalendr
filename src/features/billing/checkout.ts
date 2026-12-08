@@ -52,8 +52,8 @@ export async function runCheckout(result: CheckoutResult, deps: CheckoutDeps = b
     const sheet = new Razorpay({
       key: result.keyId,
       subscription_id: result.subscriptionId,
-      name: "Kalendr",
-      description: "Kalendr plan",
+      name: "Khanect Kalendr",
+      description: "Khanect Kalendr plan",
       handler: () => resolve("paid"),
       modal: { ondismiss: () => resolve("dismissed") },
       theme: { color: "#315CCE" },

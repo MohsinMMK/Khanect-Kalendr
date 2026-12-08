@@ -79,7 +79,7 @@ export function buildOpenApiDocument() {
   return createDocument({
     openapi: "3.1.0",
     info: {
-      title: "Kalendr API",
+      title: "Khanect Kalendr API",
       version: "1.0.0",
       description: "Book and manage appointments from your own software. Authenticate with `Authorization: Bearer <key>`. Every list is `{ data, nextCursor, hasMore }`; every error is `{ error: { code, message, fieldErrors? } }`.",
     },

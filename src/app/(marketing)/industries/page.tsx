@@ -59,7 +59,7 @@ export default function IndustriesPage() {
         eyebrow="Businesses"
         title="One product."
         titleMuted="Your own words."
-        lead="Kalendr is set up for the business you run. A salon books clients with stylists. A tutor books students into sessions. A clinic books patients with doctors for visits. The screens and the booking page use those words."
+        lead="Khanect Kalendr is set up for the business you run. A salon books clients with stylists. A tutor books students into sessions. A clinic books patients with doctors for visits. The screens and the booking page use those words."
         actions={<StartActions secondary={{ href: "/online-booking", label: "See how booking works" }} />}
         demo={
           <figure aria-label="The same Today screen set up three ways: a salon says clients, stylists and appointments; tutoring says students, tutors and sessions; a clinic says patients, doctors and visits.">
@@ -125,7 +125,7 @@ export default function IndustriesPage() {
             ))}
           </ul>
           <p className="max-w-prose text-pretty text-muted-foreground">
-            These are the starter services Kalendr suggests at setup. You choose which rooms and equipment you have, and which services use them. A clinic can book a dental chair with the doctor; a studio can book a room with the instructor.
+            These are the starter services Khanect Kalendr suggests at setup. You choose which rooms and equipment you have, and which services use them. A clinic can book a dental chair with the doctor; a studio can book a room with the instructor.
           </p>
         </div>
       </Section>

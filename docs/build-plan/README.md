@@ -1,4 +1,4 @@
-# Kalendr build plan: 55 features, end to end
+# Khanect Kalendr build plan: 55 features, end to end
 
 Written 12 November 2026 for the `kalendr-generalization` branch. This folder is the plan. Features 1 and 35 are built; the rest are not.
 
@@ -9,14 +9,14 @@ Features 36–57 were added on 19 November 2026 from the Cal.com comparison in [
 | File | What it answers |
 | --- | --- |
 | `README.md` (this file) | How the whole system works from one end to the other, the list of features, and the order to build them |
-| [CALCOM_GAP_ANALYSIS.md](CALCOM_GAP_ANALYSIS.md) | About 200 Cal.com features Kalendr lacks, each tagged with the feature that covers it; the source of features 36–57 and of the extra detail for 2–5, 16, 19, 20, 23, 26 and 34 |
+| [CALCOM_GAP_ANALYSIS.md](CALCOM_GAP_ANALYSIS.md) | About 200 Cal.com features Khanect Kalendr lacks, each tagged with the feature that covers it; the source of features 36–57 and of the extra detail for 2–5, 16, 19, 20, 23, 26 and 34 |
 | [STANDARDS.md](STANDARDS.md) | Which model and effort to run the build on, the code quality bar, and the checklist every feature must pass |
 | [LIBRARIES_AND_APIS.md](LIBRARIES_AND_APIS.md) | Every library to install (with version), every outside service to connect, and every new environment variable |
 | [features-01-10.md](features-01-10.md) | Messages that really arrive, sign-in and security |
 | [features-11-22.md](features-11-22.md) | Onboarding, business setup and scheduling |
 | [features-23-35.md](features-23-35.md) | Money, growth, and the platform itself |
 | [features-36-43.md](features-36-43.md) | Scheduling engine to Cal.com's level |
-| [features-44-57.md](features-44-57.md) | Trust, reach, and the platform around Kalendr |
+| [features-44-57.md](features-44-57.md) | Trust, reach, and the platform around Khanect Kalendr |
 
 Each feature has the same six parts: **Why it matters**, **Use** (libraries and services), **Where** (files, tables, routes), **How** (steps in order), **Done when** (the test that proves it), and **Needs** (features that must exist first).
 
@@ -24,7 +24,7 @@ Table and folder names keep their original clinic words (`patients`, `practition
 
 ---
 
-## 1. Where Kalendr stands today
+## 1. Where Khanect Kalendr stands today
 
 **Built and working locally**
 
@@ -87,7 +87,7 @@ Three rules hold the system together. Every feature follows them.
 | **Owner** (new business) | Registers at `/start` with email and password or Google. Email is verified before the business goes live. | `src/server/clinic-registration.ts`, `src/lib/auth.ts` |
 | **Staff** | Invited by the owner. Signs in with password, Google, Microsoft, a passkey or an emailed link. Owners and admins must add a second factor. A person who was not invited cannot create an account through Google. | `src/lib/auth.ts`, `src/server/staff-invites.ts` |
 | **Customer** | No password, ever. A 6-digit code by WhatsApp, SMS or email, or the private link in their confirmation message. | `src/server/patient-auth.ts` |
-| **Kalendr operator** (you) | A separate admin sign-in with a mandatory second factor. Can open a business only with a written reason, and every step is logged. | new `src/app/admin`, feature 15 |
+| **Khanect Kalendr operator** (you) | A separate admin sign-in with a mandatory second factor. Can open a business only with a written reason, and every step is logged. | new `src/app/admin`, feature 15 |
 | **Other software** | An API key per business with named permissions. | new `src/app/api/v1`, feature 34 |
 
 After sign-in, the server looks up the person's membership, works out their role and permissions (`src/lib/permissions.ts`), and sets the tenant for the database transaction. The browser never tells the server which business it belongs to.
@@ -126,7 +126,7 @@ The target is **a first test booking within 10 minutes**.
 | Business settings | Owner, admin | Settings, Team, Workflows, Payments, Plans |
 | Money | Owner, billing role | Payments, Invoices, Reports |
 | Privacy requests | Owner | Privacy centre: export, erase, consent history |
-| The platform | Kalendr operator | Admin console, error tracking, queue health, billing |
+| The platform | Khanect Kalendr operator | Admin console, error tracking, queue health, billing |
 | Releases | Developer | CI runs `pnpm check`, database tests and browser tests; `pnpm db:migrate` on every release |
 
 ---
@@ -164,7 +164,7 @@ Some of the first 35 features gained detail from the Cal.com comparison. Each li
 | 11 | ✅ Onboarding 2.0 (built 2026-11-20; a confirmation on a real phone needs a WhatsApp or text account) | First test booking in 10 minutes | L |
 | 12 | Data import | Businesses switch without retyping their customer list | M |
 | 13 | ✅ Branding and own web address (built 2026-11-20; a real certificate needs the hosting provider, real DNS needs a domain) | The booking page looks like the business, on its own domain | L |
-| 14 | Plans and subscription billing | Kalendr earns money; limits by plan | L |
+| 14 | Plans and subscription billing | Khanect Kalendr earns money; limits by plan | L |
 | 15 | Platform admin console | You can see, support and control every business safely | L |
 
 ### D. Scheduling power
@@ -238,7 +238,7 @@ Some of the first 35 features gained detail from the Cal.com comparison. Each li
 | --- | --- | --- | --- |
 | 46 | ✅ Routing forms (built 2026-11-21; public form not framable, plain branding) | Questions first, then the right service or person; routing by staff attributes; trace and funnel report | XL |
 | 53 | Enterprise and teams | Sub-teams, SSO (SAML and OIDC), user provisioning (SCIM), verified domains, custom roles, staff attributes, audit-log screen | XL |
-| 54 | ✅ AI and developer access (built 2026-11-20; API keys only, no OAuth; no one-time-code booking path) | An MCP server so AI assistants can book through Kalendr; drop-in booking components | M |
+| 54 | ✅ AI and developer access (built 2026-11-20; API keys only, no OAuth; no one-time-code booking path) | An MCP server so AI assistants can book through Khanect Kalendr; drop-in booking components | M |
 | 55 | App marketplace | One place to connect apps: Slack, CRM sync, analytics, WordPress | XL |
 | 57 | Browser extension | Share booking links and see today's list from the browser | S |
 
@@ -253,7 +253,7 @@ Numbers above are for finding a feature. **This is the order to build in.** Each
 | **0. Safety net** | 35 (CI and browser tests first, monitoring next), 1, 9 | Everything after this is safer and the worker runs for real |
 | **1. Reach people** | 2, 3, 4, 5 | The product's main promise. Nothing else matters if messages do not arrive |
 | **2. Trust** | 6, 8, 10, 7 | Needed before real customer data and before opening registration |
-| **3. Earn** | 23, 24, 14 | Businesses get paid; Kalendr gets paid |
+| **3. Earn** | 23, 24, 14 | Businesses get paid; Khanect Kalendr gets paid |
 | **4. Win new businesses** | 11, 12, 13, 15 | Open public registration with confidence |
 | **5. Schedule anything** | 16, 20, 17, 21, 18, 19, 22 | Matches and passes Cal.com, Fresha and Practo on scheduling |
 | **6. Grow** | 26, 27, 28, 25, 29 | Keeps businesses and helps them grow |
@@ -288,13 +288,13 @@ The build can write and test all the code with test keys. Going live needs these
 | Hosting | A host for the web app, a host for the worker, managed PostgreSQL 18 with backups | A day |
 | Legal | Privacy notice, terms, consent wording, a named grievance contact (DPDP) | With a lawyer |
 
-Kalendr makes no compliance claim. Features 7 and 10 build the controls; a lawyer confirms they are enough.
+Khanect Kalendr makes no compliance claim. Features 7 and 10 build the controls; a lawyer confirms they are enough.
 
 ---
 
 ## 6. Where the ideas came from
 
-Checked against the open-source and commercial products below. The notes say what Kalendr takes from each.
+Checked against the open-source and commercial products below. The notes say what Khanect Kalendr takes from each.
 
 | Product | What we take |
 | --- | --- |

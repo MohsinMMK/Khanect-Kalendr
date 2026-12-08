@@ -70,7 +70,7 @@ export function ConsentScreen({ businessName, personName }: { businessName: stri
           ) : null}
           {consent ? (
             <>
-              <p className="text-sm"><strong>{consent.clientName}</strong> wants to use your Kalendr account{consent.clientDescription ? `. ${consent.clientDescription}` : "."}</p>
+              <p className="text-sm"><strong>{consent.clientName}</strong> wants to use your Khanect Kalendr account{consent.clientDescription ? `. ${consent.clientDescription}` : "."}</p>
               <section aria-labelledby="may-title" className="flex flex-col gap-2">
                 <h2 id="may-title" className="font-medium text-sm">It will be able to</h2>
                 <ul className="flex flex-col divide-y rounded-lg border">

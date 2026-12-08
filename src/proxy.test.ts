@@ -27,7 +27,7 @@ describe("proxy host routing (feature 13)", () => {
     lookups.business.mockImplementation(async (host) => (host === "book.acme.test" ? { tenantId: "t1", slug: "acme" } : null));
   });
 
-  it("leaves Kalendr's own address alone and never asks the database", async () => {
+  it("leaves Khanect Kalendr's own address alone and never asks the database", async () => {
     const response = await proxy(request("app.kalendr.example", "/schedule"));
     expect(response.status).toBe(200);
     expect(rewritten(response)).toBeNull();
@@ -35,7 +35,7 @@ describe("proxy host routing (feature 13)", () => {
     expect(lookups.business).not.toHaveBeenCalled();
   });
 
-  it("serves every host as Kalendr's own until the deployment names a CNAME target", async () => {
+  it("serves every host as Khanect Kalendr's own until the deployment names a CNAME target", async () => {
     vi.stubEnv("KALENDR_CNAME_TARGET", "");
     const response = await proxy(request("10.0.3.7:3000", "/schedule"));
     expect(response.status).toBe(200);
@@ -53,7 +53,7 @@ describe("proxy host routing (feature 13)", () => {
     expect((await proxy(request("10.0.3.7:3000", "/api/staff/me"))).status).toBe(404);
   });
 
-  it("treats localhost as Kalendr's own so development keeps working", async () => {
+  it("treats localhost as Khanect Kalendr's own so development keeps working", async () => {
     const response = await proxy(request("localhost:3000", "/sign-in"));
     expect(response.status).toBe(200);
     expect(lookups.business).not.toHaveBeenCalled();

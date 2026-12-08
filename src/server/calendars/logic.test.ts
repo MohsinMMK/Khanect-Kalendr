@@ -84,7 +84,7 @@ describe("classifyExternalChange", () => {
     expect(classifyExternalChange(link, event(null, null, true), appointment, false)).toEqual({ kind: "deleted" });
   });
 
-  it("stays quiet while Kalendr's own write is waiting, after Kalendr deleted the event, and for finished appointments", () => {
+  it("stays quiet while Khanect Kalendr's own write is waiting, after Khanect Kalendr deleted the event, and for finished appointments", () => {
     const moved = event("2026-12-02T10:00:00.000Z", "2026-12-02T10:30:00.000Z");
     expect(classifyExternalChange(link, moved, appointment, true)).toEqual({ kind: "none" });
     expect(classifyExternalChange({ ...link, status: "deleted" }, event(null, null, true), appointment, false)).toEqual({ kind: "none" });

@@ -53,7 +53,7 @@ describe("video call pages", () => {
 });
 
 describe("payment pages", () => {
-  it("treats Settings as a page where an owner pays Kalendr", () => {
+  it("treats Settings as a page where an owner pays Khanect Kalendr", () => {
     expect(isBillingPath("/settings")).toBe(true);
     expect(isBillingPath("/settings/privacy-requests")).toBe(true);
     expect(isBillingPath("/settingsx")).toBe(false);

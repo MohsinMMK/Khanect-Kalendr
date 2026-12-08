@@ -13,7 +13,7 @@ export const RESEND_EMAILS_URL = "https://api.resend.com/emails";
 
 export interface ResendProviderOptions {
   apiKey: string;
-  /** The sender address, for example "Kalendr <bookings@example.com>". */
+  /** The sender address, for example "Khanect Kalendr <bookings@example.com>". */
   from: string;
   /** The `/emails` endpoint. Defaults to Resend's. */
   apiUrl?: string;

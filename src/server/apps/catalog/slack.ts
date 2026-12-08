@@ -5,7 +5,7 @@ import { verdictForStatus, type AppDefinition, type AppRequest, type DeliveryFac
 
 /**
  * Slack (feature 55): posts a short line to one channel when a booking is made, moved or cancelled. It uses a bot token
- * the owner makes in their own Slack workspace, so Kalendr holds no Slack app of its own to approve.
+ * the owner makes in their own Slack workspace, so Khanect Kalendr holds no Slack app of its own to approve.
  */
 
 const events = ["appointment.created", "appointment.rescheduled", "appointment.cancelled"] as const satisfies readonly WebhookEventType[];
@@ -97,7 +97,7 @@ export const slackApp: AppDefinition<SlackSettings> = {
   settingsSchema,
   defaultSettings: { channel: "#bookings", events: ["appointment.created", "appointment.cancelled"], showFirstName: false },
   events,
-  uninstallNote: "Kalendr revokes the token in Slack for you. You can also remove the app from your Slack workspace.",
+  uninstallNote: "Khanect Kalendr revokes the token in Slack for you. You can also remove the app from your Slack workspace.",
   listensTo: (settings) => settings.events,
   needsCustomer: (settings) => settings.showFirstName,
   build({ event, settings, credentials, facts }) {
@@ -106,7 +106,7 @@ export const slackApp: AppDefinition<SlackSettings> = {
     return { request: post(credentials.botToken ?? "", settings.channel, slackLine(event.type, event.data.startsAt, facts, settings.showFirstName)) };
   },
   buildCheck: ({ settings, credentials, businessName }) =>
-    post(credentials.botToken ?? "", settings.channel, `Kalendr is connected. Bookings for ${escapeSlack(businessName)} will be posted here.`),
+    post(credentials.botToken ?? "", settings.channel, `Khanect Kalendr is connected. Bookings for ${escapeSlack(businessName)} will be posted here.`),
   interpret,
   buildRevoke: (credentials) => ({ url: `${API}/auth.revoke`, method: "POST", headers: headers(credentials.botToken ?? ""), body: "{}" }),
 };

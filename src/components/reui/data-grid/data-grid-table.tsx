@@ -1708,7 +1708,7 @@ function DataGridTableHeadRowCellResize<TData extends object>({
                     // cell's last pixel column, where a th border-e paints.
                     props.tableLayout?.cellBorder || hidesLastCenterLine
                       ? "before:hidden"
-                      : // Kalendr: the divider shows only while the handle is hovered, so the header reads as one band like the rows below.
+                      : // Khanect Kalendr: the divider shows only while the handle is hovered, so the header reads as one band like the rows below.
                         "before:absolute before:inset-y-0 before:end-2 before:w-px before:bg-border before:opacity-0 before:transition-opacity hover:before:opacity-100"
                   ),
           column.getIsResizing() &&

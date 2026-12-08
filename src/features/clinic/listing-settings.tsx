@@ -82,7 +82,7 @@ export function ListingSettings({ view }: { view: ListingView }) {
       <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
         <FrameHeader>
           <FrameTitle className="flex items-center gap-2"><Search aria-hidden="true" className="size-4" />Be found on Google</FrameTitle>
-          <FrameDescription>Turn this on and search engines and the Kalendr directory can show your page. It is off until you choose.</FrameDescription>
+          <FrameDescription>Turn this on and search engines and the Khanect Kalendr directory can show your page. It is off until you choose.</FrameDescription>
         </FrameHeader>
         <FramePanel className="flex flex-col gap-5">
           <div className="flex items-start justify-between gap-4">

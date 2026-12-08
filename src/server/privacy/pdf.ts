@@ -85,7 +85,7 @@ export function buildTextPdf(title: string, lines: readonly PdfLine[]): Uint8Arr
     objects[streamNumber] = `<< /Length ${Buffer.byteLength(content, "latin1")} >>\nstream\n${content}\nendstream`;
   });
   const infoNumber = 5 + pages.length * 2;
-  objects[infoNumber] = `<< /Title (${escapePdf(printable(title))}) /Producer (Kalendr) >>`;
+  objects[infoNumber] = `<< /Title (${escapePdf(printable(title))}) /Producer (Khanect Kalendr) >>`;
 
   let body = "%PDF-1.4\n";
   const offsets: number[] = [];

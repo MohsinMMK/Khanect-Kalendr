@@ -265,7 +265,7 @@ describe("microsoft adapter: subscriptions", () => {
 });
 
 describe("microsoft adapter: Teams meetings", () => {
-  const input = { title: "Busy", description: "Open in Kalendr", start: "2026-11-20T04:30:00Z", end: "2026-11-20T05:30:00Z", timezone: "Asia/Kolkata", idempotencyKey: "kalendr:appt-1:sel-1" };
+  const input = { title: "Busy", description: "Open in Khanect Kalendr", start: "2026-11-20T04:30:00Z", end: "2026-11-20T05:30:00Z", timezone: "Asia/Kolkata", idempotencyKey: "kalendr:appt-1:sel-1" };
   const conference = { app: "microsoft_teams" as const, requestId: "request-for-appt-1" };
   const online = { id: "AAMkEvt1", changeKey: "k1", isOnlineMeeting: true, onlineMeeting: { joinUrl: "https://teams.microsoft.com/l/meetup-join/abc" } };
 

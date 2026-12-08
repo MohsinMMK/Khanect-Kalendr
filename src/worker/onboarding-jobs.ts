@@ -15,7 +15,7 @@ import type { EventHandler } from "./handlers/types";
  * The goal of each email is checked again just before it is sent, so an owner who finishes in between is not nagged.
  *
  * The spec asks for these as workflows (feature 5). The workflow engine sends a business's messages to its customers, and
- * these are Kalendr's own messages to the owner, so they ride the owner-notice path used for billing and address emails.
+ * these are Khanect Kalendr's own messages to the owner, so they ride the owner-notice path used for billing and address emails.
  */
 
 const kinds = ["onboarding_welcome", "onboarding_day1", "onboarding_day3"] as const satisfies readonly OnboardingEmailKind[];

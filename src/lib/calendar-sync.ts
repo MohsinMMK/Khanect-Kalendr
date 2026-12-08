@@ -77,7 +77,7 @@ export const calendarConflictViewSchema = z.object({
   appointmentId: z.string(),
   /** "moved": the calendar event now sits at another time. "deleted": the event is gone. */
   kind: z.enum(["moved", "deleted"]),
-  /** The appointment's own time, which Kalendr never changes by itself. */
+  /** The appointment's own time, which Khanect Kalendr never changes by itself. */
   appointmentStartsAt: z.string(),
   appointmentEndsAt: z.string(),
   /** Where the calendar event is now; null when it was deleted. */
@@ -168,7 +168,7 @@ export type SelectionPatch = z.infer<typeof selectionPatchSchema>;
 /** PATCH /api/staff/calendars/feed: the signed-in person's own feed. */
 export const feedSettingsInputSchema = z.strictObject({ hideNames: z.boolean() });
 
-/** How often a calendar that cannot ping Kalendr (Apple) is read. The `calendar-poll` timed job runs this often. */
+/** How often a calendar that cannot ping Khanect Kalendr (Apple) is read. The `calendar-poll` timed job runs this often. */
 export const CALENDAR_POLL_MINUTES = 5;
 
 /** PUT /api/staff/calendars/settings (owner or admin). */

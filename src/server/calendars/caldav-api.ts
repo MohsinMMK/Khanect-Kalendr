@@ -7,7 +7,7 @@ import { CalendarProviderError, errorFromStatus } from "./errors";
 import type { CalDavCredentials } from "./provider";
 
 export interface CalDavCalendar {
-  /** Absolute collection URL: this is the calendar id Kalendr stores. */
+  /** Absolute collection URL: this is the calendar id Khanect Kalendr stores. */
   url: string;
   name: string;
   /** Changes whenever anything in the calendar changes. Either may be missing. */

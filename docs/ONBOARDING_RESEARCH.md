@@ -1,8 +1,8 @@
 # Clinic onboarding refinement — 9 October 2026
 
-> Note: Kalendr now serves any appointment-led business, not only clinics (see [PRODUCT.md](../PRODUCT.md) and [KALENDR_PLAN.md](KALENDR_PLAN.md)). This document is kept as history and still describes the clinic-only product.
+> Note: Khanect Kalendr now serves any appointment-led business, not only clinics (see [PRODUCT.md](../PRODUCT.md) and [KALENDR_PLAN.md](KALENDR_PLAN.md)). This document is kept as history and still describes the clinic-only product.
 
-Kalendr’s first value is a clinic-owned patient booking page backed by a service,
+Khanect Kalendr’s first value is a clinic-owned patient booking page backed by a service,
 eligible practitioner, suitable space, and confirmed availability. The flow
 preserves the existing porcelain, charcoal, cobalt, and Manrope visual system.
 
@@ -11,7 +11,7 @@ preserves the existing porcelain, charcoal, cobalt, and Manrope visual system.
 - [shadcn/ui React Hook Form guidance](https://ui.shadcn.com/docs/forms/react-hook-form)
   and [Field documentation](https://ui.shadcn.com/docs/components/base/field):
   labelled controls, associated error messages, native constraints, pending
-  states, and shared schema validation. Existing Kalendr field components are
+  states, and shared schema validation. Existing Khanect Kalendr field components are
   retained and reused; the project is not presented as an installed shadcn preset.
 - [Cal.com community scheduling source](https://github.com/calcom/cal.diy):
   the original `calcom/cal.com` URL currently redirects here. Inspected
@@ -19,13 +19,13 @@ preserves the existing porcelain, charcoal, cobalt, and Manrope visual system.
   `apps/web/modules/onboarding/personal/settings/personal-settings-view.tsx`,
   and `apps/web/modules/onboarding/store/onboarding-storage.ts`. Useful
   patterns: a bounded form, explicit stages, consistent navigation, and
-  continuity through setup. Kalendr avoids persisting passwords or making calendar
+  continuity through setup. Khanect Kalendr avoids persisting passwords or making calendar
   integration a prerequisite for clinic scheduling.
 - [Formbricks onboarding source](https://github.com/formbricks/formbricks):
   inspected `apps/web/app/(app)/(onboarding)/lib/redirect-if-onboarding-complete.ts`
   and `organizations/components/OnboardingOptionsContainer.tsx`. Useful pattern:
   readiness is derived from actual configured resources rather than a tour
-  completion flag. Kalendr derives readiness from its clinic catalog.
+  completion flag. Khanect Kalendr derives readiness from its clinic catalog.
 - [Better Auth email/password documentation](https://better-auth.com/docs/authentication/email-password)
   and [Resend email API](https://resend.com/docs/api-reference/emails/send-email):
   public owners must verify their email when verification is required;
@@ -35,7 +35,7 @@ preserves the existing porcelain, charcoal, cobalt, and Manrope visual system.
   request time instead of freezing preview status into a build.
 
 These sources informed independently implemented patterns. No Cal.com or
-Formbricks source files were copied into Kalendr, and no enterprise modules were
+Formbricks source files were copied into Khanect Kalendr, and no enterprise modules were
 imported. Their repository licenses were inspected as part of the review.
 
 ## Resulting behavior
@@ -75,7 +75,7 @@ part of acceptance.
 
 Reviewed [shadcn/ui’s official Tabs composition](https://ui.shadcn.com/docs/components/base/tabs)
 and [Base UI’s Tabs API](https://base-ui.com/react/components/tabs). The shared
-Kalendr `Tabs`, `TabsList`, `TabsTrigger`, and `TabsContent` wrappers use Base UI
+Khanect Kalendr `Tabs`, `TabsList`, `TabsTrigger`, and `TabsContent` wrappers use Base UI
 behavior with the existing visual tokens. Keyboard activation is explicit and
 covered by the connected product-tour tests. This adds one behavior dependency
 without replacing the established forms, controls, or application theme.
@@ -85,5 +85,5 @@ into one first stage. Four live stages preserve review before account creation;
 preview omits credentials. Individually editable working days use the server’s
 ISO weekday contract, including Sunday (7). Website code generation uses the
 actual tenant and deployment origin; exact embedded origins still need operator
-approval. These choices are independently implemented within Kalendr, preserving
+approval. These choices are independently implemented within Khanect Kalendr, preserving
 the existing database and authorization boundaries.

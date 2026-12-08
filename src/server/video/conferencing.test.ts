@@ -15,7 +15,7 @@ describe("which video app a booking can use", () => {
     expect(usableApp("google_meet", null, true)).toBe("kalendr_video");
   });
 
-  it("with Kalendr video off, falls back to what the calendar supports, else no link", () => {
+  it("with Khanect Kalendr video off, falls back to what the calendar supports, else no link", () => {
     expect(usableApp("kalendr_video", "google", false)).toBe("google_meet");
     expect(usableApp("google_meet", "microsoft", false)).toBe("microsoft_teams");
     expect(usableApp("kalendr_video", "apple", false)).toBe("none");

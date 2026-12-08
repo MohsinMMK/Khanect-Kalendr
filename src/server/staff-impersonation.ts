@@ -76,7 +76,7 @@ export async function impersonatedStaffContext(requestHeaders: Headers, identity
     permissions: impersonationPermissions(writeAccess),
     membershipId: null,
     userId: identity.user.id,
-    userName: "Kalendr support",
+    userName: "Khanect Kalendr support",
     // Never the operator's own address: it must not end up on the business's rows.
     userEmail: "support@kalendr.invalid",
     secondFactorEnrolled: true,

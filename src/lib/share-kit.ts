@@ -18,7 +18,7 @@ export interface ShareLink {
   url: string;
 }
 
-/** The booking link for each place it is posted, tagged with its source. `origin` is the business's own address or Kalendr's. */
+/** The booking link for each place it is posted, tagged with its source. `origin` is the business's own address or Khanect Kalendr's. */
 export function shareLinks(origin: string, slug: string, serviceSlug: string | null = null): ShareLink[] {
   const base = origin.replace(/\/+$/, "");
   return shareChannels.map((channel) => ({

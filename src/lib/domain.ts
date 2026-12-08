@@ -54,7 +54,7 @@ export interface Clinic {
   defaultClock?: import("./booking-page").ClockMode;
   /** First day of the week on the booking page: 1 is Monday, 7 is Sunday. Absent means Monday. */
   weekStart?: 1 | 7;
-  /** The business's look on public pages (feature 13). Absent means Kalendr's own look. `hideBadge` already reflects the plan. */
+  /** The business's look on public pages (feature 13). Absent means Khanect Kalendr's own look. `hideBadge` already reflects the plan. */
   brand?: import("./brand-theme").BrandSettings;
 }
 
@@ -143,7 +143,7 @@ export interface Service {
   bookingPage?: import("./booking-page").BookingPageSettings;
   /** Contact details, guests and the email check. Absent means email or phone, no guests, no check. */
   intake?: import("./booking-intake").IntakeSettings;
-  /** What the customer sees after booking (feature 52). Absent means Kalendr's own confirmation. */
+  /** What the customer sees after booking (feature 52). Absent means Khanect Kalendr's own confirmation. */
   afterBooking?: import("./after-booking").PublicAfterBooking;
   /** Which bookings wait for staff. Absent means every booking is confirmed at once. */
   approval?: import("./approval").ApprovalSettings;

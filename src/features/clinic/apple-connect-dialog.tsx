@@ -46,7 +46,7 @@ function ChooseCalendars({ found, onBack, onDone }: { found: Found; onBack: () =
     <form onSubmit={submit} className="flex min-h-0 flex-col" aria-label="Choose Apple calendars">
       <DialogHeader>
         <DialogTitle>Choose your calendars</DialogTitle>
-        <DialogDescription>Apple accepted the password. Pick how Kalendr uses your calendars. You can change this later.</DialogDescription>
+        <DialogDescription>Apple accepted the password. Pick how Khanect Kalendr uses your calendars. You can change this later.</DialogDescription>
       </DialogHeader>
       <DialogPanel className="flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
@@ -72,7 +72,7 @@ function ChooseCalendars({ found, onBack, onDone }: { found: Found; onBack: () =
           </CheckboxGroup>
         </div>
         <p className="text-xs text-muted-foreground">
-          New and changed {t.appointments} are written within moments. iCloud cannot tell Kalendr about your own events, so Kalendr looks every {CALENDAR_POLL_MINUTES} minutes.
+          New and changed {t.appointments} are written within moments. iCloud cannot tell Khanect Kalendr about your own events, so Khanect Kalendr looks every {CALENDAR_POLL_MINUTES} minutes.
         </p>
         {connect.isError ? <p role="alert" className="text-sm text-destructive-foreground">{connect.error.message}</p> : null}
       </DialogPanel>
@@ -120,7 +120,7 @@ function SignIn({ onFound, initialAppleId }: { onFound: (found: Found) => void; 
           <ol className="list-decimal space-y-1 ps-4 text-sm">
             <li>Check that two-factor authentication is on for your Apple Account. Apple only offers these passwords when it is.</li>
             <li>At account.apple.com, open <span className="font-medium">Sign-In and Security</span>, then <span className="font-medium">App-Specific Passwords</span>.</li>
-            <li>Make one called Kalendr and paste it below.</li>
+            <li>Make one called Khanect Kalendr and paste it below.</li>
           </ol>
           <Button variant="outline" className={`${touchTarget} self-start`} render={<a href={APPLE_ACCOUNT_URL} target="_blank" rel="noopener noreferrer" />}>
             Open account.apple.com<ExternalLink aria-hidden="true" />
@@ -134,7 +134,7 @@ function SignIn({ onFound, initialAppleId }: { onFound: (found: Found) => void; 
         <Field name="appPassword">
           <FieldLabel>App-specific password</FieldLabel>
           <Input name="appPassword" type="password" autoComplete="off" size="lg" placeholder="abcd-efgh-ijkl-mnop" />
-          <FieldDescription>It lets Kalendr read and write your calendar. You can switch it off at Apple at any time.</FieldDescription>
+          <FieldDescription>It lets Khanect Kalendr read and write your calendar. You can switch it off at Apple at any time.</FieldDescription>
           <FieldError />
         </Field>
       </DialogPanel>

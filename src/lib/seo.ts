@@ -65,7 +65,7 @@ export function robotsFor(indexable: boolean): { index: boolean; follow: boolean
 const bareHost = /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/i;
 
 /**
- * The address a page calls its own. A verified custom domain wins; otherwise Kalendr's address. `path` starts with "/".
+ * The address a page calls its own. A verified custom domain wins; otherwise Khanect Kalendr's address. `path` starts with "/".
  * A host that is not a plain host name is ignored, so a bad stored value cannot put another site's address in a tag.
  */
 export function canonicalUrl(options: { appUrl: string; customHost?: string | null; path: string }): string {
@@ -74,7 +74,7 @@ export function canonicalUrl(options: { appUrl: string; customHost?: string | nu
   return `${options.appUrl.replace(/\/+$/, "")}${options.path}`;
 }
 
-/** The path a business page has on Kalendr's address. On its own domain the proxy serves the same pages at the root. */
+/** The path a business page has on Khanect Kalendr's address. On its own domain the proxy serves the same pages at the root. */
 export function pagePath(kind: "business" | "service" | "person", slug: string, key = "", onCustomDomain = false): string {
   if (kind === "business") return onCustomDomain ? "/" : `/b/${slug}`;
   if (kind === "service") return onCustomDomain ? `/book/${key}` : `/book/${slug}/${key}`;

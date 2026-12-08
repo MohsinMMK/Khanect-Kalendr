@@ -10,7 +10,7 @@ import { AccessDemo } from "@/features/marketing/trust/access-demo";
 
 export const metadata: Metadata = {
   title: "Privacy and security",
-  description: "How Kalendr keeps each business's data apart, gives people only the pages they need, and records who changed what.",
+  description: "How Khanect Kalendr keeps each business's data apart, gives people only the pages they need, and records who changed what.",
 };
 
 const roles = [
@@ -46,7 +46,7 @@ export default function TrustPage() {
       <Section
         id="separation"
         title="Each business's data stays its own."
-        lead="Kalendr serves many businesses from one system. The separation between them is enforced in the database, not only in the app."
+        lead="Khanect Kalendr serves many businesses from one system. The separation between them is enforced in the database, not only in the app."
       >
         <PointGrid
           columns={3}
@@ -163,7 +163,7 @@ export default function TrustPage() {
       <Section
         id="privacy-tools"
         title="Privacy tools for your customers."
-        lead="Kalendr gives you tools to help you meet your duties to your customers. They are drafted in plain language and have not yet had a legal review, so check the wording with your own adviser."
+        lead="Khanect Kalendr gives you tools to help you meet your duties to your customers. They are drafted in plain language and have not yet had a legal review, so check the wording with your own adviser."
       >
         <PointGrid
           columns={3}
@@ -183,7 +183,7 @@ export default function TrustPage() {
             <div className="max-w-2xl">
               <h2 id="developers-title" className={sectionHeading}>For developers.</h2>
               <p className="mt-3 text-pretty text-muted-foreground">
-                API keys carry scopes, so a key can do only what you gave it. Webhooks are signed, so you can check an event came from Kalendr. Keys and webhooks are listed in the Activity log when they are created or changed.
+                API keys carry scopes, so a key can do only what you gave it. Webhooks are signed, so you can check an event came from Khanect Kalendr. Keys and webhooks are listed in the Activity log when they are created or changed.
               </p>
             </div>
             <Button variant="outline" size="lg" render={<Link href="/developers" />}>

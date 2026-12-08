@@ -68,7 +68,7 @@ Virus scanning uses ClamAV as a container in `compose.yaml`, spoken to over its 
 | `stripe` | 23.1.0 | 14, 23 | Payments and subscriptions outside India |
 | `@react-pdf/renderer` | 4.9.0 | 24 | Invoice and receipt PDFs, made in the worker |
 
-Do not use `@better-auth/stripe`. Kalendr's businesses live in its own `tenants` table, not in better-auth organisations.
+Do not use `@better-auth/stripe`. Khanect Kalendr's businesses live in its own `tenants` table, not in better-auth organisations.
 
 ### Stage 4: Win new businesses
 
@@ -112,14 +112,14 @@ Custom web addresses need no library: DNS checks use Node's built-in `node:dns/p
 
 ## 3. Outside services
 
-For each: how Kalendr proves who it is, what it calls, what the service calls back, and how to test without real customers.
+For each: how Khanect Kalendr proves who it is, what it calls, what the service calls back, and how to test without real customers.
 
 ### Email: Resend (feature 2)
 
 | | |
 | --- | --- |
 | Proves identity with | API key in the `Authorization: Bearer` header |
-| Kalendr calls | Send one email; send a batch |
+| Khanect Kalendr calls | Send one email; send a batch |
 | Service calls back | `email.delivered`, `email.bounced`, `email.complained` to `/api/webhooks/resend`, signed with Svix headers |
 | Test without customers | Resend's test addresses; a fake adapter in tests |
 | Set up first | Verify the sending domain (SPF, DKIM, DMARC records) |
@@ -129,7 +129,7 @@ For each: how Kalendr proves who it is, what it calls, what the service calls ba
 | | |
 | --- | --- |
 | Proves identity with | A permanent system-user token as `Authorization: Bearer` |
-| Kalendr calls | `POST https://graph.facebook.com/v23.0/{phone-number-id}/messages` with a template name, language and variables |
+| Khanect Kalendr calls | `POST https://graph.facebook.com/v23.0/{phone-number-id}/messages` with a template name, language and variables |
 | Service calls back | Message status (sent, delivered, read, failed), incoming replies and button taps, and `message_template_status_update` to `/api/webhooks/whatsapp`. A `GET` with `hub.challenge` verifies the address once |
 | Signature | **Confirm in Meta's docs before building.** Expected: `X-Hub-Signature-256`, an HMAC-SHA256 of the raw body with the app secret |
 | Test without customers | Meta's test number and up to five test recipients |
@@ -141,7 +141,7 @@ For each: how Kalendr proves who it is, what it calls, what the service calls ba
 | | |
 | --- | --- |
 | Proves identity with | `authkey` header |
-| Kalendr calls | `POST https://api.msg91.com/api/v5/flow/` with the flow (template) id and variables |
+| Khanect Kalendr calls | `POST https://api.msg91.com/api/v5/flow/` with the flow (template) id and variables |
 | Service calls back | Delivery reports to `/api/webhooks/msg91` |
 | Rules to respect | India's DLT rules: the business sending must be registered as a Principal Entity, with an approved header (sender name) and every template approved word for word. Variables must be tagged. Unregistered messages are blocked by the networks |
 | Set up first | DLT registration (about ₹5,900, several days), then header and template approval |
@@ -151,7 +151,7 @@ For each: how Kalendr proves who it is, what it calls, what the service calls ba
 | | |
 | --- | --- |
 | Proves identity with | Account SID and auth token |
-| Kalendr calls | Create message |
+| Khanect Kalendr calls | Create message |
 | Service calls back | Status callback to `/api/webhooks/twilio`, signed with `X-Twilio-Signature` |
 | Test without customers | Twilio test credentials and magic numbers |
 
@@ -160,7 +160,7 @@ For each: how Kalendr proves who it is, what it calls, what the service calls ba
 | | |
 | --- | --- |
 | Proves identity with | OAuth client id and secret per provider |
-| Kalendr calls | Handled by better-auth at `/api/auth/callback/google` and `/api/auth/callback/microsoft` |
+| Khanect Kalendr calls | Handled by better-auth at `/api/auth/callback/google` and `/api/auth/callback/microsoft` |
 | Set up first | A Google Cloud project with an OAuth consent screen; a Microsoft Entra app registration. Sign-in scopes only (`openid email profile`) |
 
 ### Bot protection: Cloudflare Turnstile (feature 9)
@@ -168,7 +168,7 @@ For each: how Kalendr proves who it is, what it calls, what the service calls ba
 | | |
 | --- | --- |
 | Proves identity with | Site key in the page, secret key on the server |
-| Kalendr calls | `POST https://challenges.cloudflare.com/turnstile/v0/siteverify` with the token from the form |
+| Khanect Kalendr calls | `POST https://challenges.cloudflare.com/turnstile/v0/siteverify` with the token from the form |
 | Test without customers | Cloudflare's published always-pass and always-fail test keys |
 
 ### File storage and keys: S3 and KMS (feature 10)
@@ -176,7 +176,7 @@ For each: how Kalendr proves who it is, what it calls, what the service calls ba
 | | |
 | --- | --- |
 | Proves identity with | An access key limited to one bucket and one key, or the host's role |
-| Kalendr calls | Put, get and delete objects; create data key and decrypt |
+| Khanect Kalendr calls | Put, get and delete objects; create data key and decrypt |
 | Test without customers | MinIO in `compose.yaml`; a local key provider that mimics KMS |
 
 ### Payments in India: Razorpay (features 14, 23, 25)
@@ -184,7 +184,7 @@ For each: how Kalendr proves who it is, what it calls, what the service calls ba
 | | |
 | --- | --- |
 | Proves identity with | Basic auth, `key_id:key_secret` |
-| Kalendr calls | Orders, payment links (`POST /v1/payment_links`, amount in paise), refunds, subscriptions, and later Route transfers |
+| Khanect Kalendr calls | Orders, payment links (`POST /v1/payment_links`, amount in paise), refunds, subscriptions, and later Route transfers |
 | Service calls back | `payment.captured`, `payment.failed`, `refund.processed`, `subscription.*` to `/api/webhooks/razorpay` |
 | Signature | HMAC-SHA256 of the raw body in `X-Razorpay-Signature`. Remove duplicates with `x-razorpay-event-id` |
 | Test without customers | Test mode keys and test cards/UPI ids |
@@ -196,7 +196,7 @@ For each: how Kalendr proves who it is, what it calls, what the service calls ba
 | | |
 | --- | --- |
 | Proves identity with | Secret key; Connect for each business's own account |
-| Kalendr calls | Checkout Sessions, refunds, subscriptions, Connect onboarding |
+| Khanect Kalendr calls | Checkout Sessions, refunds, subscriptions, Connect onboarding |
 | Service calls back | `checkout.session.completed`, `charge.refunded`, `invoice.*`, `customer.subscription.*` to `/api/webhooks/stripe`, verified with the signing secret over the raw body |
 | Test without customers | Test mode, published test cards, and the Stripe CLI to replay webhooks |
 
@@ -214,7 +214,7 @@ For each: how Kalendr proves who it is, what it calls, what the service calls ba
 | | |
 | --- | --- |
 | Proves identity with | API key on the server |
-| Kalendr calls | Create a room per appointment; create a short-lived meeting token per person |
+| Khanect Kalendr calls | Create a room per appointment; create a short-lived meeting token per person |
 | Test without customers | Daily's free tier |
 
 ### Booking assistant: Claude API (feature 30)
@@ -222,7 +222,7 @@ For each: how Kalendr proves who it is, what it calls, what the service calls ba
 | | |
 | --- | --- |
 | Proves identity with | `ANTHROPIC_API_KEY` |
-| Kalendr calls | Messages API with tool use and streaming |
+| Khanect Kalendr calls | Messages API with tool use and streaming |
 | Models | `claude-haiku-5-5` for everyday chat; `claude-sonnet-5-5` or `claude-opus-5-5` for harder requests |
 | Before building | Load the `claude-api` skill for current model ids, pricing, caching and tool-use details |
 
@@ -271,4 +271,4 @@ Every one follows the five steps in `STANDARDS.md` (raw body, signature, dedupe,
 | `/api/webhooks/google-calendar`, `/api/webhooks/microsoft-graph` | Calendars | 16 |
 | `/api/webhooks/daily` | Video (optional) | 19 |
 
-Outgoing webhooks that Kalendr sends to its customers' own systems are feature 34.
+Outgoing webhooks that Khanect Kalendr sends to its customers' own systems are feature 34.

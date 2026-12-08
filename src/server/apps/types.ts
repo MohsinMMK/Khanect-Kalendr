@@ -63,7 +63,7 @@ export interface AppDefinition<Settings extends Record<string, unknown> = Record
   events: readonly WebhookEventType[];
   /** True when, with these settings, a request needs the customer's details. The worker loads them only then. */
   needsCustomer?(settings: Settings): boolean;
-  /** What the owner must do outside Kalendr after removal, when the other service has no way to revoke from here. */
+  /** What the owner must do outside Khanect Kalendr after removal, when the other service has no way to revoke from here. */
   uninstallNote?: string;
   listensTo(settings: Settings): readonly WebhookEventType[];
   build(input: DeliveryInput<Settings>): BuildResult;

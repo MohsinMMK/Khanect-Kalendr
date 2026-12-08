@@ -108,7 +108,7 @@ function derive(row: VisitRow, now: Date) {
   return { startsAt, endsAt, window, room, state, meeting: undefined };
 }
 
-/** Where the call is when it is not a Kalendr room. */
+/** Where the call is when it is not a Khanect Kalendr room. */
 function externalMeeting(row: VisitRow): ExternalMeetingView | undefined {
   const app = row.meeting_provider;
   if (row.delivery_mode !== "video" || (app !== "none" && !isMeetingApp(app))) return undefined;
@@ -161,7 +161,7 @@ async function resolveToken(token: string): Promise<{ tenantId: string; appointm
   return { tenantId: resolved.tenant_id, appointmentId: resolved.appointment_id };
 }
 
-/** Waiting rooms and tokens belong to Kalendr rooms only. */
+/** Waiting rooms and tokens belong to Khanect Kalendr rooms only. */
 function requireRoomVisit(row: VisitRow): void {
   if (externalMeeting(row)) throw new ApiError(409, "external_meeting", "This call isn't held on this page. Use its meeting link.");
 }

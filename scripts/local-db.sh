@@ -19,11 +19,11 @@ runtime_role=kalendr_local_app
 # cross-business definer functions. Added after the Nira rename, so every cluster uses this name.
 worker_role=kalendr_local_worker
 
-# Legacy cluster: the product was called Nira before it became Kalendr. A .local-db made
+# Legacy cluster: the product was called Nira before it became Khanect Kalendr. A .local-db made
 # then has a nira-local-cluster marker, nira_local_* roles and a nira_local database, and
 # its env files use NIRA_* keys. Keep using those names for that cluster so the owner's
 # data stays reachable; nothing inside .local-db is renamed or moved. New clusters get the
-# Kalendr names. This is the one place the old name is meant to remain in the code.
+# Khanect Kalendr names. This is the one place the old name is meant to remain in the code.
 legacy_marker="$local_root/nira-local-cluster"
 if [[ ! -f "$cluster_marker" ]] && [[ -f "$legacy_marker" ]]; then
   cluster_marker="$legacy_marker"
@@ -34,7 +34,7 @@ if [[ ! -f "$cluster_marker" ]] && [[ -f "$legacy_marker" ]]; then
   runtime_role=nira_local_app
 fi
 
-# Reads a legacy cluster's NIRA_* keys under their Kalendr names.
+# Reads a legacy cluster's NIRA_* keys under their Khanect Kalendr names.
 use_legacy_keys() {
   KALENDR_LOCAL_OWNER_PASSWORD="${KALENDR_LOCAL_OWNER_PASSWORD:-${NIRA_LOCAL_OWNER_PASSWORD:-}}"
   KALENDR_LOCAL_APP_PASSWORD="${KALENDR_LOCAL_APP_PASSWORD:-${NIRA_LOCAL_APP_PASSWORD:-}}"
@@ -96,7 +96,7 @@ start_database() {
   require_command openssl
   umask 077
   if [[ -e "$local_root" ]] && [[ ! -f "$cluster_marker" ]]; then
-    echo "Existing $local_root has no Kalendr marker; refusing to modify it." >&2
+    echo "Existing $local_root has no Khanect Kalendr marker; refusing to modify it." >&2
     exit 1
   fi
   mkdir -p "$local_root" "$socket_dir"
@@ -166,12 +166,12 @@ KALENDR_ALLOW_CLINIC_REGISTRATION=true
 KALENDR_PREVIEW_MODE=false
 EOF
   chmod 600 "$runtime_file"
-  echo "Kalendr local PostgreSQL is running on 127.0.0.1:$port (project data: .local-db/data)."
+  echo "Khanect Kalendr local PostgreSQL is running on 127.0.0.1:$port (project data: .local-db/data)."
 }
 
 require_running() {
   assert_cluster_owned
-  is_running || { echo "Kalendr local PostgreSQL is stopped; run start first." >&2; exit 1; }
+  is_running || { echo "Khanect Kalendr local PostgreSQL is stopped; run start first." >&2; exit 1; }
   load_credentials
 }
 
@@ -201,11 +201,11 @@ case "${1:-}" in
   stop)
     assert_cluster_owned
     if is_running; then pg_ctl -D "$data_dir" -m fast -w stop >/dev/null; fi
-    echo "Kalendr local PostgreSQL is stopped."
+    echo "Khanect Kalendr local PostgreSQL is stopped."
     ;;
   status)
     assert_cluster_owned
-    if is_running; then echo "Kalendr local PostgreSQL is running on 127.0.0.1:$port."; else echo "Kalendr local PostgreSQL is stopped."; fi
+    if is_running; then echo "Khanect Kalendr local PostgreSQL is running on 127.0.0.1:$port."; else echo "Khanect Kalendr local PostgreSQL is stopped."; fi
     ;;
   migrate)
     require_running

@@ -37,7 +37,7 @@ const sameBrand = (first: BrandSettings, second: BrandSettings): boolean =>
 /**
  * Logo, colour and corners for the booking pages, the manage page and emails (feature 13). The owner picks one accent
  * colour; readable text on it is chosen automatically and the owner is told when that changes, and a live preview
- * on phone and desktop sits beside the controls. Staff screens keep Kalendr's own look.
+ * on phone and desktop sits beside the controls. Staff screens keep Khanect Kalendr's own look.
  */
 export function BrandSettingsPanel() {
   const t = useTerms();
@@ -194,9 +194,9 @@ export function BrandSettingsPanel() {
                   onChange={(event) => setAccent(event.target.value.trim())}
                   className="max-w-40 font-mono"
                 />
-                {draft.accent ? <Button variant="ghost" size="sm" disabled={!canChange} onClick={() => setAccent("")}>Use Kalendr’s colour</Button> : null}
+                {draft.accent ? <Button variant="ghost" size="sm" disabled={!canChange} onClick={() => setAccent("")}>Use Khanect Kalendr’s colour</Button> : null}
               </div>
-              {accentProblem ? <FieldError match>{accentProblem}</FieldError> : <FieldDescription>Leave it empty to keep Kalendr’s own teal.</FieldDescription>}
+              {accentProblem ? <FieldError match>{accentProblem}</FieldError> : <FieldDescription>Leave it empty to keep Khanect Kalendr’s own teal.</FieldDescription>}
             </Field>
             {reading && reading.notes.length > 0 ? (
               <Alert variant="info" role="status">
@@ -216,11 +216,11 @@ export function BrandSettingsPanel() {
             <Field>
               <div className="flex items-start justify-between gap-3">
                 <div className="flex flex-col gap-0.5">
-                  <FieldLabel>Hide the Kalendr badge</FieldLabel>
-                  <FieldDescription>Removes “Scheduling by Kalendr” from your pages and “using Kalendr” from emails.{data.canHideBadge ? "" : " Included from the Growth plan."}</FieldDescription>
+                  <FieldLabel>Hide the Khanect Kalendr badge</FieldLabel>
+                  <FieldDescription>Removes “Scheduling by Khanect Kalendr” from your pages and “using Khanect Kalendr” from emails.{data.canHideBadge ? "" : " Included from the Growth plan."}</FieldDescription>
                 </div>
                 <Switch
-                  aria-label="Hide the Kalendr badge"
+                  aria-label="Hide the Khanect Kalendr badge"
                   checked={draft.hideBadge}
                   disabled={!canChange}
                   onCheckedChange={(checked) => setDraft((current) => ({ ...current, hideBadge: checked }))}

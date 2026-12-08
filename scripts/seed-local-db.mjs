@@ -373,7 +373,7 @@ const runtime = postgres(runtimeUrl, { max: 1, prepare: false });
 try {
   if (legacyCluster) {
     if (process.argv[2] !== "--check") {
-      throw new Error("This local database was created before the rename to Kalendr and already holds its own businesses. It is not reseeded. Use `scripts/local-db.sh check`, or start a fresh cluster to get the Kalendr sample businesses.");
+      throw new Error("This local database was created before the rename to Khanect Kalendr and already holds its own businesses. It is not reseeded. Use `scripts/local-db.sh check`, or start a fresh cluster to get the Khanect Kalendr sample businesses.");
     }
     await checkLegacyIsolation(owner, runtime);
   } else {

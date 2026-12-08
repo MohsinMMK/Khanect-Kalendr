@@ -108,7 +108,7 @@ export const birthdayRuleSchema = z.strictObject({ type: z.literal("birthday") }
 export const winBackRuleSchema = z.strictObject({ type: z.literal("win_back"), daysAway: z.number().int().min(30).max(1095) });
 export const packageRuleSchema = z.strictObject({ type: z.literal("package_expiring"), daysBefore: z.number().int().min(1).max(60) });
 
-/** Feature 46: someone answered a routing form, was sent to book, and did not. Only customers Kalendr already knows by email, and only with marketing consent (the audience rules apply as for every campaign). */
+/** Feature 46: someone answered a routing form, was sent to book, and did not. Only customers Khanect Kalendr already knows by email, and only with marketing consent (the audience rules apply as for every campaign). */
 export const routingAbandonedRuleSchema = z.strictObject({ type: z.literal("routing_abandoned"), hoursAfter: z.number().int().min(1).max(72) });
 
 export const campaignRuleSchema = z.discriminatedUnion("type", [recallRuleSchema, birthdayRuleSchema, winBackRuleSchema, packageRuleSchema, routingAbandonedRuleSchema]);
@@ -140,7 +140,7 @@ function describeDays(days: number): string {
 
 // ---- Content --------------------------------------------------------------------------------------------------------
 
-/** The WhatsApp marketing templates Kalendr submits for approval. Only an approved one can ever be sent. */
+/** The WhatsApp marketing templates Khanect Kalendr submits for approval. Only an approved one can ever be sent. */
 export const whatsappMarketingTemplates = [
   { key: "campaign_recall", label: "Time for your next visit", fits: ["recall"], needsMessage: false },
   { key: "campaign_birthday", label: "Birthday greeting", fits: ["birthday"], needsMessage: false },

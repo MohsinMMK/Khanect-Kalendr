@@ -1,11 +1,11 @@
 /**
  * Which host a request came to, and what a business's own address may show (feature 13). Pure, so the proxy and the
- * tests share it. The proxy resolves a host that is not Kalendr's own to a business and rewrites the request to that
+ * tests share it. The proxy resolves a host that is not Khanect Kalendr's own to a business and rewrites the request to that
  * business's public pages. Everything else on that host, staff sign-in and staff screens above all, is a plain 404:
- * staff sign in on Kalendr's own address only.
+ * staff sign in on Khanect Kalendr's own address only.
  */
 
-/** Hosts that are always Kalendr's own. */
+/** Hosts that are always Khanect Kalendr's own. */
 const loopbackHosts = ["localhost", "127.0.0.1", "[::1]"];
 
 /** The host without its port, in lower case. */
@@ -21,7 +21,7 @@ export interface HostEnvironment {
   cnameTarget?: string | undefined;
 }
 
-/** Kalendr's own hosts: loopback, the app address, the CNAME target, and any listed in KALENDR_OWN_HOSTS. */
+/** Khanect Kalendr's own hosts: loopback, the app address, the CNAME target, and any listed in KALENDR_OWN_HOSTS. */
 export function ownHostSet(environment: HostEnvironment): Set<string> {
   const hosts = new Set<string>(loopbackHosts);
   for (const candidate of [environment.appUrl, environment.cnameTarget]) {
@@ -79,7 +79,7 @@ export function decideCustomHostPath(pathname: string, slug: string): HostDecisi
   return { kind: "serve", pathname };
 }
 
-/** The business slug a booking path names, for the frame-ancestors lookup on Kalendr's own address. */
+/** The business slug a booking path names, for the frame-ancestors lookup on Khanect Kalendr's own address. */
 export function bookingSlugFromPath(pathname: string): string | null {
   const [root, second] = pathname.split("/").filter(Boolean);
   return root === "book" && second ? second.toLowerCase() : null;

@@ -27,7 +27,7 @@ export default function NotFound() {
                 <h1>This appointment page is unavailable.</h1>
               </EmptyTitle>
               <EmptyDescription className="mt-1">
-                The link may be incomplete or no longer active. Return to Kalendr or ask the business for its current booking link.
+                The link may be incomplete or no longer active. Return to Khanect Kalendr or ask the business for its current booking link.
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>

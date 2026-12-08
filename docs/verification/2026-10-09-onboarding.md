@@ -1,7 +1,7 @@
 # Local clinic onboarding acceptance — 9 October 2026
 
 Refined clinic registration, resumable operational setup, and landing-page
-guidance while preserving Kalendr’s existing patient and staff workflows. Updated
+guidance while preserving Khanect Kalendr’s existing patient and staff workflows. Updated
 the scheduling and authentication dependencies, added owner email-verification
 delivery, and fixed the account-schema compatibility required by Better Auth.
 

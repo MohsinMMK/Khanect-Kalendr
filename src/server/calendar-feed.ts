@@ -51,7 +51,7 @@ function namelessEntry(eventText: EventTextSetting, row: FeedRow): { title: stri
   if (row.hide_details_in_calendar) return { title: `Busy: ${row.business_name}`, description: null };
   if (eventText === "busy_only") return { title: "Busy", description: null };
   if (eventText !== "full") return { title: row.service_name, description: null };
-  return { title: row.service_name, description: `Open in Kalendr: ${appOrigin()}/schedule?open=${encodeURIComponent(row.id)}`, location: row.location_name };
+  return { title: row.service_name, description: `Open in Khanect Kalendr: ${appOrigin()}/schedule?open=${encodeURIComponent(row.id)}`, location: row.location_name };
 }
 
 /**

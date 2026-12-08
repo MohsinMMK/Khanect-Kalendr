@@ -1,4 +1,4 @@
-// Creates Kalendr's paid plans at a payment provider and prints the ids to put in the environment.
+// Creates Khanect Kalendr's paid plans at a payment provider and prints the ids to put in the environment.
 //
 //   RAZORPAY_KEY_ID=rzp_test_... RAZORPAY_KEY_SECRET=... node scripts/billing-sync-plans.mjs razorpay
 //   STRIPE_SECRET_KEY=sk_test_... node scripts/billing-sync-plans.mjs stripe
@@ -27,7 +27,7 @@ if (provider === "razorpay") {
   const client = new Razorpay({ key_id: keyId, key_secret: keySecret });
   for (const plan of plans) {
     // Razorpay charges the plan amount as the full price, so it already contains 18% GST (see docs/subscription-billing.md).
-    const created = await client.plans.create({ period: "monthly", interval: 1, item: { name: `Kalendr ${plan.name}`, amount: plan.inr, currency: "INR", description: `Kalendr ${plan.name} plan, monthly` } });
+    const created = await client.plans.create({ period: "monthly", interval: 1, item: { name: `Khanect Kalendr ${plan.name}`, amount: plan.inr, currency: "INR", description: `Khanect Kalendr ${plan.name} plan, monthly` } });
     console.log(`RAZORPAY_PLAN_ID_${plan.key.toUpperCase()}=${created.id}`);
   }
 } else if (provider === "stripe") {
@@ -36,7 +36,7 @@ if (provider === "razorpay") {
   if (secret.startsWith("sk_live_") && !live) throw new Error("This is a live key. Add --live if you really mean it.");
   const client = new Stripe(secret);
   for (const plan of plans) {
-    const product = await client.products.create({ name: `Kalendr ${plan.name}`, metadata: { planKey: plan.key } });
+    const product = await client.products.create({ name: `Khanect Kalendr ${plan.name}`, metadata: { planKey: plan.key } });
     const price = await client.prices.create({ product: product.id, currency: "usd", unit_amount: plan.usd, recurring: { interval: "month" }, metadata: { planKey: plan.key } });
     console.log(`STRIPE_PRICE_ID_${plan.key.toUpperCase()}=${price.id}`);
   }

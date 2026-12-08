@@ -130,7 +130,7 @@ describe("confirm it's you page", () => {
 
 describe("second factor enrolment", () => {
   it("walks from choosing, to the key and a first code, to the backup codes that gate Continue", async () => {
-    mocks.enable.mockResolvedValue({ data: { totpURI: "otpauth://totp/Kalendr:a%40b.com?secret=ABCD2345&issuer=Kalendr", backupCodes: ["aaaa-1111", "bbbb-2222"] }, error: null });
+    mocks.enable.mockResolvedValue({ data: { totpURI: "otpauth://totp/Kalendr:a%40b.com?secret=ABCD2345&issuer=Khanect Kalendr", backupCodes: ["aaaa-1111", "bbbb-2222"] }, error: null });
     mocks.verifyTotp.mockResolvedValue({ error: null });
     const user = userEvent.setup();
     render(<EnrolSecondFactor passwordChosen={false} />);

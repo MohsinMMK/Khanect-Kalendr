@@ -23,7 +23,7 @@ function spokenRemaining(seconds: number): string {
 }
 
 /**
- * Shown on every staff screen while a Kalendr operator is "viewing as" the business. Sticky, bright, and counts
+ * Shown on every staff screen while a Khanect Kalendr operator is "viewing as" the business. Sticky, bright, and counts
  * down to the end of the session; at zero the page reloads into whatever the session now allows (nothing).
  */
 export function ImpersonationBanner({ impersonation, onExpire, onEnded }: {
@@ -84,7 +84,7 @@ export function ImpersonationBanner({ impersonation, onExpire, onEnded }: {
       <Eye aria-hidden="true" className="size-4 shrink-0" />
       <div role="status" aria-live="polite" className="min-w-0 flex-1 basis-60">
         <p className="font-medium">
-          Viewing {impersonation.businessName} as Kalendr support. {impersonation.writeAccess ? "Changes are allowed and logged." : "Read-only."}{" "}
+          Viewing {impersonation.businessName} as Khanect Kalendr support. {impersonation.writeAccess ? "Changes are allowed and logged." : "Read-only."}{" "}
           <span aria-hidden="true">Ends in <span className="tabular-nums">{remaining === null ? "--:--" : formatCountdown(remaining)}</span>.</span>
         </p>
         <span className="sr-only">{remaining === null ? "" : spokenRemaining(remaining)}</span>

@@ -83,7 +83,7 @@ export default function ClinicsPage() {
       <Section
         id="records"
         title="Records, without the clutter."
-        lead="Kalendr holds visit notes, reports and prescriptions, and the files that go with them. It is not a full medical records system."
+        lead="Khanect Kalendr holds visit notes, reports and prescriptions, and the files that go with them. It is not a full medical records system."
       >
         <PointGrid points={records} columns={3} />
       </Section>
@@ -135,7 +135,7 @@ export default function ClinicsPage() {
       <Section
         id="waiting-room"
         title="The waiting room."
-        lead="Add a walk-in from Today and Kalendr takes the next free opening and gives the patient a token number. The front desk page shows how the queue works."
+        lead="Add a walk-in from Today and Khanect Kalendr takes the next free opening and gives the patient a token number. The front desk page shows how the queue works."
       >
         <Button variant="outline" size="lg" render={<Link href="/front-desk" />}>
           How the front desk works <ArrowRight aria-hidden="true" />

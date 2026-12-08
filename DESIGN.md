@@ -1,5 +1,5 @@
 ---
-name: Kalendr
+name: Khanect Kalendr
 description: Appointments, organized with care.
 colors:
   porcelain: "#FAFAFA"
@@ -19,9 +19,9 @@ rounded:
   md: "12px"
 ---
 
-# Design system: Kalendr
+# Design system: Khanect Kalendr
 
-Kalendr is a calm scheduling workspace for a busy clinic. It favors legible lists, exact scheduling context, and one active task at a time. The landing page, sign-in, clinic setup, patient booking, and staff workspace share the approved porcelain, charcoal, and cobalt palette. Earlier green and crimson treatments are retired.
+Khanect Kalendr is a calm scheduling workspace for a busy clinic. It favors legible lists, exact scheduling context, and one active task at a time. The landing page, sign-in, clinic setup, patient booking, and staff workspace share the approved porcelain, charcoal, and cobalt palette. Earlier green and crimson treatments are retired.
 
 ## Color and type
 
@@ -58,7 +58,7 @@ Every sidebar destination is built from `WorkspacePage` and `WorkspaceFrame` (`s
 - **Patients:** directory and search first; no automatic profile selection. Search includes the same patient ID, name, phone, and email fields used by appointment booking. IDs are visible in directory rows and profiles. Selecting a patient opens a profile with Overview, Appointments, and Contact details. Back returns to the current directory search.
 - **Appointment task:** show patient, service, time, practitioner, resource, readiness, contact preference, and activity. Scheduling uses Choose time → Review change → Confirmation. Picking a slot is draft state only. Approval, check-in, start, completion, and form receipt use a short review. Start checks for overlapping visits before marking a visit in progress. Cancellation and decline name their consequence before confirmation.
 - **Follow-ups:** Waitlist and Recalls remain separate. A selected entry opens a focused task with preferences, compatible openings or a message preview, review, and explicit action.
-- **Settings:** four section hub: Services, Availability, Reminders, Website connection. Each editing flow has review and a preview save result. Back from review preserves the draft. Website connection offers hosted link, inline iframe, popup widget, and developer API paths, with separate exact website and Kalendr origins, copyable installation code, local booking tests, and multiple named preview setups. Saving records the plan in this browser session; website installation and deployment origin approval remain separate.
+- **Settings:** four section hub: Services, Availability, Reminders, Website connection. Each editing flow has review and a preview save result. Back from review preserves the draft. Website connection offers hosted link, inline iframe, popup widget, and developer API paths, with separate exact website and Khanect Kalendr origins, copyable installation code, local booking tests, and multiple named preview setups. Saving records the plan in this browser session; website installation and deployment origin approval remain separate.
 
 ## Patient time selection
 

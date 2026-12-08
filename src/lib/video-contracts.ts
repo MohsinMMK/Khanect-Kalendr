@@ -29,7 +29,7 @@ export type CustomerStage = "none" | "waiting" | "admitted";
 export type VideoProviderMode = "daily" | "test";
 
 /**
- * Set when the call is not a Kalendr room: Google Meet or Teams, or none (the business sends its own link). Meet and
+ * Set when the call is not a Khanect Kalendr room: Google Meet or Teams, or none (the business sends its own link). Meet and
  * Teams open on their own sites, so there is no waiting room or camera check here.
  */
 export interface ExternalMeetingView {

@@ -17,7 +17,7 @@ export const meetingAppCalendar = { google_meet: "google", microsoft_teams: "mic
 export const conferencingLabels: Record<ConferencingApp, string> = {
   google_meet: "Google Meet",
   microsoft_teams: "Microsoft Teams",
-  kalendr_video: "Kalendr video",
+  kalendr_video: "Khanect Kalendr video",
   none: "No video link",
 };
 
@@ -34,7 +34,7 @@ export type ConferencingOption = z.infer<typeof conferencingOptionSchema>;
 
 /** GET and PUT /api/staff/conferencing: the signed-in person's default. */
 export const personConferencingSchema = z.object({
-  /** Null: not chosen, so Kalendr video. */
+  /** Null: not chosen, so Khanect Kalendr video. */
   app: conferencingAppSchema.nullable(),
   options: z.array(conferencingOptionSchema),
 });

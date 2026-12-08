@@ -12,7 +12,7 @@ import type { BillingInvoice } from "@/lib/billing-contracts";
 import { useBillingState } from "./billing-api";
 import { money, planName } from "./billing-format";
 
-const kalendrName = "Kalendr";
+const kalendrName = "Khanect Kalendr";
 
 function longDate(iso: string): string {
   const date = new Date(iso);

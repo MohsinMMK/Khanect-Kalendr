@@ -24,7 +24,7 @@ export function txtMatchesHash(values: readonly string[], storedHash: string | n
 
 const stripDot = (value: string): string => value.trim().toLowerCase().replace(/\.$/, "");
 
-/** True when any CNAME answer is the Kalendr target (a trailing dot and letter case do not matter). */
+/** True when any CNAME answer is the Khanect Kalendr target (a trailing dot and letter case do not matter). */
 export function cnameMatches(answers: readonly string[], target: string): boolean {
   const wanted = stripDot(target);
   return wanted !== "" && answers.some((answer) => stripDot(answer) === wanted);

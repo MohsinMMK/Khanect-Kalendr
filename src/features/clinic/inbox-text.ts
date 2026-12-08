@@ -34,7 +34,7 @@ export const statusWords: Record<ThreadMessageStatus, string> = {
 export function failureWords(code: string | null): string {
   switch (code) {
     case "window_closed": return "It was more than 24 hours since they wrote, so WhatsApp refused a free-form message. Send an approved template instead.";
-    case "provider_not_configured": return "Kalendr's WhatsApp number isn't connected yet, so nothing could be sent.";
+    case "provider_not_configured": return "Khanect Kalendr's WhatsApp number isn't connected yet, so nothing could be sent.";
     case "not_on_whatsapp": return "This number isn't on WhatsApp.";
     case "opted_out": return "They asked not to get messages, so none are sent.";
     case "template_not_approved": return "WhatsApp hasn't approved this template yet.";

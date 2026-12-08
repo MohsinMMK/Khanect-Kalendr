@@ -36,7 +36,7 @@ const customerPoints = [
   { title: "Tables you arrange", body: "Customers, Bookings and Records work like a table you own. Rename, sort, filter, move, hide and resize columns. Your arrangement is what the whole team sees." },
   { title: "Your own columns", body: "Add fields for what your business needs to know, such as a preferred stylist. Nine kinds, from text and dates to choices and links. Only owners and admins define them." },
   { title: "Notes and history", body: "A profile has one pinned note, tags and a single timeline of what happened. Notes are internal and dated." },
-  { title: "Records stay separate", body: "For clinics, visit documents live in Records, where they are held for the doctors who saw that patient. Kalendr is not a full medical records system." },
+  { title: "Records stay separate", body: "For clinics, visit documents live in Records, where they are held for the doctors who saw that patient. Khanect Kalendr is not a full medical records system." },
 ] as const;
 
 const teamPoints = [

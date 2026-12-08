@@ -177,7 +177,7 @@ function DomainCard({ domain, target, txtValue, canChange, onChanged, onToken }:
         open={confirmRemove}
         onOpenChange={setConfirmRemove}
         title={`Remove ${domain.hostname}?`}
-        description="The address stops showing your booking page straight away. Your Kalendr link keeps working."
+        description="The address stops showing your booking page straight away. Your Khanect Kalendr link keeps working."
         confirmLabel="Remove address"
         destructive
         busy={removing}
@@ -248,7 +248,7 @@ export function DomainSettingsPanel() {
     <div className="flex flex-col gap-4">
       {!overview.configured ? (
         <Alert variant="info">
-          <AlertDescription>Own web addresses are not set up on this Kalendr yet. The person who runs it needs to set the CNAME target first.</AlertDescription>
+          <AlertDescription>Own web addresses are not set up on this Khanect Kalendr yet. The person who runs it needs to set the CNAME target first.</AlertDescription>
         </Alert>
       ) : null}
       <Frame>
@@ -276,7 +276,7 @@ export function DomainSettingsPanel() {
         </FramePanel>
       </Frame>
       {overview.domains.length === 0 ? (
-        <p className="text-muted-foreground text-sm">No address connected yet. Your Kalendr link keeps working either way.</p>
+        <p className="text-muted-foreground text-sm">No address connected yet. Your Khanect Kalendr link keeps working either way.</p>
       ) : overview.domains.map((domain) => (
         <DomainCard
           key={domain.id}

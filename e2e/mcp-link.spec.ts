@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 import { fillCustomerDetails, newCustomer, withOwnerDatabase } from "./support/journey";
 
 /**
- * Feature 54: an assistant connected to Kalendr finds open times and starts a booking; the link it returns books that very time
+ * Feature 54: an assistant connected to Khanect Kalendr finds open times and starts a booking; the link it returns books that very time
  * after the customer confirms, even though the assistant's hold is still on it.
  */
 async function ask<T>(client: Client, name: string, args: Record<string, unknown>): Promise<T> {

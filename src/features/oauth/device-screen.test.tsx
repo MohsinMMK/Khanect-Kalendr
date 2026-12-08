@@ -9,7 +9,7 @@ vi.mock("next/navigation", () => ({ useSearchParams: () => mocks.params }));
 
 import { DeviceScreen } from "./device-screen";
 
-const consent = { clientName: "Kalendr browser extension", clientDescription: "Lists your booking links.", scopes: [], redirectHost: "localhost" };
+const consent = { clientName: "Khanect Kalendr browser extension", clientDescription: "Lists your booking links.", scopes: [], redirectHost: "localhost" };
 const sent: unknown[] = [];
 
 function answer(...responses: Response[]) {

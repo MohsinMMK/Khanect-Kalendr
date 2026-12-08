@@ -104,7 +104,7 @@ export function ChannelSettingsPanel() {
       {!whatsapp.configured || !sms.configured ? (
         <FramePanel>
           <Alert variant="warning">
-            <AlertTitle>{!whatsapp.configured ? "Kalendr's WhatsApp number isn't connected yet; messages go by email until it is" : "Text messages aren't connected yet; messages go by email until they are"}</AlertTitle>
+            <AlertTitle>{!whatsapp.configured ? "Khanect Kalendr's WhatsApp number isn't connected yet; messages go by email until it is" : "Text messages aren't connected yet; messages go by email until they are"}</AlertTitle>
             {!whatsapp.configured && !sms.configured ? <AlertDescription>Text messages aren&apos;t connected yet either.</AlertDescription> : null}
           </Alert>
         </FramePanel>

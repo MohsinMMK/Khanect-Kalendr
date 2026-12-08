@@ -4,7 +4,7 @@ import { ApiFailure, SignedOutError, type ConnectPoll, type ConnectStart, type K
 import type { EmailTimes, Service, Today } from "./schemas";
 
 /**
- * What the popup asks the background worker to do, and what comes back. The popup never holds a token or calls Kalendr
+ * What the popup asks the background worker to do, and what comes back. The popup never holds a token or calls Khanect Kalendr
  * itself, so there is one place that renews tokens and one place that can be wrong about it.
  */
 

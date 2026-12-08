@@ -34,7 +34,7 @@ export function EmailLayout({ brand, preview, children }: { brand: Pick<EmailBra
           </Section>
           {children}
           <Hr style={{ borderColor: "#e4e4e7", margin: "24px 0 16px" }} />
-          <Text style={styles.muted}>{brand.showBadge === false ? `Sent by ${brand.businessName}.` : `Sent by ${brand.businessName} using Kalendr.`} Reply to this email to reach them.</Text>
+          <Text style={styles.muted}>{brand.showBadge === false ? `Sent by ${brand.businessName}.` : `Sent by ${brand.businessName} using Khanect Kalendr.`} Reply to this email to reach them.</Text>
         </Container>
       </Body>
     </Html>

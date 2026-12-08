@@ -1,11 +1,11 @@
 /**
  * `calendar.write`: make a staff member's calendar match an appointment. It does not replay what
- * happened; it compares the appointment as it is now with the event Kalendr last wrote and does
+ * happened; it compares the appointment as it is now with the event Khanect Kalendr last wrote and does
  * whatever is needed (create, update, delete, or nothing), so retries and out-of-order events are
  * harmless. The text follows the business's privacy setting and never holds a phone, email or notes.
  *
  * It also never overwrites a change made in the outside calendar: if the provider says the event
- * changed since Kalendr wrote it, it leaves the event alone and asks for a sync, which raises the
+ * changed since Khanect Kalendr wrote it, it leaves the event alone and asks for a sync, which raises the
  * "needs a person" item.
  */
 import { z } from "zod";
@@ -107,7 +107,7 @@ export function calendarWriteHandler(deps: CalendarDeps = liveCalendarDeps): Eve
     if (!appointment) return "delivered";
     await loadKeys(tenantDb, tenantId);
 
-    // Settles where a video booking happens (and queues a Kalendr room if that is it) before anything is written.
+    // Settles where a video booking happens (and queues a Khanect Kalendr room if that is it) before anything is written.
     const meeting = appointmentNeedsEvent(appointment.status) ? await planVideoRoom(postgresRunner(tenantDb), tenantId, appointment.id) : null;
     const target = await readTarget(tenantDb, tenantId, appointment.membership_id);
     const wanted = appointmentNeedsEvent(appointment.status) && target !== undefined;
@@ -279,7 +279,7 @@ async function failed(tenantDb: TenantDb, tenantId: string, connection: Connecti
 }
 
 /**
- * Deletes the event Kalendr wrote in a calendar, then marks the link deleted so a later read does not call it a conflict.
+ * Deletes the event Khanect Kalendr wrote in a calendar, then marks the link deleted so a later read does not call it a conflict.
  * While the calendar needs reconnecting the event is still there, so the link is kept and the delete is tried again on a
  * later change; the rest of the job (writing to the new calendar) still goes ahead. A calendar that was removed or is being
  * disconnected can no longer be written, so the link is let go.
@@ -310,7 +310,7 @@ async function removeEvent(tenantDb: TenantDb, tenantId: string, deps: CalendarD
   return "done";
 }
 
-/** Reads the calendar again so a change made outside Kalendr is noticed (and raised) rather than overwritten. */
+/** Reads the calendar again so a change made outside Khanect Kalendr is noticed (and raised) rather than overwritten. */
 async function askForSync(tenantDb: TenantDb, tenantId: string, selectionId: string, eventId: string): Promise<void> {
   await tenantDb`
     insert into outbox_events (tenant_id, aggregate_type, aggregate_id, event_type, payload, dedupe_key)

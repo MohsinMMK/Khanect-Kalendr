@@ -109,7 +109,7 @@ export function InvoicePdf({ input }: { input: PdfDocumentInput }) {
   const taxed = input.supply !== "none";
   const stateLabel = stateTaxLabel(input.placeOfSupplyState ?? input.seller.stateCode);
   return (
-    <Document title={`${title} ${input.number}`} author={input.seller.legalName} creator="Kalendr" producer="Kalendr">
+    <Document title={`${title} ${input.number}`} author={input.seller.legalName} creator="Khanect Kalendr" producer="Khanect Kalendr">
       <Page size="A4" style={styles.page}>
         <View style={styles.head}>
           <View>

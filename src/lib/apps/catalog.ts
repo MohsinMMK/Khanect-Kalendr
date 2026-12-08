@@ -41,7 +41,7 @@ export interface CredentialField {
 }
 
 /**
- * `default`: comes with Kalendr and is on without installing. `needs_keys`: the people who run this Kalendr have not added
+ * `default`: comes with Khanect Kalendr and is on without installing. `needs_keys`: the people who run this Khanect Kalendr have not added
  * the other service's keys yet. `unavailable`: it cannot be used for another reason, said in the status line.
  */
 export type AppState = "available" | "active" | "paused" | "failing" | "uninstalling" | "connected" | "not_connected" | "unavailable" | "default" | "needs_keys";
@@ -91,7 +91,7 @@ export interface AppDetail extends AppCard {
   version: number | null;
   installedAt: string | null;
   disabledReason: string | null;
-  /** What to do outside Kalendr when the app is removed, for example "Delete the token in HubSpot". */
+  /** What to do outside Khanect Kalendr when the app is removed, for example "Delete the token in HubSpot". */
   uninstallNote: string | null;
   events: AppEventView[];
 }
@@ -99,12 +99,12 @@ export interface AppDetail extends AppCard {
 /** Fixed codes a delivery can end with, and what each means to a receptionist. */
 export const appErrorMessages: Record<string, string> = {
   credential_rejected: "The other service no longer accepts the saved key. Replace it.",
-  destination_missing: "The place it posts to was not found or Kalendr is not allowed in.",
-  rate_limited: "The other service asked Kalendr to slow down. It will try again.",
+  destination_missing: "The place it posts to was not found or Khanect Kalendr is not allowed in.",
+  rate_limited: "The other service asked Khanect Kalendr to slow down. It will try again.",
   service_unavailable: "The other service is not answering. It will try again.",
   rejected: "The other service refused the update.",
   timeout: "The other service took too long to answer.",
-  connection_failed: "Kalendr could not reach the other service.",
+  connection_failed: "Khanect Kalendr could not reach the other service.",
   blocked_address: "The address is not allowed.",
   tls_error: "The other service's security certificate was not accepted.",
   no_email: "Skipped: the customer has no email address.",

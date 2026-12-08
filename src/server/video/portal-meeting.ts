@@ -12,7 +12,7 @@ export interface PortalMeeting {
 
 /**
  * The Meet or Teams link of a confirmed upcoming visit, for a signed-in customer who owns it (the caller checks that).
- * Kalendr video visits are joined from the booking's own page, so they answer null.
+ * Khanect Kalendr video visits are joined from the booking's own page, so they answer null.
  */
 export async function getPortalMeeting(tenantId: string, appointmentId: string): Promise<PortalMeeting | null> {
   return withTenant(tenantId, async (transaction) => {

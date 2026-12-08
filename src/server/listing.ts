@@ -44,7 +44,7 @@ function previewListing(context: StaffContext): ListingView {
 function blockersFor(row: ListingRow, lapsed: boolean): string[] {
   const blockers: string[] = [];
   if (!row.is_active) blockers.push("Your business is switched off.");
-  if (row.paused_at !== null) blockers.push("Your business is paused by Kalendr, so its pages stay hidden from search.");
+  if (row.paused_at !== null) blockers.push("Your business is paused by Khanect Kalendr, so its pages stay hidden from search.");
   if (lapsed) blockers.push("Your plan has ended. Choose a plan in Billing to get found again.");
   return blockers;
 }

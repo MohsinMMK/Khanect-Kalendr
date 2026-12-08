@@ -3,7 +3,7 @@ import { demoPractitioners, demoResources, demoServices } from "@/lib/demo-data"
 import type { Clinic, Practitioner, Resource, Service } from "@/lib/domain";
 
 /**
- * The preview's sample data is a dental clinic. When someone previews Kalendr as another kind of business,
+ * The preview's sample data is a dental clinic. When someone previews Khanect Kalendr as another kind of business,
  * the same sample records are shown under that business's own service, team and resource names, so a
  * salon preview never shows "Routine cleaning" or "Dr. Asha Mehta".
  *

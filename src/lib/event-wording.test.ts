@@ -48,11 +48,11 @@ describe("escapeIcsText", () => {
 });
 
 describe("customerEntry and staffEntry", () => {
-  const wording = { ...emptyEntryWording, customerTitle: "{service} with {person} (Kalendr)", staffTitle: "{customer}: {service}, {chair}", description: "Notes: {notes}" };
+  const wording = { ...emptyEntryWording, customerTitle: "{service} with {person} (Khanect Kalendr)", staffTitle: "{customer}: {service}, {chair}", description: "Notes: {notes}" };
 
   it("keeps the customer's invite separate from the staff entry", () => {
     const customer = customerEntry(wording, values, "fallback", "");
-    expect(customer.title).toBe("Haircut with Priya (Kalendr)");
+    expect(customer.title).toBe("Haircut with Priya (Khanect Kalendr)");
     const staff = staffEntry(wording, values, { title: "x", description: null }, ["chair", "notes"]);
     expect(staff.title).toBe("Sharma, Priya; \"PS\" 🎉: Haircut, chair 2");
     expect(staff.description).toBe("Notes: allergic to dye");

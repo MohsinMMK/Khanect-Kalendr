@@ -111,7 +111,7 @@ export function BusinessesScreen() {
 
   return (
     <>
-      <ScreenHeader title="Businesses" description="Every business on Kalendr. Open one to see how it is doing." />
+      <ScreenHeader title="Businesses" description="Every business on Khanect Kalendr. Open one to see how it is doing." />
       <SignupsPanel days={30} />
       <Frame>
         <FramePanel className="flex flex-col gap-4">

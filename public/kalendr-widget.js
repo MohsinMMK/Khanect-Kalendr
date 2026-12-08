@@ -15,15 +15,15 @@
   }
 
   function getBookingUrl(options) {
-    if (!scriptOrigin) throw new Error("Kalendr widget requires a script URL.");
+    if (!scriptOrigin) throw new Error("Khanect Kalendr widget requires a script URL.");
     var clinic = options.clinic || "";
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(clinic)) {
-      throw new Error("Kalendr widget requires a valid clinic slug.");
+      throw new Error("Khanect Kalendr widget requires a valid clinic slug.");
     }
     var requestedUrl = options.url || "/book/" + encodeURIComponent(clinic);
     var bookingUrl = new URL(requestedUrl, scriptOrigin);
     if (bookingUrl.origin !== scriptOrigin) {
-      throw new Error("Kalendr booking URL must use the widget script origin.");
+      throw new Error("Khanect Kalendr booking URL must use the widget script origin.");
     }
     return bookingUrl;
   }
@@ -33,7 +33,7 @@
       typeof options.mount === "string"
         ? document.querySelector(options.mount)
         : options.mount;
-    if (!target) throw new Error("Kalendr widget mount element was not found.");
+    if (!target) throw new Error("Khanect Kalendr widget mount element was not found.");
 
     var bookingUrl = getBookingUrl(options);
     var nonce = createNonce();

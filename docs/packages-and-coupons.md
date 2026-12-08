@@ -17,7 +17,7 @@
 ## Known limits
 
 - Buying a package or a membership online (a customer paying through the provider) is not built; the desk sells them. The portal shows balances only.
-- Real Razorpay and Stripe subscriptions are not created from Kalendr: the adapters' subscription webhook mapping is written from the providers' documentation and has not run against a live account. Until then use desk-billed memberships. There is no screen yet to attach an existing provider subscription to a customer: a provider-billed membership can only be linked in the database.
+- Real Razorpay and Stripe subscriptions are not created from Khanect Kalendr: the adapters' subscription webhook mapping is written from the providers' documentation and has not run against a live account. Until then use desk-billed memberships. There is no screen yet to attach an existing provider subscription to a customer: a provider-billed membership can only be linked in the database.
 - Reports (feature 26) are not built yet; the data for "packages sold", "credits outstanding" and "coupon use" is queryable now (`PackageView.sold`, `creditsOutstanding`, `CouponView.used`).
 - A package sale's invoice uses the business default tax treatment.
 - Money given back for a credited package or membership sale is recorded from the invoice ("Give the money back"); it is the desk's own refund row, paid out by hand.

@@ -15,7 +15,7 @@ export type HookSidebarItem =
   | {
       label: string;
       href?: string;
-      /** Kalendr: a leading icon, a trailing count, and a stable id for tests and the product tour. */
+      /** Khanect Kalendr: a leading icon, a trailing count, and a stable id for tests and the product tour. */
       icon?: ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" }>;
       trailing?: ReactNode;
       id?: string;

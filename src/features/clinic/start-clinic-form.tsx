@@ -376,7 +376,7 @@ export function StartClinicForm({
     } catch (cause: unknown) {
       console.error(created ? "Sign-in after sign-up failed" : "Sign-up request failed", cause instanceof Error ? cause.name : "Unknown error");
       if (created) go("created", `Your ${t.business} is saved. Sign in to finish setup.`);
-      else setError("Couldn’t reach Kalendr. Check your connection. If you already pressed Create, try signing in first.");
+      else setError("Couldn’t reach Khanect Kalendr. Check your connection. If you already pressed Create, try signing in first.");
     } finally {
       if (!leaving) setPending(false);
     }

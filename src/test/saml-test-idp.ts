@@ -7,7 +7,7 @@ import { inflateRawSync } from "node:zlib";
 import { SignedXml } from "xml-crypto";
 
 /**
- * A stand-in identity provider for tests (feature 53): it makes a throwaway signing key, reads the AuthnRequest Kalendr sends and
+ * A stand-in identity provider for tests (feature 53): it makes a throwaway signing key, reads the AuthnRequest Khanect Kalendr sends and
  * answers with a signed SAML response. No test talks to a real Okta, Azure AD or Google Workspace.
  */
 export interface TestIdp {

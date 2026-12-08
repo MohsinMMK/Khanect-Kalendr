@@ -1,7 +1,7 @@
 import type { BookingMode } from "@/lib/domain";
 
 /**
- * The kinds of business Kalendr is set up for. The owner picks one at setup; it presets the words the
+ * The kinds of business Khanect Kalendr is set up for. The owner picks one at setup; it presets the words the
  * product uses, the starter services and which features are on. Every word and feature can then be
  * changed per business in Settings (see `resolveBusinessProfile` in `terminology.ts`).
  */

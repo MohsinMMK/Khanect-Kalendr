@@ -4,7 +4,7 @@ import { DemoBooker } from "./demo-booker";
 
 export const metadata = {
   title: "Booker component demo",
-  description: "The Kalendr Booker React component booking through the public API.",
+  description: "The Khanect Kalendr Booker React component booking through the public API.",
 };
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

@@ -69,7 +69,7 @@ const list = [
   card({ key: "webhooks", name: "Webhooks", tagline: "Send events to your own software.", category: "automation", kind: "connected", state: "connected", statusText: "2 addresses receiving events", manage: { section: "developers", label: "Open developer tools" } }),
   card({ key: "google-calendar", name: "Google Calendar", tagline: "Keep bookings and busy time in step.", category: "calendar", kind: "connected", state: "not_connected", statusText: "Nobody has connected one yet", calendar: "google" }),
   card({ key: "calendar-feed", name: "Calendar feed (any app)", tagline: "Subscribe to your day.", category: "calendar", kind: "connected", state: "default", calendar: "feed" }),
-  card({ key: "sms", name: "Text messages", tagline: "Reminders by SMS.", category: "messaging", kind: "connected", state: "needs_keys", statusText: "Not set up on this Kalendr yet" }),
+  card({ key: "sms", name: "Text messages", tagline: "Reminders by SMS.", category: "messaging", kind: "connected", state: "needs_keys", statusText: "Not set up on this Khanect Kalendr yet" }),
 ];
 
 const overview: CalendarOverview = {
@@ -238,11 +238,11 @@ describe("the Apps page", () => {
 
   it("lists signed-in apps and disconnects one after a confirmation", async () => {
     when("GET", "/api/staff/apps", () => json({ data: { apps: list } }));
-    when("GET", "/api/staff/oauth/grants", () => json({ data: { grants: [{ id: "g1", clientName: "Kalendr browser extension", clientKind: "builtin", userId: "u", scopes: ["services:read", "links:write"], createdAt: "2026-11-01T00:00:00.000Z", lastUsedAt: null, revokedAt: null, mine: true }] } }));
+    when("GET", "/api/staff/oauth/grants", () => json({ data: { grants: [{ id: "g1", clientName: "Khanect Kalendr browser extension", clientKind: "builtin", userId: "u", scopes: ["services:read", "links:write"], createdAt: "2026-11-01T00:00:00.000Z", lastUsedAt: null, revokedAt: null, mine: true }] } }));
     when("POST", "/api/staff/oauth/grants/g1/revoke", () => json({ data: { grant: {} } }));
     renderScreen();
     await userEvent.click(screen.getByRole("tab", { name: "Signed in" }));
-    expect(await screen.findByText("Kalendr browser extension")).toBeInTheDocument();
+    expect(await screen.findByText("Khanect Kalendr browser extension")).toBeInTheDocument();
     expect(screen.getByText("Make single-use booking links")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Disconnect" }));
     await userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Disconnect" }));

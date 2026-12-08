@@ -1,6 +1,6 @@
 # Invoices, receipts and GST (feature 24)
 
-A business's own bills to its own customers. This is separate from Kalendr's invoices to businesses for the subscription (feature 14, `platform_invoices`), which use their own counter, table and the `KALENDR_GSTIN` environment variable.
+A business's own bills to its own customers. This is separate from Khanect Kalendr's invoices to businesses for the subscription (feature 14, `platform_invoices`), which use their own counter, table and the `KALENDR_GSTIN` environment variable.
 
 ## What was built
 
@@ -12,7 +12,7 @@ A business's own bills to its own customers. This is separate from Kalendr's inv
 - **PDF.** `@react-pdf/renderer` 4.9.0 in the worker (`invoice.render`, queued in the issuing transaction), sealed with the business's data key into the file store. The engine is loaded on first use (`pdf.ts`), because its CommonJS build cannot be loaded by Node 26 and a worker that failed to load it would not start; it needs an ES module build, so the worker bundle (`scripts/build-jobs.mjs`, with a small plugin for the engine's built-in fonts) renders it and a worker started from source with `tsx` cannot. Noto Sans is embedded (the rupee sign lives in its Devanagari file). The public link `/api/public/invoices/<token>` serves it inline with `Cache-Control: no-store`; before the render lands it shows a "being prepared" page that refreshes itself. Tokens are 256-bit and stored as SHA-256 hashes; an unknown or expired link looks the same.
 - **Export.** Billing > the menu: a month of invoices and credit notes as CSV (credit notes negative, spreadsheet formulas defanged), and the same month by tax rate.
 - **Outstanding balances** on the customer profile and a notice when booking for someone who owes.
-- Permissions: `invoices.issue` (new; issue, credit-note, export and tax settings view), with the existing `payments.collect`, `payments.refund`, `payments.close_day`, `payments.settings`. The spec's `billing.*` names were not added: `billing.manage` already means the Kalendr subscription.
+- Permissions: `invoices.issue` (new; issue, credit-note, export and tax settings view), with the existing `payments.collect`, `payments.refund`, `payments.close_day`, `payments.settings`. The spec's `billing.*` names were not added: `billing.manage` already means the Khanect Kalendr subscription.
 
 ## Migration
 
@@ -31,5 +31,5 @@ A business's own bills to its own customers. This is separate from Kalendr's inv
 ## Needs your credentials / decisions
 
 - **An accountant must check the GST computations** (rounding, the place-of-supply rules, the default treatments and SAC codes offered per business type) before real use.
-- `KALENDR_GSTIN` (Kalendr's own registration, for the subscription invoices).
+- `KALENDR_GSTIN` (Khanect Kalendr's own registration, for the subscription invoices).
 - Each business enters its own GSTIN and legal details in Tax settings.

@@ -2,7 +2,7 @@
   "name": "@kalendr/booker",
   "version": "0.1.0",
   "private": true,
-  "description": "Drop-in React booking components that talk only to Kalendr's public API.",
+  "description": "Drop-in React booking components that talk only to Khanect Kalendr's public API.",
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",

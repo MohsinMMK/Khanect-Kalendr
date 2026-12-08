@@ -17,7 +17,7 @@ export type CalendarErrorKind =
   | "revoked" // the token is dead (invalid_grant, 401 after refresh, AADSTS, scope removed)
   | "transient" // network trouble or a 5xx; retry with backoff
   | "rate_limited" // 429 or a quota 403; wait `retryAfterSeconds`
-  | "conflict" // If-Match failed: the event changed outside Kalendr
+  | "conflict" // If-Match failed: the event changed outside Khanect Kalendr
   | "not_found" // the event or calendar is gone
   | "invalid" // the request or the provider's answer was not what we expected
   | "unsupported" // e.g. watch on CalDAV

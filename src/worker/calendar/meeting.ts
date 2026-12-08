@@ -39,7 +39,7 @@ export async function storeMeetingLink(tenantDb: TenantDb, tenantId: string, app
 }
 
 /**
- * The calendar account cannot give this booking a meeting. It moves to Kalendr video (or to no link when that is off),
+ * The calendar account cannot give this booking a meeting. It moves to Khanect Kalendr video (or to no link when that is off),
  * and the staff member is told. The customer's join page already sent keeps working. Returns the new choice.
  */
 export async function abandonMeeting(
@@ -62,7 +62,7 @@ export async function abandonMeeting(
       tenantId,
       membershipId,
       next === "kalendr_video"
-        ? `A ${conferencingLabels[app]} link could not be made. The booking uses Kalendr video.`
+        ? `A ${conferencingLabels[app]} link could not be made. The booking uses Khanect Kalendr video.`
         : `A ${conferencingLabels[app]} link could not be made. Send the customer a link yourself.`,
       `/schedule?open=${encodeURIComponent(appointmentId)}`,
       `meeting.failed:${appointmentId}`,
