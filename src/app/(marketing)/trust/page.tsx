@@ -6,12 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardPanel } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { ClosingBand, container, PageHero, PointGrid, Section, sectionHeading, StartActions } from "@/features/marketing/page-parts";
+import { MarketingStructuredData, marketingMetadata } from "@/features/marketing/seo";
 import { AccessDemo } from "@/features/marketing/trust/access-demo";
 
-export const metadata: Metadata = {
-  title: "Privacy and security",
-  description: "How Khanect Kalendr keeps each business's data apart, gives people only the pages they need, and records who changed what.",
-};
+export const metadata: Metadata = marketingMetadata("/trust");
 
 const roles = [
   { name: "Owner", body: "Everything, including the business's billing and closing the account." },
@@ -25,6 +23,7 @@ const roles = [
 export default function TrustPage() {
   return (
     <>
+      <MarketingStructuredData path="/trust" />
       <PageHero
         eyebrow="Privacy and security"
         title="Your data stays yours."

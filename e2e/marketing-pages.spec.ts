@@ -15,6 +15,26 @@ const productPages = [
 ] as const;
 const paths = ["/", ...productPages.map((page) => page.path)];
 
+test("search engines and AI assistants can read every public page", async ({ request }) => {
+  for (const path of [...paths, "/developers", "/explore"]) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    const html = await response.text();
+    expect(html, path).toMatch(/<h1/);
+    expect(html, path).toContain('rel="canonical"');
+    expect(html, path).toContain('property="og:image"');
+    expect(html, path).not.toMatch(/<meta name="robots" content="[^"]*noindex/);
+  }
+  const llms = await request.get("/llms.txt");
+  expect(llms.status()).toBe(200);
+  expect(await llms.text()).toContain("# Khanect Kalendr");
+  // A business's own address says nothing about Khanect Kalendr.
+  expect((await request.get("/llms.txt", { headers: { host: "book-nobody.localhost" } })).status()).toBe(404);
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.url()).toMatch(/\/sitemap\/0\.xml$/);
+  expect(await sitemap.text()).toContain("/online-booking");
+});
+
 for (const path of paths) {
   test(`marketing page ${path} reads well and passes the scan`, async ({ page }, testInfo) => {
     await page.emulateMedia({ reducedMotion: "reduce" });

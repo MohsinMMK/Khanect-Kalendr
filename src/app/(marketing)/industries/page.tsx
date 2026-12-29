@@ -6,13 +6,10 @@ import { Card, CardPanel } from "@/components/ui/card";
 import { IndustriesDemo } from "@/features/marketing/industries/industries-demo";
 import { allTypes, capitalize } from "@/features/marketing/industries/words";
 import { ClosingBand, PageHero, PointGrid, Section, StartActions } from "@/features/marketing/page-parts";
+import { MarketingStructuredData, marketingMetadata } from "@/features/marketing/seo";
 import { businessTypes, resourceKindLabels, type ResourceKind } from "@/lib/business-types";
 
-export const metadata: Metadata = {
-  title: "Businesses",
-  description:
-    "One booking product for salons, tutors, studios, clinics and more, set up in your own words for the people who book, the people who serve them and the bookings themselves.",
-};
+export const metadata: Metadata = marketingMetadata("/industries");
 
 /** The starter services that need a room, chair or similar, read from the presets, not retyped. */
 const resourceExamples = Object.values(businessTypes)
@@ -55,6 +52,7 @@ const yours = [
 export default function IndustriesPage() {
   return (
     <>
+      <MarketingStructuredData path="/industries" />
       <PageHero
         eyebrow="Businesses"
         title="One product."

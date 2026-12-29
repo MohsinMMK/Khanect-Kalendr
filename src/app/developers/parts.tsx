@@ -1,7 +1,9 @@
+// From the library, not ui/scroll-area: a server file cannot reach into an object a "use client" file exports, so its parts would be undefined.
+import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area";
 import type { ReactNode } from "react";
 
 import { Badge } from "@/components/ui/badge";
-import { ScrollAreaPrimitive, ScrollBar } from "@/components/ui/scroll-area";
+import { ScrollBar } from "@/components/ui/scroll-area";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { OperationDoc, Row } from "@/app/developers/reference";
 import { curlFor } from "@/app/developers/samples";

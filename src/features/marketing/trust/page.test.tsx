@@ -42,6 +42,6 @@ describe("the /trust page", () => {
   });
 
   it("has page metadata", () => {
-    expect(metadata.title).toBe("Privacy and security");
+    expect(metadata.title).toEqual({ absolute: "Privacy and security · Khanect Kalendr" });
   });
 });

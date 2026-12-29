@@ -8,9 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardPanel } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
+import { SHARE_IMAGE } from "@/features/marketing/seo";
 import { businessTypes } from "@/lib/business-types";
 import { exploreHref, parseExploreQuery } from "@/lib/explore-url";
 import { DIRECTORY_PAGE_SIZE, directoryFacets, searchDirectory } from "@/server/discovery";
+import { pageMetadata } from "@/server/page-seo";
 import { hitRateLimit, clientAddress } from "@/server/rate-limit";
 import { rateLimitRules } from "@/server/rate-limit-rules";
 
@@ -22,9 +24,14 @@ export async function generateMetadata({ searchParams }: ExplorePageProps): Prom
   const query = parseExploreQuery(await searchParams);
   const filtered = Boolean(query.q || query.city || query.type || query.page > 1);
   return {
-    title: "Find a business to book",
-    description: "Browse businesses that take bookings online, by city and type, and book an appointment in a minute.",
-    alternates: { canonical: "/explore" },
+    ...pageMetadata({
+      title: "Find a business to book · Khanect Kalendr",
+      description: "Browse businesses that take bookings online, by city and type, and book an appointment in a minute.",
+      canonical: "/explore",
+      indexable: !filtered,
+      siteName: "Khanect Kalendr",
+      image: SHARE_IMAGE,
+    }),
     // Filtered and paged lists are not pages of their own; the plain directory is.
     robots: filtered ? { index: false, follow: true } : { index: true, follow: true },
   };

@@ -39,6 +39,6 @@ describe("the front desk page", () => {
 
   it("sets its metadata", () => {
     expect(metadata.description).toBeTruthy();
-    expect(metadata.title).toBe("Front desk");
+    expect(metadata.title).toEqual({ absolute: "Front desk schedule, walk-ins and waitlist · Khanect Kalendr" });
   });
 });
