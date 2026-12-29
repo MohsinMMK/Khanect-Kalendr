@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { currentZoneName } from "./time-zones";
+
 /**
  * The shapes behind "Availability": named weekly schedules, date overrides, public holidays,
  * out of office, travel and the "Why no slot?" answer. The editor screens, the staff routes and
@@ -37,6 +39,7 @@ export const weeklyHoursSchema = z.object({
 });
 export type WeeklyHours = z.infer<typeof weeklyHoursSchema>;
 
+/** A real zone, under its current name. */
 export const timezoneSchema = z.string().trim().min(1).max(64).refine((value) => {
   try {
     new Intl.DateTimeFormat("en", { timeZone: value });
@@ -44,7 +47,7 @@ export const timezoneSchema = z.string().trim().min(1).max(64).refine((value) =>
   } catch {
     return false;
   }
-}, "Choose a timezone from the list.");
+}, "Choose a timezone from the list.").overwrite(currentZoneName);
 
 /** `ranges: null` closes the day. */
 export const dateOverrideSchema = z.object({ date: dateOnlySchema, ranges: dayRangesSchema.nullable() });

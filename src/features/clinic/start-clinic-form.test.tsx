@@ -16,6 +16,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/auth-client", () => ({
   authClient: { signIn: { email: mocks.signInEmail, social: mocks.signInSocial } },
 }));
+import { currentZoneName } from "@/lib/time-zones";
 import { StartClinicForm } from "./start-clinic-form";
 
 type Reply = { status?: number; body: unknown };
@@ -125,7 +126,7 @@ describe("start: sign up first, then the business", () => {
       // The owner takes bookings unless they turn it off, so a test booking is possible at once.
       ownerPractices: true,
       practice: { name: "Meera Iyer", title: "Dentist" },
-      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      timezone: currentZoneName(Intl.DateTimeFormat().resolvedOptions().timeZone),
     });
     expect(mocks.signInEmail).toHaveBeenCalledWith(expect.objectContaining({ email: "owner@example.com" }));
   });

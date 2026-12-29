@@ -617,6 +617,13 @@
       "when": 1798400000000,
       "tag": "0087_social_links",
       "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1798553287820,
+      "tag": "0088_current_time_zone_names",
+      "breakpoints": true
     }
   ]
 }
