@@ -6,11 +6,9 @@ import { Card, CardPanel } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TodayDemo } from "@/features/marketing/front-desk/today-demo";
 import { ClosingBand, PageHero, PointGrid, Section, StartActions } from "@/features/marketing/page-parts";
+import { MarketingStructuredData, marketingMetadata } from "@/features/marketing/seo";
 
-export const metadata: Metadata = {
-  title: "Front desk",
-  description: "Today, the schedule, walk-ins, the waitlist, customer profiles and team logins for the people who run the day.",
-};
+export const metadata: Metadata = marketingMetadata("/front-desk");
 
 const todayPoints = [
   { title: "The day at a glance", body: "Today is a board: Up next, Waiting, With your stylist or doctor, and Done. Tiles above it count who is still to arrive, who is waiting and the longest wait.", icon: <CalendarDays /> },
@@ -49,6 +47,7 @@ const teamPoints = [
 export default function FrontDeskPage() {
   return (
     <>
+      <MarketingStructuredData path="/front-desk" />
       <PageHero
         eyebrow="Front desk"
         title="Run the day."

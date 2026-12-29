@@ -5,17 +5,14 @@ import { ArrowRight, Armchair, BellRing, FileText, IdCard, ShieldCheck, Users } 
 import { Button } from "@/components/ui/button";
 import { PortalDemo } from "@/features/marketing/clinics/portal-demo";
 import { ClosingBand, PageHero, PointGrid, Section, StartActions } from "@/features/marketing/page-parts";
+import { MarketingStructuredData, marketingMetadata } from "@/features/marketing/seo";
 import { businessTypes, resourceKindLabels } from "@/lib/business-types";
 import { recordKindLabels } from "@/lib/visit-records";
 
 /** "a, b and c" */
 const listOf = (items: readonly string[]) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
 
-export const metadata: Metadata = {
-  title: "Clinics",
-  description:
-    "For general practice and dental clinics: visit documents with their own permissions, a patient portal, family bookings, recalls, rooms and chairs.",
-};
+export const metadata: Metadata = marketingMetadata("/clinics");
 
 const kinds = Object.values(recordKindLabels);
 const dental = businessTypes.dental;
@@ -44,6 +41,7 @@ const records = [
 export default function ClinicsPage() {
   return (
     <>
+      <MarketingStructuredData path="/clinics" />
       <PageHero
         eyebrow="Clinics"
         title="Visits, documents."

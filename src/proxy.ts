@@ -95,6 +95,8 @@ export const config = {
       // own address can rewrite and refuse them like any other request; on Khanect Kalendr's own address they pass straight through.
       source: "/((?!api|_next/static|_next/image|favicon\\.ico|.*\\.[a-zA-Z0-9]+$).*)",
     },
+    // About Khanect Kalendr itself, so a business's own address must not answer it. The pattern above skips it: it has a file ending.
+    { source: "/llms.txt" },
     // API routes, so a business's own address can be refused them. Own-host API requests pass straight through.
     { source: "/api/:path*" },
   ],

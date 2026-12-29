@@ -12,3 +12,6 @@ overrides:
   # One OpenTelemetry API copy for the whole app: the tracing SDK accepts <1.10, and two
   # copies would keep separate global tracers, so spans would not join one trace.
   "@opentelemetry/api": 1.9.1
+  # GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr. Emails reach domutils through
+  # html-to-text, which still asks for htmlparser2 10. Remove once it moves to 12.
+  "htmlparser2>domutils": ^4.1.2

@@ -19,11 +19,9 @@ import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@/
 import { BookingDemo } from "@/features/marketing/online-booking/booking-demo";
 import { eventSnippet, inlineSnippet, linkSnippet, popupSnippet } from "@/features/marketing/online-booking/snippets";
 import { ClosingBand, PageHero, PointGrid, Section, StartActions } from "@/features/marketing/page-parts";
+import { MarketingStructuredData, marketingMetadata } from "@/features/marketing/seo";
 
-export const metadata: Metadata = {
-  title: "Online booking",
-  description: "A booking page, website embed and forms that customers use on their own, without an account.",
-};
+export const metadata: Metadata = marketingMetadata("/online-booking");
 
 const bookingPagePoints = [
   {
@@ -74,6 +72,7 @@ function Snippet({ label, children }: { label: string; children: string }): Reac
 export default function OnlineBookingPage() {
   return (
     <>
+      <MarketingStructuredData path="/online-booking" />
       <PageHero
         eyebrow="Online booking"
         title="Customers book"

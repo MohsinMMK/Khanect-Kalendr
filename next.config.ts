@@ -42,6 +42,10 @@ const nextConfig: NextConfig = {
     proxyClientMaxBodySize: "16mb",
   },
   deploymentId: process.env.DEPLOYMENT_VERSION,
+  async redirects() {
+    // The sitemap is split into numbered files (src/app/sitemap.ts). Tools that guess the usual address still find the first.
+    return [{ source: "/sitemap.xml", destination: "/sitemap/0.xml", permanent: false }];
+  },
   async headers() {
     return [
       {

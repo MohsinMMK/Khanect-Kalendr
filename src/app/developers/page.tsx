@@ -1,19 +1,27 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+// From the library, not ui/scroll-area: a server file cannot reach into an object a "use client" file exports, so its parts would be undefined.
+import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area";
 
 import { Code, Heading, Operation, Prose, SimpleTable, Json } from "@/app/developers/parts";
 import { loadReference } from "@/app/developers/reference";
 import { errorExample, nodeVerify, pageExample, pythonVerify, quickStart } from "@/app/developers/samples";
-import { ScrollAreaPrimitive, ScrollBar } from "@/components/ui/scroll-area";
+import { ScrollBar } from "@/components/ui/scroll-area";
+import { SHARE_IMAGE } from "@/features/marketing/seo";
 import { apiScopeLabels } from "@/lib/api-scopes";
 import { publicAppUrl } from "@/server/env";
 import { sharedErrors } from "@/server/openapi-operations";
+import { pageMetadata } from "@/server/page-seo";
 import { webhookEvents, webhookHeaders } from "@/server/openapi-webhooks";
 
-export const metadata: Metadata = {
-  title: "Developers",
+export const metadata: Metadata = pageMetadata({
+  title: "Booking API and webhooks for developers · Khanect Kalendr",
   description: "The Khanect Kalendr REST API and webhooks: book, move and cancel appointments from your own software.",
-};
+  canonical: "/developers",
+  indexable: true,
+  siteName: "Khanect Kalendr",
+  image: SHARE_IMAGE,
+});
 
 export const dynamic = "force-dynamic";
 

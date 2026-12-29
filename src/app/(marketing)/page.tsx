@@ -9,15 +9,13 @@ import { Frame, FramePanel } from "@/components/ui/frame";
 import { HeroDemo } from "@/features/marketing/home/hero-demo";
 import { capitalize } from "@/features/marketing/industries/words";
 import { ClosingBand, container, PageHero, Section, sectionHeading, StartActions } from "@/features/marketing/page-parts";
+import { homeQuestions } from "@/features/marketing/questions";
+import { MarketingStructuredData, marketingMetadata } from "@/features/marketing/seo";
 import { marketingPages } from "@/features/marketing/site-nav";
 import { businessTypes, type BusinessTypeId } from "@/lib/business-types";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: { absolute: "Khanect Kalendr · Online booking and scheduling for any business" },
-  description:
-    "Online booking and scheduling for salons, tutors, studios and clinics: a booking page, a front desk for the day, and your own words for customers and staff.",
-};
+export const metadata: Metadata = marketingMetadata("/");
 
 const steps = [
   ["Create your business", "Sign up with an email code and pick your type of business."],
@@ -27,18 +25,10 @@ const steps = [
 
 const wordTypes = ["wellness", "education", "healthcare", "real_estate"] as const satisfies readonly BusinessTypeId[];
 
-const questions = [
-  ["Who is Khanect Kalendr for?", "Any business that runs on appointments: salons, clinics, tutors, studios, consultants and more."],
-  ["Do my customers need an account?", "No. They book and manage their booking with a private link."],
-  ["What do I need to start?", "Your business, one service, one team member and working hours. Add a room or a piece of equipment if a booking needs one."],
-  ["Can I use my own words?", "Yes. Your business type sets the words, and you can rename any of them in Settings."],
-  ["Can Khanect Kalendr send reminders?", "Once you connect an email or SMS account and check delivery. Until then nothing is sent."],
-  ["Does Khanect Kalendr keep medical records?", "For clinics, Khanect Kalendr holds visit documents such as reports and prescriptions, and notes. It is not a full medical records system."],
-] as const;
-
 export default function HomePage() {
   return (
     <>
+      <MarketingStructuredData path="/" />
       <PageHero
         title="Your bookings."
         titleMuted="Up to date."
@@ -132,7 +122,7 @@ export default function HomePage() {
         <Frame>
           <FramePanel className="px-4 py-0">
             <Accordion multiple>
-              {questions.map(([question, answer]) => (
+              {homeQuestions.map(([question, answer]) => (
                 <AccordionItem key={question} value={question}>
                   <AccordionTrigger>{question}</AccordionTrigger>
                   <AccordionPanel hiddenUntilFound>{answer}</AccordionPanel>
