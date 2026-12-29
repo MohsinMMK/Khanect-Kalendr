@@ -6,13 +6,13 @@ import type { SelectOption } from "@/components/form-fields";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { toastManager } from "@/components/ui/toast";
+import { currentZoneNames } from "@/lib/time-zones";
 
 import { isConflict } from "./availability-api";
 
-/** Every IANA timezone the browser knows, with a short fallback where `Intl.supportedValuesOf` is missing. */
+/** Every IANA timezone the browser knows, by its current name. `extra` keeps a saved choice in the list. */
 export function timezoneOptions(extra: readonly string[] = []): SelectOption[] {
-  const known = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : ["Asia/Kolkata", "Asia/Dubai", "Europe/London", "America/New_York", "UTC"];
-  return [...new Set([...extra, ...known])].map((zone) => ({ value: zone, label: zone.replaceAll("_", " ") }));
+  return [...new Set([...extra, ...currentZoneNames()])].map((zone) => ({ value: zone, label: zone.replaceAll("_", " ") }));
 }
 
 export function savedToast(title: string): void {

@@ -13,6 +13,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { toastManager } from "@/components/ui/toast";
 import { useTerms } from "@/features/terms/business-profile-context";
 import { clockOptions, weekStartOptions, type OrgDefaults } from "@/lib/enterprise-contracts";
+import { currentZoneNames } from "@/lib/time-zones";
 
 import { useOrgChange, useOrgDefaults } from "./api";
 import { errorText, QueryState, serverFieldErrors } from "./shared";
@@ -26,13 +27,7 @@ const formSchema = z.object({
 });
 type FormValues = z.infer<typeof formSchema>;
 
-const zones = (() => {
-  try {
-    return Intl.supportedValuesOf("timeZone");
-  } catch {
-    return ["Asia/Kolkata", "UTC"];
-  }
-})();
+const zones = currentZoneNames();
 
 const toForm = (defaults: OrgDefaults): FormValues => ({
   timezone: defaults.timezone ?? "", clock: defaults.clock ?? "", weekStart: defaults.weekStart ?? "",

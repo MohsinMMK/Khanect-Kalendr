@@ -4,6 +4,7 @@ import { businessTypeIds, type BusinessTypeId } from "./business-types";
 import { profileWords, resolveBusinessProfile } from "./terminology";
 import { parseClinicSlug } from "./clinic-slug";
 import { onboardingTemplateSchema } from "./onboarding-templates";
+import { currentZoneName } from "./time-zones";
 
 const ownerPracticeSchema = z.object({
   name: z.string().trim().min(2).max(160),
@@ -62,7 +63,8 @@ export const clinicRegistrationSchema = z
           if (error instanceof RangeError) return false;
           throw error;
         }
-      }, "Choose a valid timezone."),
+      }, "Choose a valid timezone.")
+      .overwrite(currentZoneName),
     locale: z.string().trim().min(2).max(32).default("en-IN"),
     ownerPractices: z.boolean().default(false),
     practice: ownerPracticeSchema.optional(),

@@ -4,6 +4,7 @@
 import { z } from "zod";
 
 import { assignableRoles, isPermission, type Permission } from "@/lib/permissions";
+import { currentZoneName } from "@/lib/time-zones";
 
 const id = z.string().trim().min(1).max(64);
 const name = (max: number) => z.string().trim().min(2, "Enter at least 2 characters.").max(max);
@@ -138,7 +139,7 @@ export const clockOptions = ["12h", "24h"] as const;
 export const weekStartOptions = ["monday", "sunday", "saturday"] as const;
 
 export const orgDefaultsSchema = z.object({
-  timezone: z.string().trim().min(1).max(64).nullable().optional(),
+  timezone: z.string().trim().min(1).max(64).overwrite(currentZoneName).nullable().optional(),
   clock: z.enum(clockOptions).nullable().optional(),
   weekStart: z.enum(weekStartOptions).nullable().optional(),
   /** Starting wording for what a customer is told, copied onto new services. Plain text, no links. */

@@ -74,5 +74,6 @@ NODE_ENV=development DATABASE_URL="$runtime_url" KALENDR_TEST_OWNER_URL="$owner_
   src/server/api-v1.integration.test.ts src/server/api-keys-admin.integration.test.ts src/worker/webhooks.integration.test.ts \
   src/server/imports/imports.integration.test.ts src/server/imports/imports-bookings.integration.test.ts \
   src/server/spam.integration.test.ts src/server/special-links.integration.test.ts src/server/service-templates.integration.test.ts src/server/calendar-wording.integration.test.ts \
-  src/server/shared-login.integration.test.ts src/server/provider-photo.integration.test.ts src/server/video/meetings.integration.test.ts
+  src/server/shared-login.integration.test.ts src/server/provider-photo.integration.test.ts src/server/video/meetings.integration.test.ts \
+  src/server/time-zones.integration.test.ts
 printf 'PostgreSQL 18.7 migration, runtime isolation, appointment, worker, email, protected-storage and rate-limit integration acceptance passed.\n'
