@@ -128,7 +128,7 @@ const schema = z.object({
   ASSISTANT_PROVIDER_MODE: blankAsUnset(z.enum(["live", "fake"]).default("live")),
   /** The customer chat model. Staff copilot work uses ASSISTANT_STAFF_MODEL. */
   ASSISTANT_MODEL: blankAsUnset(z.string().trim().min(3).max(60).default("claude-haiku-5-5")),
-  ASSISTANT_STAFF_MODEL: blankAsUnset(z.string().trim().min(3).max(60).default("claude-sonnet-5-5")),
+  ASSISTANT_STAFF_MODEL: blankAsUnset(z.string().trim().min(3).max(60).default("claude-sonnet-5-6")),
   /** Input plus output tokens one business may use each month (the plan's cap, feature 14, can only lower it). */
   ASSISTANT_MONTHLY_TOKEN_CAP: blankAsUnset(z.coerce.number().int().min(10_000).max(1_000_000_000).default(3_000_000)),
 

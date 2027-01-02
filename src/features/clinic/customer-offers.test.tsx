@@ -179,7 +179,7 @@ describe("packages and memberships on the customer profile", () => {
 
   it("says when benefits stop for a failed payment, and records this month's payment", async () => {
     const user = userEvent.setup();
-    const requests = installFetch(handlerWith({ packages: [], memberships: [membershipView({ status: "past_due", graceEndsAt: "2026-11-27T09:00:00.000Z" })] }, (request, url) => url.pathname === "/api/staff/memberships/mem1" ? json(membershipView(), 201) : undefined));
+    const requests = installFetch(handlerWith({ packages: [], memberships: [membershipView({ status: "past_due", graceEndsAt: `${new Date().getFullYear()}-11-27T09:00:00.000Z` })] }, (request, url) => url.pathname === "/api/staff/memberships/mem1" ? json(membershipView(), 201) : undefined));
     renderSection();
     expect(await screen.findByText("Payment failed – benefits stop on 27 November")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Record this month/ }));

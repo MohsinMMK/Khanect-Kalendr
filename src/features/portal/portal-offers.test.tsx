@@ -33,7 +33,7 @@ describe("packages in the customer portal", () => {
   });
 
   it("says when a membership payment failed and when its benefits stop", async () => {
-    vi.stubGlobal("fetch", answer([person({ offers: { packages: [], memberships: [membershipView({ status: "past_due", graceEndsAt: "2026-11-27T09:00:00.000Z" })] } })]));
+    vi.stubGlobal("fetch", answer([person({ offers: { packages: [], memberships: [membershipView({ status: "past_due", graceEndsAt: `${new Date().getFullYear()}-11-27T09:00:00.000Z` })] } })]));
     render(<PortalOffers preview={false} />);
     expect(await screen.findByText("Payment failed – benefits stop on 27 November")).toBeInTheDocument();
   });

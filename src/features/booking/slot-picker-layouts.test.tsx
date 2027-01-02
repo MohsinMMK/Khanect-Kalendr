@@ -115,7 +115,7 @@ describe("layouts", () => {
 
     render(<Harness />, { searchParams: "?layout=week", onUrlUpdate });
     await user.click(await screen.findByRole("radio", { name: "Columns" }));
-    expect(await screen.findByTestId("kloq")).toHaveAttribute("data-view", "3");
+    expect(await screen.findByTestId("kloq")).toHaveAttribute("data-view", "5");
     expect(onUrlUpdate).toHaveBeenLastCalledWith(expect.objectContaining({ queryString: "?layout=column" }));
 
     await user.click(screen.getByRole("radio", { name: "Month" }));
@@ -302,7 +302,9 @@ describe("week and column layouts on Kloq", () => {
     expect(constraints.isSlotDisabled({ start: new Date("2026-12-03T00:00:00Z"), end: new Date("2026-12-04T00:00:00Z"), allDay: true })).toBe(true);
   });
 
-  it("draws the three or five columns, the zone and the hours of the openings, and shows the chosen time as a read-only event", async () => {
+  it("draws three columns, the zone and the hours of the openings, and shows the chosen time as a read-only event", async () => {
+    // jsdom's window is always 1024px wide, so a narrower one is a media query that does not match.
+    vi.spyOn(window, "matchMedia").mockImplementation((query) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false, onchange: null }));
     render(<Harness selectedSlotId="b" />, { searchParams: "?layout=column" });
     await grid();
     const props = kloq.props!;
@@ -314,6 +316,11 @@ describe("week and column layouts on Kloq", () => {
     expect(props.snapMinutes).toBe(1);
     expect(props.components.EventPanel()).toBeNull();
     expect(props.events).toEqual([expect.objectContaining({ id: "b", readOnly: true, start: slots[1].startsAt, end: slots[1].endsAt })]);
+  });
+
+  it("draws five columns on a wide screen", async () => {
+    render(<Harness />, { searchParams: "?layout=column" });
+    expect(await grid()).toHaveAttribute("data-view", "5");
   });
 
   it("asks who when several people are free at the clicked start, then chooses that person", async () => {

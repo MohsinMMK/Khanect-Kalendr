@@ -52,7 +52,7 @@ describe("WhatsApp send", () => {
     const result = await channel(fetchImpl).send(reminder);
     expect(result).toEqual({ status: "sent", providerMessageId: "wamid.1" });
     const [url, init] = fetchImpl.mock.calls[0]!;
-    expect(String(url)).toBe("https://graph.facebook.com/v23.0/123/messages");
+    expect(String(url)).toBe("https://graph.facebook.com/v27.0/123/messages");
     expect((init?.headers as Record<string, string>).Authorization).toBe("Bearer tok");
   });
 

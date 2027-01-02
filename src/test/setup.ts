@@ -31,13 +31,6 @@ if (!("IntersectionObserver" in globalThis)) {
 // jsdom never finishes Motion's animations, so cards leaving the board would stay. Jump straight to the end.
 MotionGlobalConfig.skipAnimations = true;
 
-// jsdom has no matchMedia; KLOQ watches the colour scheme and reduced-motion preferences with it.
-if (typeof window !== "undefined" && !window.matchMedia) {
-  const noMatch = (query: string) => ({ matches: false, media: query, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false });
-  window.matchMedia = noMatch as unknown as typeof window.matchMedia;
-  (globalThis as unknown as { matchMedia: typeof noMatch }).matchMedia = noMatch;
-}
-
 // jsdom has no document.fonts; the coss Composer listens to it to re-measure its draft once fonts load.
 if (typeof document !== "undefined" && !("fonts" in document)) {
   Object.defineProperty(document, "fonts", { value: { status: "loaded", ready: Promise.resolve(), addEventListener() {}, removeEventListener() {} }, configurable: true });
