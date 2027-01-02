@@ -24,7 +24,7 @@ import {
   type TemplateStatusEvent,
 } from "./types";
 
-export const WHATSAPP_API_VERSION = "v23.0";
+export const WHATSAPP_API_VERSION = "v27.0";
 export const WHATSAPP_GRAPH_URL = "https://graph.facebook.com";
 
 export interface WhatsAppOptions {

@@ -36,19 +36,19 @@ describe("the real model, through the AI SDK, against a stub", () => {
     const stub = stubFetch(() => ({
       status: 200,
       body: {
-        id: "msg_1", type: "message", role: "assistant", model: "claude-sonnet-5-5", stop_reason: "end_turn", stop_sequence: null,
+        id: "msg_1", type: "message", role: "assistant", model: "claude-sonnet-5-6", stop_reason: "end_turn", stop_sequence: null,
         content: [{ type: "thinking", thinking: "", signature: "sig" }, { type: "text", text: "Hello." }],
         usage: { input_tokens: 120, output_tokens: 30, cache_creation_input_tokens: 40, cache_read_input_tokens: 900 },
       },
     }));
-    const live = createLiveModel("claude-sonnet-5-5", { apiKey: "test-key", fetch: stub.fetch, baseURL: "http://127.0.0.1:1" });
+    const live = createLiveModel("claude-sonnet-5-6", { apiKey: "test-key", fetch: stub.fetch, baseURL: "http://127.0.0.1:1" });
     const result = await generateText({
       model: live.model, instructions: instructions("RULES", "TODAY"), messages: [{ role: "user", content: "hello" }], tools: { list_services: lookup },
       maxOutputTokens: 1500, ...modelCallSettings(), timeout: 30_000,
     });
     const sent = stub.received[0]!;
     expect(sent.url).toBe("http://127.0.0.1:1/messages");
-    expect(sent.body.model).toBe("claude-sonnet-5-5");
+    expect(sent.body.model).toBe("claude-sonnet-5-6");
     const system = sent.body.system as Array<{ text: string; cache_control?: { type: string } }>;
     expect(system.map((block) => block.text)).toEqual(["RULES", "TODAY"]);
     expect(system[0]!.cache_control).toEqual({ type: "ephemeral" });
@@ -73,7 +73,7 @@ describe("the real model, through the AI SDK, against a stub", () => {
     [500, "network"],
   ] as const)("turns a %i failure into the plain reason %s, never the provider's text", async (status, reason) => {
     const stub = stubFetch(() => ({ status, body: { type: "error", error: { type: "api_error", message: "SECRET prompt text echoed back" } } }));
-    const live = createLiveModel("claude-sonnet-5-5", { apiKey: "k", fetch: stub.fetch });
+    const live = createLiveModel("claude-sonnet-5-6", { apiKey: "k", fetch: stub.fetch });
     const failure = await generateText({ model: live.model, instructions: instructions("RULES", "TODAY"), messages: [{ role: "user", content: "hi" }], ...modelCallSettings(), timeout: 30_000, maxRetries: 0 }).catch((error: unknown) => error);
     expect(unavailableReason(failure)).toBe(reason);
     const mapped = new LlmUnavailableError(unavailableReason(failure));
@@ -149,7 +149,7 @@ describe("choosing the model", () => {
     setAssistantModelForTests(createScriptedModel([() => [{ type: "text", text: "hi" }]]));
     const installed = await resolveAssistantModel("staff");
     expect(installed?.mode).toBe("fake");
-    expect(installed?.modelId).toBe("claude-sonnet-5-5");
+    expect(installed?.modelId).toBe("claude-sonnet-5-6");
     setAssistantModelForTests(null);
 
     vi.stubEnv("ASSISTANT_PROVIDER_MODE", "fake");
@@ -162,7 +162,7 @@ describe("choosing the model", () => {
     vi.stubEnv("ASSISTANT_PROVIDER_MODE", "");
     const chosen = await resolveAssistantModel("staff");
     expect(chosen?.mode).toBe("live");
-    expect(chosen?.modelId).toBe("claude-sonnet-5-5");
+    expect(chosen?.modelId).toBe("claude-sonnet-5-6");
   });
 });
 
@@ -172,7 +172,7 @@ describe("a scripted or local model, wrapped for the AI SDK", () => {
       () => [{ type: "tool_use", id: "t1", name: "echo", input: { word: "ok" } }],
       () => [{ type: "text", text: "Done." }],
     ]);
-    const { model } = await wrapClient(scripted, "claude-sonnet-5-5");
+    const { model } = await wrapClient(scripted, "claude-sonnet-5-6");
     const echo = aiTool({ description: "Echo.", inputSchema: z.object({ word: z.string() }), run: async (input) => ({ text: JSON.stringify({ said: input.word }), isError: false }) });
     const result = streamText({ model, instructions: instructions("You are the staff copilot.", "Today."), messages: [{ role: "user", content: "say ok" }], tools: { echo }, stopWhen: isStepCount(4) });
     expect(await result.text).toBe("Done.");
@@ -196,7 +196,7 @@ describe("a scripted or local model, wrapped for the AI SDK", () => {
 
   it("reports a failing tool to the model as an error result", async () => {
     const scripted = createScriptedModel([() => [{ type: "tool_use", id: "t1", name: "echo", input: {} }], () => [{ type: "text", text: "Sorry." }]]);
-    const { model } = await wrapClient(scripted, "claude-sonnet-5-5");
+    const { model } = await wrapClient(scripted, "claude-sonnet-5-6");
     const echo = aiTool({ description: "Echo.", inputSchema: z.object({}), run: async () => ({ text: JSON.stringify({ error: "Nope." }), isError: true }) });
     await streamText({ model, instructions: instructions("S", "V"), messages: [{ role: "user", content: "go" }], tools: { echo }, stopWhen: isStepCount(4) }).text;
     expect(scripted.calls[1]!.messages.at(-1)!.content).toEqual([{ type: "tool_result", tool_use_id: "t1", content: JSON.stringify({ error: "Nope." }), is_error: true }]);
@@ -206,7 +206,7 @@ describe("a scripted or local model, wrapped for the AI SDK", () => {
 
   it("comes out of the stream as an error the caller can reduce to a reason", async () => {
     const broken = createScriptedModel([() => { throw new LlmUnavailableError("rate_limited"); }]);
-    const { model } = await wrapClient(broken, "claude-sonnet-5-5");
+    const { model } = await wrapClient(broken, "claude-sonnet-5-6");
     const errors: unknown[] = [];
     const result = streamText({ model, instructions: instructions("S", "V"), messages: [{ role: "user", content: "go" }], onError: ({ error }) => { errors.push(error); } });
     await result.consumeStream();

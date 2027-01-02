@@ -4,7 +4,7 @@
 //   POST /emails                  Resend-shaped send; the app's EMAIL_API_URL points here.
 //                                 A repeated Idempotency-Key returns the first id, as Resend does.
 //   POST /api/<project>/envelope/ Sentry envelopes; the app's SENTRY_DSN points here
-//   POST /whatsapp/v23.0/<id>/messages   Graph-API-shaped WhatsApp send; WHATSAPP_API_URL points at /whatsapp
+//   POST /whatsapp/v27.0/<id>/messages   Graph-API-shaped WhatsApp send; WHATSAPP_API_URL points at /whatsapp
 //   GET  /whatsapp/messages?to=<digits>  WhatsApp messages sent to that number, newest last
 //   POST /sms/api/v5/flow/ , /sms/2010-04-01/Accounts/<sid>/Messages.json   MSG91- and Twilio-shaped sends
 //   GET  /sms/messages?to=<digits>       texts sent to that number, newest last

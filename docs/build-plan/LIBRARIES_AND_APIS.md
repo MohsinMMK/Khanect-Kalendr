@@ -129,7 +129,7 @@ For each: how Khanect Kalendr proves who it is, what it calls, what the service 
 | | |
 | --- | --- |
 | Proves identity with | A permanent system-user token as `Authorization: Bearer` |
-| Khanect Kalendr calls | `POST https://graph.facebook.com/v23.0/{phone-number-id}/messages` with a template name, language and variables |
+| Khanect Kalendr calls | `POST https://graph.facebook.com/v27.0/{phone-number-id}/messages` with a template name, language and variables |
 | Service calls back | Message status (sent, delivered, read, failed), incoming replies and button taps, and `message_template_status_update` to `/api/webhooks/whatsapp`. A `GET` with `hub.challenge` verifies the address once |
 | Signature | **Confirm in Meta's docs before building.** Expected: `X-Hub-Signature-256`, an HMAC-SHA256 of the raw body with the app secret |
 | Test without customers | Meta's test number and up to five test recipients |
@@ -223,7 +223,7 @@ For each: how Khanect Kalendr proves who it is, what it calls, what the service 
 | --- | --- |
 | Proves identity with | `ANTHROPIC_API_KEY` |
 | Khanect Kalendr calls | Messages API with tool use and streaming |
-| Models | `claude-haiku-5-5` for everyday chat; `claude-sonnet-5-5` or `claude-opus-5-5` for harder requests |
+| Models | `claude-haiku-5-5` for everyday chat; `claude-sonnet-5-6` or `claude-opus-5-6` for harder requests |
 | Before building | Load the `claude-api` skill for current model ids, pricing, caching and tool-use details |
 
 ### Error reports and push alerts

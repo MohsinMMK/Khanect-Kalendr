@@ -87,14 +87,14 @@ seeded credential matches the Better Auth hash. `stop` preserves all local
 data. To restart, run `start`; migrations and seed can be rerun independently.
 
 The currently installed Homebrew PostgreSQL is **17.11**. The native workflow
-uses that version. A separate, repeatable PostgreSQL **18.6** acceptance run is
+uses that version. A separate, repeatable PostgreSQL **18.7** acceptance run is
 available with Docker:
 
 ```bash
 scripts/verify-postgres18.sh
 ```
 
-It starts a disposable `postgres:18.6` container on `127.0.0.1:5545`, creates
+It starts a disposable `postgres:18.7` container on `127.0.0.1:5545`, creates
 separate migration and runtime roles, applies migrations, seeds fictional
 businesses, verifies runtime isolation and credentials, and runs the four database
 integration cases. Generated credentials remain in a private temporary

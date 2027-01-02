@@ -80,7 +80,7 @@ Chats are stored sealed, kept for the number of days the owner chose (default 90
 | --- | --- |
 | `ANTHROPIC_API_KEY` | Without it the assistant is off and visitors get the booking link. **Needs the owner's account.** |
 | `ASSISTANT_MODEL` | Customer chat model. Default `claude-haiku-5-5`. |
-| `ASSISTANT_STAFF_MODEL` | Copilot model. Default `claude-sonnet-5-5`. |
+| `ASSISTANT_STAFF_MODEL` | Copilot model. Default `claude-sonnet-5-6`. |
 | `ASSISTANT_MONTHLY_TOKEN_CAP` | Tokens per business per month. Default 3,000,000. |
 | `ASSISTANT_PROVIDER_MODE=fake` | A rule-based local model with no network, for development and browser tests. Refused at startup unless `BETTER_AUTH_URL` is on this machine. |
 

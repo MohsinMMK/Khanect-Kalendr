@@ -91,7 +91,7 @@ const textStep = (text: string): Step => ({
   }),
 });
 const modelFor = (steps: Step[]) => new MockLanguageModelV4({ doStream: steps });
-const install = (model: MockLanguageModelV4) => setAssistantLanguageModelForTests({ model, mode: "fake", modelId: "claude-sonnet-5-5" });
+const install = (model: MockLanguageModelV4) => setAssistantLanguageModelForTests({ model, mode: "fake", modelId: "claude-sonnet-5-6" });
 
 function ask(text: string, extra: Record<string, unknown> = {}, id = "q-1") {
   return POST(new Request("http://localhost/api/staff/assistant", {
